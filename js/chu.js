@@ -9,7 +9,7 @@ const CHU = {
     "vat.quay": "Quầy", "vat.vao-lo": "Vào lò", "vat.bang-don": "Bảng đơn đặt trước", "vat.ban-do-tuong": "Bản đồ trên tường", "vat.chuong": "Chuông cửa",
     "vat.nha": "Chòi của ta", "vat.vung-1": "Làng Rêm Mốc", "vat.vung-2": "Đầm Sương Mù", "vat.vung-3": "Rừng Gai Đen", "vat.vung-4": "Mỏ Than Đỏ", "vat.vung-5": "Cảng Băng Trôi", "vat.vung-6": "Thủ Đô Hội Pháp Sư",
     "vat.co-rut": "Rút về bản đồ", "vat.o-quan": "Ô xếp quân", "vat.dich": "Quân Hội Pháp Sư",
-    "bao.dot-1": "Đợt 1 mới mở nha.", "bao.dot-2": "Đợt 2 mới đánh được nha.", "bao.khoa": "Chiếm vùng trước đã.",
+    "bao.dot-1": "Đợt 1 mới mở nha.", "bao.dot-2": "Đợt 2 mới đánh được nha.", "bao.khoa": "Chiếm vùng trước đã.", "bao.thu-no": "Bùm! (nổ thử cho vui, Đợt 1 mới chế thật)",
     "noi.phu-thuy": [
       "Ta sẽ thống trị lục địa này!",
       "Ác thì ác, tiền điện vẫn phải đóng.",
@@ -22,6 +22,7 @@ const CHU = {
     "tieu.ngon-ngu": "Switch to English",
     "chon.tieu-de": "Chọn ngôn ngữ / Choose language",
     xoay: "Xoay ngang để chơi đẹp hơn",
+    "dang-tai": "Đang mở chòi…",
   },
   en: {
     ten: "Hex & Hustle",
@@ -32,7 +33,7 @@ const CHU = {
     "vat.quay": "Counter", "vat.vao-lo": "To the furnace", "vat.bang-don": "Order board", "vat.ban-do-tuong": "Wall map", "vat.chuong": "Door bell",
     "vat.nha": "My hut", "vat.vung-1": "Mossrot Village", "vat.vung-2": "Mistfen Marsh", "vat.vung-3": "Blackthorn Woods", "vat.vung-4": "Redcoal Mine", "vat.vung-5": "Driftice Harbor", "vat.vung-6": "Mage Council Capital",
     "vat.co-rut": "Retreat to map", "vat.o-quan": "Deploy tile", "vat.dich": "Mage Council troops",
-    "bao.dot-1": "Coming in Phase 1.", "bao.dot-2": "Battles open in Phase 2.", "bao.khoa": "Conquer the earlier region first.",
+    "bao.dot-1": "Coming in Phase 1.", "bao.dot-2": "Battles open in Phase 2.", "bao.khoa": "Conquer the earlier region first.", "bao.thu-no": "Boom! (test blast, real brewing in Phase 1)",
     "noi.phu-thuy": [
       "I shall rule this continent!",
       "Evil, yes. Still gotta pay the power bill.",
@@ -45,6 +46,7 @@ const CHU = {
     "tieu.ngon-ngu": "Chuyển sang tiếng Việt",
     "chon.tieu-de": "Chọn ngôn ngữ / Choose language",
     xoay: "Turn your phone sideways for a bigger view",
+    "dang-tai": "Opening the hut…",
   },
 };
 

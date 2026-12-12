@@ -1,9 +1,9 @@
-// Khởi động game: vẽ cảnh, bấm đồ vật để chuyển cảnh, nút đổi ngôn ngữ, lưu cảnh đang đứng.
-import { W, H, M, khung, o, d, elip, vat, dan, sac } from "./ve.js";
+// Khởi động game: vẽ cảnh (ảnh nền + lớp hình cắt), bấm đồ vật để chuyển cảnh, nút đổi ngôn ngữ, lưu cảnh đang đứng.
+import { W, H, M, o, d, elip, vat, sac } from "./ve.js";
 import { moVan, van, sua } from "./luu.js";
 import { t as chu, datNgonNgu, layNgonNgu } from "./chu.js";
-import { vePhuThuy, PT_W, PT_H } from "./phu-thuy.js";
-import { muiTen } from "./hinh.js";
+import { vePhuThuy, nhomPhuThuy, PHU_THUY } from "./phu-thuy.js";
+import { veNen, muiTen, taiTruoc } from "./hinh.js";
 import vuon from "./canh/vuon.js";
 import lo from "./canh/lo.js";
 import tiem from "./canh/tiem.js";
@@ -15,41 +15,55 @@ const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
 
 const $ = (s) => document.querySelector(s);
 const man = $("#man"), g = man.getContext("2d");
-g.imageSmoothingEnabled = false;
+g.imageSmoothingQuality = "high";
 const san = $("#san"), bong = $("#bong"), mo = $("#mo");
 
-let canh = null, tiaSang = null, dangChuyen = false;
+// phù thủy đang chơi (màn chọn phù thủy làm sau; xem thử người khác: thêm ?pt=nam-gia vào địa chỉ)
+const ptHoi = new URLSearchParams(location.search).get("pt");
+const PT = PHU_THUY.includes(ptHoi) ? ptHoi : "nu-tre";
 
-// ---------- phóng to theo màn hình ----------
+let canh = null, tiaSang = null, dangChuyen = false;
+const no = { dang: false, tu: 0, den: 0 }; // nổ lò thử
+let cham = {}; // vật vừa bị bấm → lúc bấm (cho bù nhìn cười, quạ kêu)
+let hopPT = null; // hộp phù thủy vừa vẽ, để bấm
+
+// ---------- co giãn theo màn hình ----------
 function coGian() {
-  const rong = san.clientWidth, cao = san.clientHeight;
-  let s = Math.min(rong / W, cao / H);
-  if (s >= 2) s = Math.floor(s); // số nguyên cho điểm ảnh đều
-  man.style.width = W * s + "px";
-  man.style.height = H * s + "px";
+  const s = Math.min(san.clientWidth / W, san.clientHeight / H);
+  man.style.width = Math.floor(W * s) + "px";
+  man.style.height = Math.floor(H * s) + "px";
 }
 addEventListener("resize", coGian);
 
 // ---------- vẽ ----------
 function khung1(t) {
-  canh.ve(g, t);
+  no.dang = t < no.den;
+  const rung = no.dang && t - no.tu < 600 ? (Math.floor(t / 40) % 2 ? 8 : -8) : 0;
+  g.setTransform(1, 0, 0, 1, rung, 0);
+  g.fillStyle = M.vien; g.fillRect(-10, 0, W + 20, H);
+  veNen(g, canh.nen);
+  canh.ve?.(g, t, cham, no);
+  hopPT = null;
   if (canh.phuThuy) {
     const p = canh.phuThuy;
-    vePhuThuy(g, p.x, p.y, t, p.kieu);
+    hopPT = vePhuThuy(g, p.x, p.y, t, no.dang ? "no" : p.kieu, PT);
   }
-  canh.truoc?.(g, t);
+  canh.truoc?.(g, t, cham, no);
   // mũi tên nhấp nhô trên lối ra
-  const nh = Math.floor(t / 400) % 2;
-  for (const v of canh.diem) if (v.toi && v.muiTen !== false) dan(g, muiTen, v.x + v.w / 2 - 3, v.y - 8 + nh);
+  const nh = Math.sin(t / 220) * 6;
+  for (const v of canh.diem) if (v.toi && v.muiTen !== false) muiTen(g, v.x + v.w / 2, Math.max(8, v.y - 34 + nh));
   // góc sáng quanh vật vừa bấm
   if (tiaSang && t - tiaSang.luc < 350) {
-    const { x, y, w, h } = tiaSang.v, c = M.vang;
-    for (const [a, b, sx, sy] of [[x, y, 1, 1], [x + w - 1, y, -1, 1], [x, y + h - 1, 1, -1], [x + w - 1, y + h - 1, -1, -1]]) {
-      o(g, sx > 0 ? a : a - 3, b, 4, 1, c); o(g, a, sy > 0 ? b : b - 3, 1, 4, c);
+    const { x, y, w, h } = tiaSang.v, L = 26;
+    g.strokeStyle = M.vang; g.lineWidth = 6; g.lineCap = "square";
+    g.beginPath();
+    for (const [a, b, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) {
+      g.moveTo(a, b + sy * L); g.lineTo(a, b); g.lineTo(a + sx * L, b);
     }
+    g.stroke();
   }
 }
-function vong(t) { khung1(t); requestAnimationFrame(vong); }
+function vong(t) { if (canh) khung1(t); g.setTransform(1, 0, 0, 1, 0, 0); requestAnimationFrame(vong); }
 
 // ---------- bấm ----------
 function diemTai(ev) {
@@ -57,8 +71,9 @@ function diemTai(ev) {
   return [((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H];
 }
 function vatTai(x, y) {
-  const p = canh.phuThuy;
-  if (p && x >= p.x + 4 && x < p.x + PT_W - 4 && y >= p.y && y < p.y + PT_H) return { khoa: "noi.phu-thuy", x: p.x, y: p.y, w: PT_W, h: PT_H, noi: "noi.phu-thuy", laPhuThuy: true };
+  const p = hopPT;
+  // phù thủy: bấm vào giữa thân (bỏ bớt mép hình)
+  if (p && x >= p.x + p.w * 0.2 && x < p.x + p.w * 0.8 && y >= p.y + p.h * 0.1 && y < p.y + p.h) return { khoa: "noi.phu-thuy", ...p, noi: "noi.phu-thuy" };
   for (let i = canh.diem.length - 1; i >= 0; i--) {
     const v = canh.diem[i];
     if (x >= v.x && x < v.x + v.w && y >= v.y && y < v.y + v.h) return v;
@@ -82,33 +97,42 @@ function hienBong(v, chuHien, kieu = "") {
 const ngauNhienTu = (ds) => ds[Math.floor(Math.random() * ds.length)];
 
 man.addEventListener("pointerdown", (ev) => {
-  if (dangChuyen) return;
+  if (dangChuyen || !canh) return;
   const [x, y] = diemTai(ev), v = vatTai(x, y);
   if (!v) { bong.hidden = true; return; }
-  tiaSang = { v, luc: performance.now() };
+  const bay = performance.now();
+  tiaSang = { v, luc: bay };
+  cham[v.khoa] = bay;
   if (v.toi) { hienBong(v, chu(v.khoa)); setTimeout(() => sangCanh(v.toi), 220); }
   else if (v.noi) hienBong(v, ngauNhienTu(chu(v.noi)), "noi");
-  else if (v.bao) hienBong(v, chu(v.khoa) + " · " + chu(v.bao));
+  else if (v.bao) {
+    hienBong(v, chu(v.khoa) + " · " + chu(v.bao));
+    if (v.no && !no.dang) { no.tu = bay; no.den = bay + 3000; }
+  }
 });
 man.addEventListener("pointermove", (ev) => {
-  if (ev.pointerType !== "mouse") return;
+  if (ev.pointerType !== "mouse" || !canh) return;
   const [x, y] = diemTai(ev);
   man.style.cursor = vatTai(x, y) ? "pointer" : "default";
 });
 
 // ---------- chuyển cảnh ----------
+const canTai = (id) => [[CANH[id].nen], [...CANH[id].tai, ...(CANH[id].phuThuy ? [nhomPhuThuy(PT)] : [])]];
 function sangCanh(id, ngay = false) {
   if (!CANH[id] || (canh && canh.id === id)) return;
   const doi = () => {
     canh = CANH[id];
+    no.den = 0; cham = {};
     bong.hidden = true;
     sua((v) => { v.nha.canh = id; });
     capNhatChu();
   };
-  if (ngay) return doi();
+  if (ngay) return taiTruoc(...canTai(id)).then(doi);
   dangChuyen = true;
   mo.classList.add("toi");
-  setTimeout(() => { doi(); mo.classList.remove("toi"); dangChuyen = false; }, 220);
+  Promise.all([taiTruoc(...canTai(id)), new Promise((ok) => setTimeout(ok, 220))]).then(() => {
+    doi(); mo.classList.remove("toi"); dangChuyen = false;
+  });
 }
 
 // ---------- thanh chuyển nhanh + chữ ----------
@@ -132,14 +156,14 @@ for (const id of THU_TU) {
 }
 function capNhatChu() {
   document.title = chu("ten");
-  $("#ten-canh").textContent = chu("canh." + canh.id);
+  $("#ten-canh").textContent = canh ? chu("canh." + canh.id) : "";
   $("#ten-game").textContent = chu("ten");
   $("#xoay").textContent = chu("xoay");
   const nn = $("#nut-ngon-ngu");
   nn.textContent = chu("nut.ngon-ngu"); nn.title = chu("tieu.ngon-ngu"); nn.setAttribute("aria-label", chu("tieu.ngon-ngu"));
   nav.querySelectorAll("button").forEach((b) => {
     b.querySelector("span").textContent = chu("canh." + b.dataset.canh);
-    b.classList.toggle("dang", b.dataset.canh === canh.id);
+    b.classList.toggle("dang", b.dataset.canh === canh?.id);
   });
 }
 function doiNgonNgu(n) {
@@ -153,13 +177,19 @@ $("#nut-ngon-ngu").addEventListener("click", () => doiNgonNgu(layNgonNgu() === "
 moVan();
 const v0 = van();
 datNgonNgu(v0.nha.ngonNgu || "vi");
-sangCanh(CANH[v0.nha.canh] ? v0.nha.canh : "vuon", true);
+const dangTai = $("#dang-tai");
+dangTai.textContent = chu("dang-tai");
 coGian();
 requestAnimationFrame(vong);
+sangCanh(CANH[v0.nha.canh] ? v0.nha.canh : "vuon", true).then(() => {
+  dangTai.hidden = true;
+  // tải sẵn các cảnh còn lại cho lần chuyển sau nhanh
+  for (const id of THU_TU) taiTruoc(...canTai(id));
+});
 if (!v0.nha.ngonNgu) {
   const hop = $("#chon-ngon-ngu");
   hop.hidden = false;
   hop.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { doiNgonNgu(b.dataset.nn); hop.hidden = true; }));
 }
 // để kiểm tra bằng máy: window.__hh.sang("lo")
-window.__hh = { sang: (id) => sangCanh(id, true) };
+window.__hh = { sang: (id) => sangCanh(id, true), canh: () => canh?.id };
