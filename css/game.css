@@ -1,0 +1,68 @@
+/* Hex & Hustle: giao diện tối, đậm, viền tím than chung #1c1426 (khác Fashionista pastel).
+   Chữ: Tiny5 (pixel, có đủ dấu tiếng Việt). */
+:root {
+  --vien: #1c1426; --dem: #2b1d3a; --tim: #3b2a58; --co: #6b3fa0; --vang: #f2c94c; --lua: #e0763a;
+  --chu: #f2e6c8; --chu2: #b8a8d0; --px: "Tiny5", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #120c1a; color: var(--chu); font: 16px/1.3 var(--px);
+  display: flex; flex-direction: column; overflow: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+[hidden] { display: none !important; }
+
+/* khung pixel: viền đậm, sáng trên, tối dưới, bóng cứng */
+.the, .nut, .nav button {
+  background: var(--tim); border: 3px solid var(--vien); border-radius: 4px; color: var(--chu);
+  box-shadow: inset 0 2px 0 0 rgba(255,255,255,.16), inset 0 -3px 0 0 rgba(0,0,0,.28), 0 3px 0 0 #0a0610;
+}
+.nut, .nav button { font: 16px/1 var(--px); cursor: pointer; padding: 0 12px; min-height: 40px; }
+.nut:active, .nav button:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 0 rgba(0,0,0,.28), 0 1px 0 0 #0a0610; }
+.nut:focus-visible, .nav button:focus-visible { outline: 2px dashed var(--vang); outline-offset: 3px; }
+.nho { min-height: 34px; min-width: 48px; }
+
+.hud { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; }
+.hud .the { padding: 5px 10px; display: flex; gap: 10px; align-items: baseline; }
+#ten-game { color: var(--vang); font-weight: 400; }
+#ten-canh { color: var(--chu2); }
+
+#san { flex: 1; position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; }
+#man { image-rendering: pixelated; image-rendering: crisp-edges; touch-action: manipulation; display: block; }
+#mo { position: absolute; inset: 0; background: var(--dem); opacity: 0; pointer-events: none; transition: opacity .2s steps(4); }
+#mo.toi { opacity: 1; }
+
+.bong {
+  position: absolute; z-index: 3; max-width: 70%; padding: 6px 10px; pointer-events: none;
+  background: var(--chu); color: var(--vien); border: 3px solid var(--vien); border-radius: 4px;
+  box-shadow: 0 3px 0 0 rgba(0,0,0,.45); font: 16px/1.25 var(--px);
+}
+.bong.noi { background: #fff8e6; }
+
+.nav { display: flex; justify-content: center; gap: 6px; padding: 6px 8px 8px; flex-wrap: nowrap; }
+.nav button { display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+.nav button img { width: 32px; height: 32px; image-rendering: pixelated; }
+.nav button.dang { background: var(--co); color: #fff; }
+
+.hop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(10,6,16,.7); }
+.hop .to { padding: 16px 20px; text-align: center; font-size: 20px; }
+.hop small { color: var(--chu2); font-size: 16px; }
+.hop .hang { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+
+#xoay { display: none; position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: var(--chu2); margin: 0; }
+@media (orientation: portrait) and (max-width: 700px) { #xoay { display: block; } }
+/* màn hẹp (điện thoại dọc): nút chỉ còn hình */
+@media (max-width: 560px) {
+  .nav button span { display: none; }
+  .nav button { padding: 0 8px; }
+}
+/* màn thấp (điện thoại ngang): gọn thanh trên/dưới */
+@media (max-height: 430px) {
+  .hud { padding: 3px 8px; }
+  .nut, .nav button { min-height: 34px; }
+  .nav { padding: 3px 6px 4px; }
+  .nav button img { width: 24px; height: 24px; }
+}
