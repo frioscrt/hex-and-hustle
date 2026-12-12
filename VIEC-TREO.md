@@ -5,7 +5,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 ## Đang treo
 
 - [ ] 13/12 · **ĐỔI KIỂU HÌNH (Clair chốt 13/12 0h43): dùng thẳng hình ChatGPT**, bỏ luật "ảnh AI chỉ làm mẫu" cho riêng game này. Lý do: bản vẽ lại pixel bằng code (thử nữ trẻ, PR #1) Clair thấy "xấu tàn canh"; bản cắt từ tờ mẫu đặt vào cảnh thì đẹp nhưng lệch tông với cảnh pixel code. Phương án cho phiên sau:
-  1. ✅ 13/12 đã viết: `thiet-ke/prompt-canh.md` (5 cảnh nền trống + tờ A nồi/lửa/khói/nổ + tờ B quạ/bù nhìn). Đang chờ Clair gửi ảnh để soát. ~~Viết prompt ChatGPT cho 5 cảnh (Vườn, Lò, Tiệm, Bản đồ, Sân trận): nền 16:9 KHÔNG có nhân vật, cùng nét với 6 tờ phù thủy (đọc khối STYLE trong `thiet-ke/prompt-phu-thuy.md`), đồ bấm được và đồ cử động (khói, lửa, nồi, nước đầm, bù nhìn, quạ) xin thêm tờ rời để tách lớp.~~
+  1. ✅ 13/12 đã viết: `thiet-ke/prompt-canh.md` (5 cảnh nền trống + tờ A nồi/lửa/khói/nổ + tờ B quạ/bù nhìn). 13/12 1h Clair gửi đủ 7 ảnh, cả 7 đạt, lưu ở `thiet-ke/tham-khao/canh/`. ~~Viết prompt ChatGPT cho 5 cảnh (Vườn, Lò, Tiệm, Bản đồ, Sân trận): nền 16:9 KHÔNG có nhân vật, cùng nét với 6 tờ phù thủy (đọc khối STYLE trong `thiet-ke/prompt-phu-thuy.md`), đồ bấm được và đồ cử động (khói, lửa, nồi, nước đầm, bù nhìn, quạ) xin thêm tờ rời để tách lớp.~~
   2. Công cụ cắt (`thiet-ke/cat/`): cắt từng ô, xoá nền xám bằng loang từ mép, cắt sát, canh chân cho mọi khung cùng đáy, cùng tỉ lệ; lưu PNG vào `hinh/` theo tên nhân vật/dáng. Đã thử tay trong phiên 12/12 (loang ngưỡng 40 từ 4 góc là sạch nền).
   3. Đổi cách vẽ: khung logic lớn hơn (đề xuất 960×540, phóng to không nhoè ảnh), cảnh = ảnh nền + lớp đồ, cử động thở/chớp mắt = đổi khung ảnh idle 1/idle 2/blink, khói lửa có thể giữ vẽ bằng code nếu hợp nét.
   4. Cảnh pixel code Đợt 0 và lưới `js/phu-thuy/nu-tre.js` giữ làm hình tạm tới khi có ảnh mới, rồi xoá.
@@ -15,6 +15,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
 ## Bàn giao gần nhất
+
+- 13/12 1h · Nhận đủ 5 cảnh + tờ A + tờ B (`thiet-ke/tham-khao/canh/`), soát đạt hết. Ghép thử phù thủy + nồi đất + quạ + bù nhìn lên Lò và Vườn (ảnh `thu-ghep-canh-moi.png` ở thư mục dự án): tỉ lệ khớp, nét khớp. Toạ độ ước trên ảnh 1536×1024: vòng đá Lò tâm (755,~830), cọc quạ (355,415); cọc bù nhìn Vườn chân ở (1165,515); phù thủy cao ~270. Ghi chú khi làm bước 2–3: (a) Bản đồ đừng cắt mép trên/dưới (đỉnh lâu đài sát mép), thu cho vừa khung, hai bên viền tối; 6 vòng tròn trên bản đồ là chỗ cắm cờ/khoá; (b) lửa trên tờ A có sẵn vòng đá, cắt riêng phần ngọn lửa hoặc đặt lửa thấp sau nồi; (c) cắt 8% mép trên Vườn làm mất nửa mặt trăng, có thể dời khung cắt xuống ít hơn; (d) sân trận: cỏ từ y≈300 tới đáy, chia 5 hàng × 9 cột trong vùng đó. Bước tiếp = bước 2 + 3 (công cụ cắt, đổi game sang ảnh), việc lớn nên mở phiên mới.
 
 - 13/12 · Viết xong prompt cảnh (`thiet-ke/prompt-canh.md`, bản sao ở thư mục dự án `hex-and-hustle/`). Ý chính: gửi cả bộ trong một cuộc chat ChatGPT, tin đầu đính kèm tờ `4-nu-tre.png` làm mẫu nét; ảnh 1536×1024, mép trên/dưới 8% sẽ bị cắt thành 16:9; cảnh để trống chỗ đặt nồi, lửa, quạ, bù nhìn (cọc trống), luống đất trống; sân trận là bãi cỏ trơn, lưới 5×9 do game vẽ đè. Chưa xin: cây theo giai đoạn (chờ tên 6 cây), khách, quân. Bước tiếp: công cụ cắt (bước 2) làm được ngay với 6 tờ phù thủy, không cần chờ ảnh cảnh.
 
