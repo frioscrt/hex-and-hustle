@@ -22,6 +22,7 @@ const CHU = {
     "tieu.ngon-ngu": "Switch to English",
     "chon.tieu-de": "Chọn ngôn ngữ / Choose language",
     xoay: "Xoay ngang để chơi đẹp hơn",
+    "dang-tai": "Đang mở chòi…",
   },
   en: {
     ten: "Hex & Hustle",
@@ -45,6 +46,7 @@ const CHU = {
     "tieu.ngon-ngu": "Chuyển sang tiếng Việt",
     "chon.tieu-de": "Chọn ngôn ngữ / Choose language",
     xoay: "Turn your phone sideways for a bigger view",
+    "dang-tai": "Opening the hut…",
   },
 };
 

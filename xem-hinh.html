@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xem hình đã cắt · Hex & Hustle</title>
+<style>
+body{background:#2b1d3a;color:#f2e6c8;font:14px/1.4 monospace;margin:16px}
+h2{margin:24px 0 6px;color:#f2c94c} a{color:#c88ad8}
+figure{display:inline-flex;flex-direction:column;align-items:center;margin:6px;vertical-align:bottom}
+.o{position:relative;background:#3b2a58;border-bottom:2px solid #e0763a}
+img{display:block} figcaption{margin-top:2px;color:#b8a8d0}
+</style></head>
+<body>
+<p>Mọi hình đã cắt từ tờ ChatGPT (công cụ ở <code>thiet-ke/cat/</code>). Vạch cam = đáy chân, các khung đặt theo điểm neo nên đổi khung không giật.</p>
+<div id="o"></div>
+<script type="module">
+import { PHU_THUY } from "./js/phu-thuy.js";
+const nhom = [...PHU_THUY.map((t) => "phu-thuy/" + t), "do/noi-lua", "do/qua-bu-nhin"];
+const o = document.getElementById("o");
+for (const n of nhom) {
+  const k = await (await fetch(`hinh/${n}/khung.json`)).json();
+  const h2 = document.createElement("h2"); h2.textContent = n;
+  if (n.startsWith("phu-thuy/")) h2.innerHTML += ` · <a href="./?pt=${n.slice(9)}">chơi thử với người này</a>`;
+  o.append(h2);
+  const H = Math.max(...Object.values(k).map((m) => m.ay)) + 8, s = 0.6;
+  for (const [ten, m] of Object.entries(k)) {
+    const f = document.createElement("figure"), box = document.createElement("div"), im = new Image();
+    box.className = "o"; box.style.width = Math.ceil(m.w * s + 8) + "px"; box.style.height = Math.ceil(H * s) + "px";
+    im.src = `hinh/${n}/${ten}.png`; im.width = m.w * s; im.style.position = "absolute";
+    im.style.left = 4 + "px"; im.style.top = (H - 4 - m.ay) * s + "px";
+    box.append(im); f.append(box, Object.assign(document.createElement("figcaption"), { textContent: ten })); o.append(f);
+  }
+}
+</script></body></html>

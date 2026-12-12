@@ -1,7 +1,8 @@
-// Đồ nghề vẽ pixel cho cả game.
-// Luật riêng của Hex & Hustle (khác Fashionista): màu tối, đậm (tím đêm, xanh rêu, cam lửa),
-// MỘT màu viền tím than cho mọi vật (#1c1426), bóng ngả tím, sáng ngả vàng ấm.
-export const W = 320, H = 180; // khung cảnh, phóng to bằng số nguyên khi hiện
+// Đồ nghề vẽ cho cả game.
+// Từ 13/12 cảnh và nhân vật là ảnh ChatGPT đã cắt (hinh/), khung cảnh 1536×864 = đúng cỡ ảnh nền, thu nhỏ theo màn hình.
+// Các hàm pixel dưới đây chỉ còn dùng cho icon nhỏ trên thanh chuyển nhanh.
+// Màu: tối, đậm (tím đêm, xanh rêu, cam lửa), một màu viền tím than #1c1426.
+export const W = 1536, H = 864;
 
 export const M = {
   dem: "#2b1d3a", co: "#6b3fa0", reu: "#4f6b3a", dam: "#2f5d5a", lua: "#e0763a",

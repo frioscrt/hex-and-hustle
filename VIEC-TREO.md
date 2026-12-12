@@ -6,15 +6,18 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 - [ ] 13/12 · **ĐỔI KIỂU HÌNH (Clair chốt 13/12 0h43): dùng thẳng hình ChatGPT**, bỏ luật "ảnh AI chỉ làm mẫu" cho riêng game này. Lý do: bản vẽ lại pixel bằng code (thử nữ trẻ, PR #1) Clair thấy "xấu tàn canh"; bản cắt từ tờ mẫu đặt vào cảnh thì đẹp nhưng lệch tông với cảnh pixel code. Phương án cho phiên sau:
   1. ✅ 13/12 đã viết: `thiet-ke/prompt-canh.md` (5 cảnh nền trống + tờ A nồi/lửa/khói/nổ + tờ B quạ/bù nhìn). 13/12 1h Clair gửi đủ 7 ảnh, cả 7 đạt, lưu ở `thiet-ke/tham-khao/canh/`. ~~Viết prompt ChatGPT cho 5 cảnh (Vườn, Lò, Tiệm, Bản đồ, Sân trận): nền 16:9 KHÔNG có nhân vật, cùng nét với 6 tờ phù thủy (đọc khối STYLE trong `thiet-ke/prompt-phu-thuy.md`), đồ bấm được và đồ cử động (khói, lửa, nồi, nước đầm, bù nhìn, quạ) xin thêm tờ rời để tách lớp.~~
-  2. Công cụ cắt (`thiet-ke/cat/`): cắt từng ô, xoá nền xám bằng loang từ mép, cắt sát, canh chân cho mọi khung cùng đáy, cùng tỉ lệ; lưu PNG vào `hinh/` theo tên nhân vật/dáng. Đã thử tay trong phiên 12/12 (loang ngưỡng 40 từ 4 góc là sạch nền).
-  3. Đổi cách vẽ: khung logic lớn hơn (đề xuất 960×540, phóng to không nhoè ảnh), cảnh = ảnh nền + lớp đồ, cử động thở/chớp mắt = đổi khung ảnh idle 1/idle 2/blink, khói lửa có thể giữ vẽ bằng code nếu hợp nét.
-  4. Cảnh pixel code Đợt 0 và lưới `js/phu-thuy/nu-tre.js` giữ làm hình tạm tới khi có ảnh mới, rồi xoá.
-  5. Sửa `CLAUDE.md` của repo + mục Đồ họa trong tài liệu thiết kế theo luật mới.
-- [ ] 12/12 · (thay bằng việc cắt ảnh ở trên) ~~Vẽ lại 6 phù thủy bằng code~~ từ 6 tờ đã nhận (`thiet-ke/tham-khao/phu-thuy/`, cả 6 tờ đạt, đúng khuôn 16 ô), mỗi phiên một nhân vật; thêm màn chọn phù thủy đầu game. Ghi chú khi vẽ: tờ 1 (nam trẻ) và tờ 5 (nữ trung niên) da sáng hơn mô tả, theo tờ hay theo mô tả thì hỏi Clair; ô "exploded" chưa đen xì mặt như ý, khi vẽ lại thì tô mồ hóng đậm hơn.
+  2. ✅ 13/12 Công cụ cắt `thiet-ke/cat/cat.py`.
+  3. ✅ 13/12 Game đổi sang ảnh, khung 1536×864.
+  4. ✅ 13/12 Đã xoá cảnh pixel code và lưới nữ trẻ.
+  5. ✅ `CLAUDE.md` repo đã sửa. **Còn:** sửa mục Đồ họa trong tài liệu thiết kế (Claude Doc) theo luật mới.
+- [ ] 13/12 · Clair xem bản ảnh mới (PR bước 2–3): vị trí phù thủy/nồi/quạ/bù nhìn, cỡ phù thủy, lửa hai bên nồi, nổ lò, ô lưới sân trận. Chưa kiểm trên iPhone thật.
+- [ ] 13/12 · Màn chọn phù thủy đầu game (6 người đã cắt đủ, tạm xem bằng `?pt=<tên>`).
 - [ ] 12/12 · Đợt 1: vườn + lò + khách (6 cây, 8 công thức, nổ lò, sửa lò, tiệm 3 kiểu khách, Xu Vàng). Cần tờ tham khảo Vườn/Lò/Khách trước khi vẽ lại cảnh; luật có sẵn trong tài liệu thiết kế.
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
 ## Bàn giao gần nhất
+
+- 13/12 · Bước 2–3 xong. Công cụ `thiet-ke/cat/cat.py` tự tìm nhãn dưới mỗi ô, gom ô, xoá nền (cách đã duyệt), canh chân các khung cùng cử động; ra `hinh/` (PNG + `khung.json` điểm neo chân). Cắt đủ: 6 phù thủy × 15 dáng, tờ A (8 nồi, lửa chỉ lấy ngọn, hơi, nổ, khói), tờ B (6 quạ, 5 bù nhìn), 5 cảnh webp (Vườn giữ trọn trăng, Bản đồ giữ nguyên tấm + viền tối hai bên, Sân trận bỏ 100 hàng trên). Game: khung 1536×864 thu theo màn hình; phù thủy thở/chớp mắt bằng idle1/idle2/blink; Lò: lửa hai bên + trước nồi, nồi sủi 2 khung, hơi bốc, quạ chớp mắt/kêu khi bấm, bấm nồi = nồi vỡ + phù thủy mặt đen + khói 3 giây; Vườn: bù nhìn nghiêng qua lại, bấm thì cười; Tiệm: phù thủy sau quầy đưa thuốc; Bản đồ: vùng 1 vòng sáng, 5 vùng ổ khoá; Sân trận: lưới 5×9, bù nhìn + quạ xem thử. Xem mọi hình: `xem-hinh.html`. Kiểm Playwright: máy tính, iPhone ngang/dọc, không lỗi. Dùng tờ "quạ" bay, nồi sắt/đồng/đá/chảo hồn, dáng tưới/ném/phép/trúng đòn chưa dùng (Đợt 1–2).
 
 - 13/12 1h · Nhận đủ 5 cảnh + tờ A + tờ B (`thiet-ke/tham-khao/canh/`), soát đạt hết. Ghép thử phù thủy + nồi đất + quạ + bù nhìn lên Lò và Vườn (ảnh `thu-ghep-canh-moi.png` ở thư mục dự án): tỉ lệ khớp, nét khớp. Toạ độ ước trên ảnh 1536×1024: vòng đá Lò tâm (755,~830), cọc quạ (355,415); cọc bù nhìn Vườn chân ở (1165,515); phù thủy cao ~270. Ghi chú khi làm bước 2–3: (a) Bản đồ đừng cắt mép trên/dưới (đỉnh lâu đài sát mép), thu cho vừa khung, hai bên viền tối; 6 vòng tròn trên bản đồ là chỗ cắm cờ/khoá; (b) lửa trên tờ A có sẵn vòng đá, cắt riêng phần ngọn lửa hoặc đặt lửa thấp sau nồi; (c) cắt 8% mép trên Vườn làm mất nửa mặt trăng, có thể dời khung cắt xuống ít hơn; (d) sân trận: cỏ từ y≈300 tới đáy, chia 5 hàng × 9 cột trong vùng đó. (e) Clair thấy viền trắng ở bản ghép đầu → đã sửa trong `thiet-ke/cat/xoa_nen.py` (lỗ nền kín, bóng xám, ăn viền sáng, thu nhỏ theo alpha nhân trước); dùng file này làm gốc cho công cụ cắt. Bước tiếp = bước 2 + 3 (công cụ cắt, đổi game sang ảnh), việc lớn nên mở phiên mới.
 
@@ -30,5 +33,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 
 ## Đã xong
+
+- [x] 13/12 · Bước 2–3: công cụ cắt, game dùng thẳng ảnh ChatGPT (khung 1536×864).
 
 - [x] 12/12 · Đợt 0: nền dự án, 5 cảnh tạm, chuyển cảnh, Việt/Anh, lưu ván.

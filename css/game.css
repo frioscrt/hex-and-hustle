@@ -31,7 +31,8 @@ body {
 #ten-canh { color: var(--chu2); }
 
 #san { flex: 1; position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; }
-#man { image-rendering: pixelated; image-rendering: crisp-edges; touch-action: manipulation; display: block; }
+#man { touch-action: manipulation; display: block; background: var(--vien); }
+#dang-tai { position: absolute; margin: 0; color: var(--chu2); }
 #mo { position: absolute; inset: 0; background: var(--dem); opacity: 0; pointer-events: none; transition: opacity .2s steps(4); }
 #mo.toi { opacity: 1; }
 

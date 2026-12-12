@@ -1,0 +1,265 @@
+"""Công cụ cắt tờ ChatGPT thành ảnh trong game (Hex & Hustle).
+
+Chạy (cần Pillow, numpy, scipy):  python3 thiet-ke/cat/cat.py            # cắt hết
+                                   python3 thiet-ke/cat/cat.py nu-tre qua  # chỉ vài tờ
+Mỗi tờ khai trong BANG_TO ở dưới: file nguồn, thư mục ra, tên từng ô theo thứ tự đọc (trái→phải, trên→dưới).
+
+Các bước cho mỗi tờ:
+ 1. Tìm chữ nhãn dưới mỗi ô (nét chữ tối, nhỏ, xếp thành hàng) rồi bỏ khỏi hình.
+ 2. Gom các mảng hình gần nhau thành một ô, gắn ô với nhãn ngay dưới nó.
+ 3. Xoá nền xám (cách Clair duyệt 13/12: hết viền trắng, thủng quai nồi, bóng tối mờ): loang từ mép, xoá lỗ nền kín (quai nồi),
+    bóng xám dưới chân thành bóng tối mờ, ăn viền sáng, tô màu viền vào chỗ trong suốt.
+ 4. Canh chân: các khung cùng một cử động (idle 1/idle 2/blink...) dò độ lệch nhỏ nhất ở phần chân
+    so với khung đầu nhóm, để đổi khung không bị giật.
+ 5. Lưu PNG cắt sát vào hinh/<thư mục>/ và khung.json: mỗi ảnh có rộng, cao, điểm neo (ax, ay) = giữa
+    hai bàn chân / đáy vật. Game đặt điểm neo đúng chỗ đứng trong cảnh.
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+VIEN = (28, 20, 38)  # #1c1426
+
+PHU_THUY = ["portrait", "front", "back", "idle1", "idle2", "blink", "stir1", "stir2", "water1", "water2",
+            "hand", "exploded", "cast", "throw", "hurt"]
+# ô chỉ giữ mảng lớn nhất (bỏ dấu "(( ))", "!" vẽ quanh nhân vật)
+CHI_THAN = {"idle1", "idle2", "blink", "stir1", "stir2", "front", "back", "portrait"}
+# nhóm cử động cần canh chân theo khung đầu
+NHOM_PT = [["idle1", "idle2", "blink"], ["stir1", "stir2"], ["water1", "water2"]]
+
+BANG_TO = {
+    **{ten: dict(nguon=f"phu-thuy/{so}-{ten}.png", ra=f"phu-thuy/{ten}", o=PHU_THUY, chi_than=CHI_THAN, nhom=NHOM_PT)
+       for so, ten in enumerate(["nam-tre", "nam-trung-nien", "nam-gia", "nu-tre", "nu-trung-nien", "nu-gia"], 1)},
+    "noi-lua": dict(nguon="canh/to-a-noi-lua.png", ra="do/noi-lua",
+                    o=["noi-dat", "noi-dat-soi1", "noi-dat-soi2", "noi-dat-vo", "noi-sat", "vac-dong", "noi-da-den", "chao-hon",
+                       "lua1", "lua2", "lua3", "hoi1", "hoi2", "hoi3", "no1", "no2", "no3", "khoi"],
+                    nhe={"hoi1", "hoi2", "hoi3"}, mem={"khoi"}, chi_lua={"lua1", "lua2", "lua3"},
+                    nhom=[["noi-dat", "noi-dat-soi1", "noi-dat-soi2"], ["lua1", "lua2", "lua3"], ["no1", "no2", "no3"]]),
+    "qua-bu-nhin": dict(nguon="canh/to-b-qua-bu-nhin.png", ra="do/qua-bu-nhin",
+                        o=["qua", "qua-chop", "qua-keu", "qua-vo1", "qua-vo2", "qua-bay",
+                           "bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi", "bu-nhin-danh"],
+                        chi_than={"qua", "qua-chop", "bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"},
+                        nhom=[["qua", "qua-chop", "qua-keu"], ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]]),
+}
+
+
+def nen_cua(a):
+    return np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]), axis=0)
+
+
+def tim_nhan(a, m):
+    """Trả về danh sách hộp nhãn (x0,y0,x1,y1) và mặt nạ nét chữ."""
+    lab, n = nd.label(m)
+    sls = nd.find_objects(lab)
+    lum = a.mean(2); sat = a.max(2) - a.min(2)
+    chu = []
+    for i, sl in enumerate(sls):
+        h = sl[0].stop - sl[0].start; w = sl[1].stop - sl[1].start
+        if h > 40 or w > 110: continue
+        px = lab[sl] == i + 1
+        if px.sum() > 1500 or px.sum() < 4: continue
+        if lum[sl][px].mean() > 120 or sat[sl][px].mean() > 45: continue
+        chu.append((sl[1].start, sl[0].start, sl[1].stop, sl[0].stop, i + 1))
+    # gom chữ thành dòng: cùng đáy (±8), cách nhau < 28
+    chu.sort(key=lambda c: (c[3], c[0]))
+    dong = []
+    for c in sorted(chu, key=lambda c: c[0]):
+        for d in dong:
+            if abs(d["day"] - c[3]) <= 10 and c[0] - d["x1"] < 28 and d["x0"] - c[2] < 28:
+                d["x0"] = min(d["x0"], c[0]); d["x1"] = max(d["x1"], c[2]); d["y0"] = min(d["y0"], c[1]); d["y1"] = max(d["y1"], c[3])
+                d["day"] = max(d["day"], c[3]); d["ids"].append(c[4]); d["n"] += 1
+                break
+        else:
+            dong.append(dict(x0=c[0], y0=c[1], x1=c[2], y1=c[3], day=c[3], ids=[c[4]], n=1))
+    dong = [d for d in dong if d["n"] >= 2 and d["x1"] - d["x0"] > 40]
+    bo = np.isin(lab, [i for d in dong for i in d["ids"]])
+    # dấu chấm chữ i, j nằm trong dải dòng
+    for d in dong:
+        sl = (slice(d["y0"] - 8, d["y1"] + 2), slice(d["x0"] - 2, d["x1"] + 2))
+        bo[sl] |= m[sl] & (lum[sl] < 120)
+    return sorted(dong, key=lambda d: (round(d["y1"] / 60), d["x0"])), bo
+
+
+def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True):
+    """a: ô ảnh RGB (int), giu: mặt nạ phần được phép giữ. Trả về RGBA uint8."""
+    h, w = a.shape[:2]
+    gan = np.abs(a - bg).sum(2) <= thr
+    # loang từ mép trong vùng "gần màu nền"
+    lab, _ = nd.label(gan)
+    mep = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    seen = np.isin(lab, mep[mep > 0])
+    if lo_kin: seen |= gan
+    seen |= ~giu
+    sat = a.max(2) - a.min(2); l = a.mean(2)
+    ys = np.arange(h)[:, None] * np.ones((1, w))
+    shad = (~seen) & (sat < 40) & (l > 110) & (l < bg.mean() - 3) & (ys > h * 0.7) & (not nhe) & bong
+    for _ in range(eat):
+        k = nd.binary_dilation(seen) & ~seen & (l > 90) & ~shad
+        seen |= k
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., :3] = a.clip(0, 255)
+    out[..., 3] = 255
+    if nhe:
+        # hơi nước: mờ dần theo độ khác nền thay vì cắt cứng
+        d = np.abs(a - bg).sum(2)
+        out[..., 3] = np.clip((d - 8) * 255 / 60, 0, 255).astype(np.uint8)
+        out[~giu, 3] = 0
+    out[seen, 3] = 0
+    out[shad, :3] = VIEN; out[shad, 3] = 90
+    out[out[..., 3] == 0, :3] = VIEN
+    return out
+
+
+def ngon_lua(a):
+    """Chỉ ngọn lửa (bỏ vòng đá, củi, quầng sáng nhạt): điểm cam/vàng rực + viền tối sát nó, phía trên mép đá."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    sat = a.max(2) - a.min(2)
+    lua = (r > 190) & (r - b > 90) & (sat > 100)
+    lua = nd.binary_opening(lua, iterations=1)
+    # mép đá: hàng đầu tiên từ trên xuống mà đá xám chiếm nhiều
+    da = (sat < 30) & (a.mean(2) < 150) & (a.mean(2) > 50)
+    hang = np.where(da.sum(1) > a.shape[1] * 0.25)[0]
+    if len(hang): lua[hang[0] + 6:] = False
+    vien = nd.binary_dilation(lua, iterations=3) & (a.mean(2) < 90)
+    return nd.binary_fill_holes(lua | vien)
+
+
+def sat_hop(img):
+    ys, xs = np.where(img[..., 3] > 0)
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def neo(img):
+    """Điểm neo: đáy phần đặc (không tính bóng mờ), giữa các điểm ảnh đặc ở 6% hàng cuối."""
+    dac = img[..., 3] == 255
+    ys = np.where(dac.any(1))[0]
+    y1 = ys.max()
+    day = dac[max(0, y1 - max(3, int(img.shape[0] * 0.06))):y1 + 1]
+    xs = np.where(day.any(0))[0]
+    return float((xs.min() + xs.max()) / 2), float(y1 + 1)
+
+
+def lech(goc, khac, phan=0.5, tam=6):
+    """Dò (dx,dy) để phần dưới (chân) của 'khac' trùng 'goc' nhất, hai ảnh đã đặt theo điểm neo."""
+    def phan_duoi(im):
+        h = im.shape[0]; return im[int(h * (1 - phan)):]
+    A = phan_duoi(goc).astype(float); B = phan_duoi(khac).astype(float)
+    best = (1e18, 0, 0)
+    H = max(A.shape[0], B.shape[0]) + 2 * tam; W = max(A.shape[1], B.shape[1]) + 2 * tam
+    ca = np.zeros((H, W, 4)); ca[tam:tam + A.shape[0], tam:tam + A.shape[1]] = A
+    for dy in range(-tam, tam + 1, 1):
+        for dx in range(-tam, tam + 1, 1):
+            cb = np.zeros((H, W, 4))
+            y0 = tam + dy + (A.shape[0] - B.shape[0]); x0 = tam + dx
+            if y0 < 0 or x0 < 0 or y0 + B.shape[0] > H or x0 + B.shape[1] > W: continue
+            cb[y0:y0 + B.shape[0], x0:x0 + B.shape[1]] = B
+            wa = (ca[..., 3] > 200) & (cb[..., 3] > 200)
+            dif = (np.abs(ca[..., :3] - cb[..., :3]).sum(2) * wa).sum() + 300 * ((ca[..., 3] > 200) ^ (cb[..., 3] > 200)).sum()
+            if dif < best[0]: best = (dif, dx, dy)
+    return best[1], best[2]
+
+
+def cat_to(ten, cfg):
+    nguon = os.path.join(GOC, "thiet-ke/tham-khao", cfg["nguon"])
+    a = np.array(Image.open(nguon).convert("RGB")).astype(int)
+    bg = nen_cua(a)
+    m = np.abs(a - bg).sum(2) > 40
+    dong, bo = tim_nhan(a, m)
+    names = cfg["o"]
+    if len(dong) != len(names):
+        raise SystemExit(f"{ten}: thấy {len(dong)} nhãn, cần {len(names)}: " + str([(d['x0'], d['y1']) for d in dong]))
+    hinh = m & ~bo
+    lab, n = nd.label(nd.binary_dilation(hinh, iterations=6))
+    sls = nd.find_objects(lab)
+    o = {k: [] for k in names}
+    for i, sl in enumerate(sls):
+        dt = (hinh[sl] & (lab[sl] == i + 1)).sum()
+        if dt < 60: continue
+        cy = (sl[0].start + sl[0].stop) / 2; cx = (sl[1].start + sl[1].stop) / 2
+        # nhãn ngay dưới: đỉnh nhãn dưới tâm mảng, gần nhất theo khoảng cách
+        duoi = [d["y0"] for d in dong if d["y0"] > cy - 10 and d["y0"] - sl[0].stop < 220]
+        if not duoi: continue
+        hang = min(duoi)  # dòng nhãn gần nhất phía dưới, rồi nhãn gần nhất theo chiều ngang trong dòng đó
+        k = min((abs((d["x0"] + d["x1"]) / 2 - cx), k) for k, d in enumerate(dong) if abs(d["y0"] - hang) < 30)[1]
+        o[names[k]].append((i + 1, dt, sl))
+    ra = os.path.join(GOC, "hinh", cfg["ra"]); os.makedirs(ra, exist_ok=True)
+    anh = {}
+    for k in names:
+        mang = o[k]
+        if not mang: raise SystemExit(f"{ten}: ô {k} trống")
+        if k in cfg.get("chi_than", ()): mang = [max(mang, key=lambda t: t[1])]
+        ids = [t[0] for t in mang]
+        y0 = min(t[2][0].start for t in mang); y1 = max(t[2][0].stop for t in mang)
+        x0 = min(t[2][1].start for t in mang); x1 = max(t[2][1].stop for t in mang)
+        y0, x0 = max(0, y0 - 4), max(0, x0 - 4); y1, x1 = min(a.shape[0], y1 + 4), min(a.shape[1], x1 + 4)
+        giu = np.isin(lab[y0:y1, x0:x1], ids) & ~bo[y0:y1, x0:x1]
+        if k in cfg.get("chi_than", ()):
+            # chỉ giữ mảng liền lớn nhất (nới 2 điểm ảnh), bỏ dấu vẽ rời quanh nhân vật
+            ll, nn = nd.label(nd.binary_dilation(giu & hinh[y0:y1, x0:x1], iterations=2))
+            if nn > 1:
+                to = np.argmax(nd.sum(np.ones_like(ll), ll, range(1, nn + 1))) + 1
+                giu &= nd.binary_fill_holes(ll == to)
+        nhe = k in cfg.get("nhe", ())
+        if k in cfg.get("chi_lua", ()): giu &= ngon_lua(a[y0:y1, x0:x1])
+        mem = k in cfg.get("mem", ())
+        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem), nhe=nhe, bong=not mem)
+        bx0, by0, bx1, by1 = sat_hop(img)
+        anh[k] = img[by0:by1, bx0:bx1]
+    meta = {}
+    for k, img in anh.items():
+        ax, ay = neo(img)
+        meta[k] = dict(w=img.shape[1], h=img.shape[0], ax=round(ax, 1), ay=round(ay, 1))
+    # canh chân theo khung đầu nhóm
+    for nhom in cfg.get("nhom", []):
+        g = nhom[0]
+        for k in nhom[1:]:
+            A = anh[g]; B = anh[k]
+            # đặt B sao cho neo trùng neo A rồi dò lệch nhỏ
+            dx, dy = lech(_dat_theo_neo(A, meta[g]), _dat_theo_neo(B, meta[k]))
+            meta[k]["ax"] = round(meta[k]["ax"] - dx, 1); meta[k]["ay"] = round(meta[k]["ay"] - dy, 1)
+    for k, img in anh.items():
+        Image.fromarray(img, "RGBA").save(os.path.join(ra, k + ".png"), optimize=True)
+    with open(os.path.join(ra, "khung.json"), "w") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=0)
+    print(ten, "→ hinh/" + cfg["ra"], len(anh), "ảnh")
+
+
+def _dat_theo_neo(img, mt, R=200):
+    """Đặt ảnh lên khung vuông cố định, neo ở giữa đáy, để so hai khung cùng hệ toạ độ."""
+    c = np.zeros((2 * R, 2 * R, 4), np.uint8)
+    ox = int(round(R - mt["ax"])); oy = int(round(2 * R - 20 - mt["ay"]))
+    h, w = img.shape[:2]
+    sy0, sx0 = max(0, -oy), max(0, -ox)
+    dy0, dx0 = max(0, oy), max(0, ox)
+    hh = min(h - sy0, 2 * R - dy0); ww = min(w - sx0, 2 * R - dx0)
+    c[dy0:dy0 + hh, dx0:dx0 + ww] = img[sy0:sy0 + hh, sx0:sx0 + ww]
+    return c
+
+
+# Cảnh nền: cắt về 16:9 (1536×864, đúng khung game). y0 = số hàng bỏ ở trên.
+# Vườn giữ trọn trăng (y0=0), Sân trận bỏ 100 để mất hẳn mép trăng; Bản đồ giữ nguyên tấm, thu cho vừa cao, hai bên viền tối.
+CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png", 82),
+        "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100)}
+
+
+def cat_canh(ten):
+    f, y0 = CANH[ten]
+    im = Image.open(os.path.join(GOC, "thiet-ke/tham-khao/canh", f)).convert("RGB")
+    if y0 is None:
+        k = 864 / im.height; w = round(im.width * k)
+        out = Image.new("RGB", (1536, 864), VIEN)
+        out.paste(im.resize((w, 864), Image.LANCZOS), ((1536 - w) // 2, 0))
+    else:
+        out = im.crop((0, y0, 1536, y0 + 864))
+    ra = os.path.join(GOC, "hinh/canh"); os.makedirs(ra, exist_ok=True)
+    out.save(os.path.join(ra, ten + ".webp"), quality=88, method=6)
+    print("cảnh", ten, "→ hinh/canh/" + ten + ".webp")
+
+
+if __name__ == "__main__":
+    ds = sys.argv[1:] or list(BANG_TO) + list(CANH)
+    for t in ds:
+        if t in CANH: cat_canh(t)
+        else: cat_to(t, BANG_TO[t])
