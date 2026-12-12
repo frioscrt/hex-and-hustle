@@ -18,7 +18,7 @@ const man = $("#man"), g = man.getContext("2d");
 g.imageSmoothingEnabled = false;
 const san = $("#san"), bong = $("#bong"), mo = $("#mo");
 
-let canh = null, tiaSang = null, dangChuyen = false;
+let canh = null, tiaSang = null, dangChuyen = false, noDen = 0;
 
 // ---------- phóng to theo màn hình ----------
 function coGian() {
@@ -32,10 +32,13 @@ addEventListener("resize", coGian);
 
 // ---------- vẽ ----------
 function khung1(t) {
+  const rung = t < noDen - 2400 ? (Math.floor(t / 40) % 2 ? 2 : -2) : 0;
+  g.setTransform(1, 0, 0, 1, rung, 0);
   canh.ve(g, t);
   if (canh.phuThuy) {
     const p = canh.phuThuy;
-    vePhuThuy(g, p.x, p.y, t, p.kieu);
+    const dangNo = t < noDen;
+    vePhuThuy(g, p.x, p.y, t, dangNo ? "no" : p.kieu);
   }
   canh.truoc?.(g, t);
   // mũi tên nhấp nhô trên lối ra
@@ -49,7 +52,7 @@ function khung1(t) {
     }
   }
 }
-function vong(t) { khung1(t); requestAnimationFrame(vong); }
+function vong(t) { khung1(t); g.setTransform(1, 0, 0, 1, 0, 0); requestAnimationFrame(vong); }
 
 // ---------- bấm ----------
 function diemTai(ev) {
@@ -58,7 +61,7 @@ function diemTai(ev) {
 }
 function vatTai(x, y) {
   const p = canh.phuThuy;
-  if (p && x >= p.x + 4 && x < p.x + PT_W - 4 && y >= p.y && y < p.y + PT_H) return { khoa: "noi.phu-thuy", x: p.x, y: p.y, w: PT_W, h: PT_H, noi: "noi.phu-thuy", laPhuThuy: true };
+  if (p && x >= p.x + 6 && x < p.x + PT_W - 8 && y >= p.y + 4 && y < p.y + PT_H) return { khoa: "noi.phu-thuy", x: p.x, y: p.y, w: PT_W, h: PT_H, noi: "noi.phu-thuy", laPhuThuy: true };
   for (let i = canh.diem.length - 1; i >= 0; i--) {
     const v = canh.diem[i];
     if (x >= v.x && x < v.x + v.w && y >= v.y && y < v.y + v.h) return v;
@@ -88,7 +91,10 @@ man.addEventListener("pointerdown", (ev) => {
   tiaSang = { v, luc: performance.now() };
   if (v.toi) { hienBong(v, chu(v.khoa)); setTimeout(() => sangCanh(v.toi), 220); }
   else if (v.noi) hienBong(v, ngauNhienTu(chu(v.noi)), "noi");
-  else if (v.bao) hienBong(v, chu(v.khoa) + " · " + chu(v.bao));
+  else if (v.bao) {
+    hienBong(v, chu(v.khoa) + " · " + chu(v.bao));
+    if (v.no) noDen = performance.now() + 3000;
+  }
 });
 man.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse") return;
@@ -101,6 +107,7 @@ function sangCanh(id, ngay = false) {
   if (!CANH[id] || (canh && canh.id === id)) return;
   const doi = () => {
     canh = CANH[id];
+    noDen = 0;
     bong.hidden = true;
     sua((v) => { v.nha.canh = id; });
     capNhatChu();

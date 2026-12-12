@@ -1,0 +1,61 @@
+// Phù thủy nữ trẻ (tờ 4-nu-tre), vẽ lại từng điểm ảnh từ tờ tham khảo.
+// Mỗi ký tự là một điểm ảnh, màu tra ở BANG trong js/phu-thuy.js. Khung 46×48 (lưới có thể ngắn hơn, tự đệm), chân chạm đáy.
+export default {
+  ten: "nu-tre",
+  luoi: [
+  "                ooo",
+  "              ooHHJo",
+  "      oo     oHHHJHo",
+  "     oHHo  ooHHHJHHo",
+  "     oHhHooHHHHJHHHo",
+  "     ohooHHHHHJHHHHho",
+  "      o oHHGHJHHHHHHo",
+  "     oGo oHGGGHHHHHHho",
+  "    oGGo oHHGHHHHHHHHo",
+  "    oGo  oHHHHHHHHHHHHo",
+  "    oGGo oBBBBBBBBBBBBBo",
+  "     oGo oBBBBBBGGGBBBBBo",
+  "      o ooHHHHHHGgGHHHHHHoo",
+  "      ooHHHHHHHHHHHHHHHHHHHHHoo",
+  "    ooHHHJJJJJJJJJJHHHHHHHHHHHHoo",
+  "   oHHHhhhhhhhhhhhhhhhhhhhhhhhhHHHo",
+  "   ohhhhhhPPPPPPPPPPPPPPPPPPhhhhhhho",
+  "  ooooooPPPPQQPPPPPPPPPPQPPPPPoooooo",
+  "  oPQPooPPPPPQPPPPPPPPPPPPQPPPPooPQPo",
+  "  oPPPpoPPpPPSSPPSSSSSPPSSSPPpPPoPPPPo",
+  "  oPPpPoPPpPSSSSSSSSSSSSSSSSpPPPoPpPPo",
+  "   oppo oPPpSSEEEESSSSSSEEEESSpPPPoppo",
+  "    oo oPPPpSEWRREESSSSEEWRRESSpPPPo",
+  "      oPpPPSSERRRESSSSSSERRRESSSPPpPo",
+  "      opPPSSSEEESSSSSSSSEEESSSESPPpPo",
+  "      oPPPSsssSSSSSSSSSSSSSsssSSPPPPo",
+  "     oPPpPoSSSSSSMWWWWMSSSSSSSSoPpPPo",
+  "     oPpPGoSSSSSSSMMMMSSSSSSSSoGPPpPo",
+  "    oPpPoGGoosSSSSSSSSSSSSsooGGoPPpPo",
+  "    oPo oPPo ooooooEEEEEEooooo oPPoopo",
+  "     o   ooocCCCCCoKKKKKKoCCCCCCooo o",
+  "         oCCCCCCoKKGKKKKoCCCCCCCo",
+  "        oCCCCcCCoKKKKKKKoCCCCcCCCo",
+  "        oCCCCcCSoKKKKKKKoCCCCcCSSo",
+  "       oCCCCcCCSoLLLVLLLLoCCCcCSSo",
+  "       oCCCcCCCSSoKkKKkKKkoCCcCCCCo",
+  "       oCCcCCCCoSoKKkKKkKKoCcCCCCCo",
+  "      oCCcCCCOOooKkKKkKKkKoOOCCCCCo",
+  "      oOOoCOOo oKKKKKKKKKKo oOOoOOo",
+  "       oo oo   ooooxXxxXxoooo  oo",
+  "                oXXXoXXXXo",
+  "                oxxxooxxxo",
+  "                oXXXoXXXXo",
+  "               oDDDDooDDDDo",
+  "              oDGDGDooDGDGDo",
+  "              oDDDDDooDDDDDo",
+  "              oddddddoddddddo",
+  "               oooooo  oooooo",
+  ],
+  dau: 30, // các hàng 0..dau-1 là đầu + mũ (nhún khi thở)
+  mu: 16, // các hàng 0..mu-1 là mũ
+  mat: [[14, 21], [24, 21]], // góc trên trái mỗi mắt 4×4
+  mieng: [17, 26, 6, 2], // x, y, rộng, cao
+  tayHong: [[31, 33], [32, 33], [31, 34], [32, 34]], // tay chống hông (ẩn khi đưa tay ra)
+  vai: [33, 30], // chỗ tay phải bắt đầu đưa ra
+};

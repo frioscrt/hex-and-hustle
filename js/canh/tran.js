@@ -35,7 +35,7 @@ function veNen() {
 
 export default {
   id: "tran",
-  phuThuy: { x: 8, y: 104, kieu: "dung" },
+  phuThuy: { x: 0, y: 94, kieu: "dung" },
   ve(g, t) {
     if (!nen) nen = veNen();
     g.drawImage(nen, 0, 0);

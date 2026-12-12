@@ -10,6 +10,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Bàn giao gần nhất
 
+- 12/12 khuya · Vẽ thử phù thủy nữ trẻ (tờ 4) bằng lưới điểm ảnh 46×48: `js/phu-thuy/nu-tre.js` (mỗi ký tự một điểm, bảng màu trong `js/phu-thuy.js`). Các dáng sinh từ lưới gốc: thở, chớp mắt, khuấy nồi, đưa thuốc, nổ lò (mặt mồ hóng, tóc tua, mũ bẹp, khói). Bấm nồi ở Lò = nổ thử 3 giây (cho xem cử động, Đợt 1 làm thật). Trang `xem-phu-thuy.html` xem mọi dáng. Đang chờ Clair duyệt kiểu vẽ trước khi làm 5 người còn lại; chưa làm: tưới cây, phép, ném, trúng đòn, quay lưng, chân dung, màn chọn phù thủy. Clair chốt: da theo tờ, mặt nổ lò tô đen hơn.
 - 12/12 · Xong Đợt 0: khung dự án, 5 cảnh hình tạm (Vườn, Lò, Tiệm, Bản đồ, Sân trận) vẽ bằng code, bấm đồ vật để chuyển cảnh (mũi tên vàng nhấp nhô chỉ lối ra), vật chưa dùng được thì báo "Đợt 1/Đợt 2 mới mở", bấm phù thủy/quạ/bù nhìn thì nói câu đùa. Phù thủy tạm có thở, chớp mắt, khuấy nồi. Nút Việt/Anh, lần đầu vào hỏi chọn ngôn ngữ. Lưu cảnh đang đứng + ngôn ngữ. Kiểm bằng Playwright trên máy tính, điện thoại ngang, dọc; chưa kiểm trên iPhone thật.
 - Bố cục lối đi: Vườn (cửa chòi → Lò; biển trên → Tiệm; biển dưới → Bản đồ) · Lò (cửa trái → Vườn; rèm phải → Tiệm) · Tiệm (cửa → Vườn; rèm → Lò; bản đồ trên tường → Bản đồ) · Bản đồ (chòi → Vườn; Làng Rêm Mốc → Sân trận; vùng 2–6 khoá) · Sân trận (cờ → Bản đồ).
 

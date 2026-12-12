@@ -123,7 +123,7 @@ function veNen() {
 
 export default {
   id: "vuon",
-  phuThuy: { x: 82, y: 110, kieu: "dung" },
+  phuThuy: { x: 74, y: 100, kieu: "dung" },
   ve(g, t) {
     if (!nen) { nen = veNen(); hinh.mam = [mam(0), mam(1)]; }
     g.drawImage(nen, 0, 0);

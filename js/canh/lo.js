@@ -87,7 +87,7 @@ function veNen() {
 
 export default {
   id: "lo",
-  phuThuy: { x: 118, y: 118, kieu: "khuay" },
+  phuThuy: { x: 112, y: 110, kieu: "khuay" },
   ve(g, t) {
     if (!nen) { nen = veNen(); hinh.noi = noi(); }
     g.drawImage(nen, 0, 0);
@@ -116,7 +116,7 @@ export default {
   diem: [
     { khoa: "vat.cua-vuon", x: 10, y: 56, w: 36, h: 68, toi: "vuon" },
     { khoa: "vat.cua-tiem", x: 282, y: 58, w: 34, h: 66, toi: "tiem" },
-    { khoa: "vat.noi", x: NX - 26, y: NY - 18, w: 52, h: 40, bao: "bao.dot-1" },
+    { khoa: "vat.noi", x: NX - 26, y: NY - 18, w: 52, h: 40, bao: "bao.thu-no", no: true },
     { khoa: "vat.ke", x: 206, y: 26, w: 76, h: 46, bao: "bao.dot-1" },
     { khoa: "vat.qua", x: 84, y: 58, w: 22, h: 18, noi: "noi.qua" },
   ],

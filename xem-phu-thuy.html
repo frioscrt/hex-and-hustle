@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Xem phù thủy</title>
+<style>body{background:#c8c8cd;font:14px monospace;margin:16px}figure{display:inline-block;margin:8px;text-align:center}canvas{image-rendering:pixelated;width:230px;height:240px;background:#c8c8cd}</style></head>
+<body><div id="o"></div>
+<script type="module">
+import { anhDang } from "./js/phu-thuy.js";
+const ds = [["đứng", "dung"], ["thở", "dung", 1], ["chớp mắt", "dung", 0, 1], ["khuấy 1", "khuay"], ["khuấy 2", "khuay", 0, 0, 1], ["đưa thuốc", "dua"], ["nổ lò", "no"]];
+for (const [ten, k, a = 0, b = 0, f = 0] of ds) {
+  const fig = document.createElement("figure"), c = document.createElement("canvas"), src = anhDang(k, a, b, f);
+  c.width = src.width; c.height = src.height; c.getContext("2d").drawImage(src, 0, 0);
+  fig.append(c, Object.assign(document.createElement("figcaption"), { textContent: ten }));
+  document.getElementById("o").append(fig);
+}
+</script></body></html>

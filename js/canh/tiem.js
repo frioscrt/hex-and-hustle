@@ -57,7 +57,7 @@ function veQuay() {
 
 export default {
   id: "tiem",
-  phuThuy: { x: 146, y: 82, kieu: "dung" },
+  phuThuy: { x: 136, y: 76, kieu: "dua" },
   ve(g, t) {
     if (!nen) { nen = veNen(); quay = veQuay(); }
     g.drawImage(nen, 0, 0);

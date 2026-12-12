@@ -1,74 +1,118 @@
-// Phù thủy tạm (một bản chung cho tới khi có tờ tham khảo 6 ngoại hình).
-// Cử động: thở (đầu nhún 1 điểm ảnh), chớp mắt, khuấy nồi.
-import { M, vat, o, d, elip, sac } from "./ve.js";
+// Vẽ phù thủy người chơi từ lưới điểm ảnh (mỗi nhân vật một file trong js/phu-thuy/).
+// Các dáng: dung (thở + chớp mắt), khuay (khuấy nồi), dua (đưa thuốc), no (nổ lò, mặt đen xì).
+import NU_TRE from "./phu-thuy/nu-tre.js";
 
-export const PT_W = 26, PT_H = 38; // khung vẽ (chưa gồm viền)
-const AO = "#4a2a6e", TOC = "#3a2440";
+export const PT_W = 46, PT_H = 48;
+export const NHAN_VAT = { "nu-tre": NU_TRE };
+
+// Bảng màu chung cho mọi phù thủy (ký tự → màu). Thêm ký tự mới thì ghi chú nghĩa.
+const BANG = {
+  o: "#1c1426", // viền chung
+  H: "#6b3fa0", h: "#4a2a75", J: "#8f62c8", // mũ: gốc, bóng, sáng
+  B: "#4a2e2a", G: "#f2c94c", g: "#c08a2a", // dải mũ, vàng, vàng bóng
+  P: "#c88ad8", p: "#9a5ab0", Q: "#ecc0f4", // tóc
+  S: "#f6d0b8", s: "#e6a8a0", // da, má
+  E: "#3a1a3a", R: "#e0507a", W: "#fff4f0", M: "#7a2e3a", // mắt, tròng, trắng, miệng
+  C: "#5a2a80", c: "#3e1c5e", O: "#e0763a", // áo choàng, bóng, viền cam
+  K: "#2f5d5a", k: "#224440", L: "#6a4030", V: "#e0763a", // áo, váy, thắt lưng, chai thuốc
+  X: "#8a5ab0", x: "#2a1a30", D: "#6a3e2c", d: "#3a2018", // tất sọc, ủng
+  Z: "#4a3c48", z: "#30262e", Y: "#a89aac", y: "#7a6a80", // nổ lò: da mồ hóng, tóc tro
+  T: "#8a6a4a", // muỗng gỗ
+};
+const RGB = Object.fromEntries(Object.entries(BANG).map(([k, v]) => [k, [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))]));
+
+const chep = (l) => l.map((r) => r.slice());
+const dat = (l, x, y, c) => { if (y >= 0 && y < l.length && x >= 0 && x < l[0].length) l[y][x] = c; };
+const ve = (l, x, y, hang) => hang.forEach((r, j) => [...r].forEach((c, i) => { if (c !== " ") dat(l, x + i, y + j, c); }));
+
+function tho(l, nv) {
+  // đầu + mũ nhún xuống 1 điểm ảnh, đè lên cổ áo
+  const m = chep(l);
+  for (let y = 0; y < nv.dau; y++) m[y].fill(" ");
+  for (let y = 0; y < nv.dau; y++) for (let x = 0; x < l[0].length; x++) if (l[y][x] !== " ") m[y + 1][x] = l[y][x];
+  return m;
+}
+function nham(l, nv) {
+  for (const [x, y] of nv.mat) for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) l[y + j][x + i] = j === 2 ? "E" : "S";
+}
+function boTayHong(l, nv) { for (const [x, y] of nv.tayHong) l[y][x] = "C"; }
+function tayRa(l, nv, dy = 0) {
+  const [x, y] = nv.vai;
+  ve(l, x, y + dy, ["oooo ", "CCCCoo", "CcCCSSo", "ooooSSo", "    oo"]);
+}
+function khuay(l, nv, f) {
+  boTayHong(l, nv); tayRa(l, nv, 1);
+  const [x, y] = nv.vai;
+  // muỗng gỗ cắm xuống nồi, lắc qua lại
+  for (let j = 0; j < 14; j++) { const lx = x + 5 + (f ? Math.floor(j / 5) : 0); dat(l, lx - 1, y + 4 + j, "o"); dat(l, lx, y + 4 + j, "T"); dat(l, lx + 1, y + 4 + j, "o"); }
+}
+function dua(l, nv) {
+  boTayHong(l, nv);
+  const [x, y] = nv.vai;
+  ve(l, x, y + 1, ["ooooooo", "CCCCCCCoo", "CcCCCCCSSo", "oooooooSSo", "       oo"]);
+  ve(l, x + 5, y - 7, ["  oo", " oTTo", " oWWo", "oVVVVo", "oVWVVVo", "oVVVVVo", "oVVVVo", " oooo"]);
+}
+function no(l, nv) {
+  const doi = { S: "Z", s: "z", P: "Y", p: "y", Q: "Y", H: "h", J: "H", G: "g", R: "W" };
+  for (const r of l) for (let i = 0; i < r.length; i++) if (doi[r[i]]) r[i] = doi[r[i]];
+  // mắt xoáy
+  for (const [x, y] of nv.mat) ve(l, x, y, ["WWWW", "WEEW", "WEWW", "WWWW"]);
+  const [mx, my] = nv.mieng; ve(l, mx + 1, my, [" MM ", " MM "]);
+  // tóc dựng: chỏm tua ra hai bên, hàng cách hàng
+  for (let y = nv.mu + 1; y < nv.dau - 2; y += 2) {
+    const r = l[y], trai = r.findIndex((c) => c !== " "), phai = r.length - 1 - [...r].reverse().findIndex((c) => c !== " ");
+    if (trai > 2) { ve(l, trai - 2, y - 1, [" o", "oYY", " o"]); }
+    if (phai > 0 && phai < r.length - 3) { ve(l, phai, y - 1, [" o", "YYo", " o"]); }
+  }
+  const goc = chep(l);
+  // mũ bẹp xuống 2 điểm ảnh
+  for (let y = nv.mu - 1; y >= 0; y--) for (let x = 0; x < l[0].length; x++) { if (goc[y][x] !== " ") l[y + 3][x] = goc[y][x]; l[y][x] = " "; }
+}
+
+function raAnh(l) {
+  const w = l[0].length, h = l.length;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"), im = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const m = RGB[l[y][x]]; if (!m) continue;
+    const k = (y * w + x) * 4; im.data[k] = m[0]; im.data[k + 1] = m[1]; im.data[k + 2] = m[2]; im.data[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+
 const cache = new Map();
-
-function ve(tho, nham, kieu, khuay) {
-  return vat(PT_W, PT_H, (g) => {
-    const y0 = tho; // phần trên người nhún xuống khi thở
-    // ---- áo choàng ----
-    for (let y = 22; y <= 34; y++) {
-      const n = 5 + Math.floor((y - 22) * 0.45);
-      const yy = y < 30 ? y + y0 : y;
-      o(g, 13 - n, yy, n * 2, 1, AO);
-      o(g, 13 - n, yy, 2, 1, sac(AO, -0.08));
-      o(g, 13 + n - 3, yy, 3, 1, sac(AO, -0.1));
-    }
-    o(g, 12, 23 + y0, 2, 9, sac(AO, -0.12)); // nếp giữa
-    o(g, 9, 22 + y0, 8, 2, M.co); // cổ áo
-    d(g, 12, 23 + y0, M.vang); d(g, 13, 23 + y0, M.vang); d(g, 12, 24 + y0, sac(M.vang, -0.15)); // trâm cài
-    // ---- tay ----
-    d(g, 6, 29 + y0, M.da); d(g, 6, 30 + y0, sac(M.da, -0.1));
-    if (kieu === "khuay") {
-      // tay phải đưa ra cầm muỗng gỗ, muỗng lắc qua lại
-      const lx = khuay ? 1 : 0;
-      o(g, 18, 26 + y0, 4, 2, AO);
-      o(g, 22, 27 + y0, 2, 2, M.da);
-      o(g, 23 + lx, 28 + y0, 1, 9 - y0, M.go);
-      o(g, 23 + lx, 28 + y0, 1, 2, sac(M.go, 0.12));
-    } else {
-      d(g, 19, 29 + y0, M.da); d(g, 19, 30 + y0, sac(M.da, -0.1));
-    }
-    // ---- ủng ----
-    o(g, 9, 35, 3, 2, "#2a1a30"); o(g, 14, 35, 3, 2, "#2a1a30");
-    // ---- tóc sau + mặt ----
-    o(g, 7, 13 + y0, 12, 9, TOC);
-    elip(g, 13, 17 + y0, 5, 4, M.da);
-    o(g, 8, 18 + y0, 1, 2, sac(M.da, -0.1));
-    o(g, 7, 15 + y0, 2, 7, TOC); o(g, 17, 15 + y0, 2, 7, TOC); // tóc hai bên
-    o(g, 8, 13 + y0, 10, 2, TOC); d(g, 10, 15 + y0, TOC); d(g, 15, 15 + y0, TOC); // mái
-    // mắt + miệng cười đểu
-    if (nham) { o(g, 10, 17 + y0, 2, 1, sac(M.da, -0.25)); o(g, 14, 17 + y0, 2, 1, sac(M.da, -0.25)); }
-    else { d(g, 11, 17 + y0, M.vien); d(g, 15, 17 + y0, M.vien); d(g, 11, 16 + y0, "#fff8e0"); }
-    d(g, 10, 16 + y0, TOC); d(g, 16, 16 + y0, TOC); // lông mày nhếch
-    o(g, 12, 20 + y0, 3, 1, "#7a2e3a"); d(g, 15, 19 + y0, "#7a2e3a");
-    d(g, 9, 19 + y0, "#e8a08a"); d(g, 17, 19 + y0, "#e8a08a"); // má
-    // ---- mũ nhọn cong ----
-    for (let y = 0; y <= 12; y++) {
-      const n = Math.round(y * 0.62);
-      const lech = y < 6 ? Math.round((6 - y) * 0.9) : 0; // chóp gãy sang phải
-      o(g, 13 - n + lech, y + y0, n * 2 + 1, 1, M.co);
-      o(g, 13 + n + lech - 1, y + y0, 2, 1, sac(M.co, -0.12));
-      if (n > 1) d(g, 13 - n + lech + 1, y + y0, sac(M.co, 0.12));
-    }
-    o(g, 8, 10 + y0, 11, 2, "#3a1f55"); // dải mũ
-    o(g, 12, 10 + y0, 2, 2, M.vang); // khoá
-    elip(g, 13, 13 + y0, 11, 1, sac(M.co, -0.06)); // vành mũ
-    o(g, 3, 13 + y0, 20, 1, sac(M.co, -0.18));
-  });
+function anh(nv, kieu, thoF, nhamF, f) {
+  const key = `${nv.ten}|${kieu}|${thoF}|${nhamF}|${f}`;
+  if (cache.has(key)) return cache.get(key);
+  let l = nv.luoi.map((r) => [...r.padEnd(PT_W)]);
+  if (kieu === "khuay") khuay(l, nv, f);
+  if (kieu === "dua") dua(l, nv);
+  if (kieu === "no") no(l, nv);
+  if (nhamF && kieu !== "no") nham(l, nv);
+  if (thoF) l = tho(l, nv);
+  const c = raAnh(l);
+  cache.set(key, c);
+  return c;
 }
 
-// Vẽ phù thủy, chân chạm (x + PT_W/2, y + PT_H). t tính bằng ms.
-export function vePhuThuy(g, x, y, t, kieu = "dung", lat = false) {
-  const tho = Math.floor(t / 650) % 2;
-  const nham = t % 3400 < 140;
-  const khuay = kieu === "khuay" ? Math.floor(t / 300) % 2 : 0;
-  const k = `${tho}${nham ? 1 : 0}${kieu}${khuay}`;
-  if (!cache.has(k)) cache.set(k, ve(tho, nham, kieu, khuay));
-  const h = cache.get(k);
-  if (lat) { g.save(); g.translate(x + PT_W + 1, y - 1); g.scale(-1, 1); g.drawImage(h, 0, 0); g.restore(); }
-  else g.drawImage(h, x - 1, y - 1);
+// Vẽ phù thủy, góc trên trái ở (x, y). t tính bằng ms.
+export function vePhuThuy(g, x, y, t, kieu = "dung", ten = "nu-tre") {
+  const nv = NHAN_VAT[ten] || NU_TRE;
+  const thoF = Math.floor(t / 650) % 2;
+  const nhamF = t % 3400 < 140;
+  const f = Math.floor(t / 300) % 2;
+  g.drawImage(anh(nv, kieu, kieu === "no" ? 0 : thoF, nhamF, f), x | 0, y | 0);
+  if (kieu === "no") {
+    // khói bốc từ đầu
+    for (let i = 0; i < 4; i++) {
+      const p = (t / 1600 + i / 4) % 1, r = 2 + Math.round(p * 3);
+      g.globalAlpha = 0.6 * (1 - p); g.fillStyle = "#6a6070";
+      const cx = x + 10 + i * 6 + Math.sin(p * 6 + i) * 2, cy = y + 6 - p * 16;
+      for (let yy = -r; yy <= r; yy++) { const n = Math.round(Math.sqrt(r * r - yy * yy)); g.fillRect((cx - n) | 0, (cy + yy) | 0, n * 2 + 1, 1); }
+      g.globalAlpha = 1;
+    }
+  }
 }
+// cho trang xem thử: trả về ảnh một dáng
+export const anhDang = (kieu, thoF = 0, nhamF = 0, f = 0, ten = "nu-tre") => anh(NHAN_VAT[ten] || NU_TRE, kieu, thoF, nhamF, f);
