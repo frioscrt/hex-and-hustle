@@ -4,7 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
-- [ ] 12/12 · Clair gửi 6 tờ phù thủy từ ChatGPT (prompt ở `thiet-ke/prompt-phu-thuy.md`) → soát từng tờ, vẽ lại bằng code thay phù thủy tạm.
+- [ ] 12/12 · Vẽ lại 6 phù thủy bằng code từ 6 tờ đã nhận (`thiet-ke/tham-khao/phu-thuy/`, cả 6 tờ đạt, đúng khuôn 16 ô), mỗi phiên một nhân vật; thêm màn chọn phù thủy đầu game. Ghi chú khi vẽ: tờ 1 (nam trẻ) và tờ 5 (nữ trung niên) da sáng hơn mô tả, theo tờ hay theo mô tả thì hỏi Clair; ô "exploded" chưa đen xì mặt như ý, khi vẽ lại thì tô mồ hóng đậm hơn.
 - [ ] 12/12 · Đợt 1: vườn + lò + khách (6 cây, 8 công thức, nổ lò, sửa lò, tiệm 3 kiểu khách, Xu Vàng). Cần tờ tham khảo Vườn/Lò/Khách trước khi vẽ lại cảnh; luật có sẵn trong tài liệu thiết kế.
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
