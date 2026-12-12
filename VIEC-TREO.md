@@ -4,7 +4,13 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
-- [ ] 12/12 · Vẽ lại 6 phù thủy bằng code từ 6 tờ đã nhận (`thiet-ke/tham-khao/phu-thuy/`, cả 6 tờ đạt, đúng khuôn 16 ô), mỗi phiên một nhân vật; thêm màn chọn phù thủy đầu game. Ghi chú khi vẽ: tờ 1 (nam trẻ) và tờ 5 (nữ trung niên) da sáng hơn mô tả, theo tờ hay theo mô tả thì hỏi Clair; ô "exploded" chưa đen xì mặt như ý, khi vẽ lại thì tô mồ hóng đậm hơn.
+- [ ] 13/12 · **ĐỔI KIỂU HÌNH (Clair chốt 13/12 0h43): dùng thẳng hình ChatGPT**, bỏ luật "ảnh AI chỉ làm mẫu" cho riêng game này. Lý do: bản vẽ lại pixel bằng code (thử nữ trẻ, PR #1) Clair thấy "xấu tàn canh"; bản cắt từ tờ mẫu đặt vào cảnh thì đẹp nhưng lệch tông với cảnh pixel code. Phương án cho phiên sau:
+  1. Viết prompt ChatGPT cho 5 cảnh (Vườn, Lò, Tiệm, Bản đồ, Sân trận): nền 16:9 KHÔNG có nhân vật, cùng nét với 6 tờ phù thủy (đọc khối STYLE trong `thiet-ke/prompt-phu-thuy.md`), đồ bấm được và đồ cử động (khói, lửa, nồi, nước đầm, bù nhìn, quạ) xin thêm tờ rời để tách lớp.
+  2. Công cụ cắt (`thiet-ke/cat/`): cắt từng ô, xoá nền xám bằng loang từ mép, cắt sát, canh chân cho mọi khung cùng đáy, cùng tỉ lệ; lưu PNG vào `hinh/` theo tên nhân vật/dáng. Đã thử tay trong phiên 12/12 (loang ngưỡng 40 từ 4 góc là sạch nền).
+  3. Đổi cách vẽ: khung logic lớn hơn (đề xuất 960×540, phóng to không nhoè ảnh), cảnh = ảnh nền + lớp đồ, cử động thở/chớp mắt = đổi khung ảnh idle 1/idle 2/blink, khói lửa có thể giữ vẽ bằng code nếu hợp nét.
+  4. Cảnh pixel code Đợt 0 và lưới `js/phu-thuy/nu-tre.js` giữ làm hình tạm tới khi có ảnh mới, rồi xoá.
+  5. Sửa `CLAUDE.md` của repo + mục Đồ họa trong tài liệu thiết kế theo luật mới.
+- [ ] 12/12 · (thay bằng việc cắt ảnh ở trên) ~~Vẽ lại 6 phù thủy bằng code~~ từ 6 tờ đã nhận (`thiet-ke/tham-khao/phu-thuy/`, cả 6 tờ đạt, đúng khuôn 16 ô), mỗi phiên một nhân vật; thêm màn chọn phù thủy đầu game. Ghi chú khi vẽ: tờ 1 (nam trẻ) và tờ 5 (nữ trung niên) da sáng hơn mô tả, theo tờ hay theo mô tả thì hỏi Clair; ô "exploded" chưa đen xì mặt như ý, khi vẽ lại thì tô mồ hóng đậm hơn.
 - [ ] 12/12 · Đợt 1: vườn + lò + khách (6 cây, 8 công thức, nổ lò, sửa lò, tiệm 3 kiểu khách, Xu Vàng). Cần tờ tham khảo Vườn/Lò/Khách trước khi vẽ lại cảnh; luật có sẵn trong tài liệu thiết kế.
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
@@ -16,6 +22,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đã bác
 
+- 13/12 · Vẽ lại nhân vật bằng pixel code (khung 320×180, nhân vật 48 điểm ảnh) · Clair thấy xấu, chuyển sang dùng thẳng hình ChatGPT.
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 
 ## Đã xong
