@@ -1,7 +1,7 @@
 // Cảnh Vườn: chòi, 9 luống đất, bù nhìn Bù Bì trên cọc, biển chỉ đường, đầm nhỏ. Toạ độ theo ảnh nền 1536×864.
 // Đợt 1: bấm luống trống = gieo hạt; luống chưa tưới = tưới; cây chín = thu. Cây lớn theo phút thật.
 import { veHinh } from "../hinh.js";
-import { hinhCay, dan } from "../hinh-tam.js";
+import { NHOM_CAY } from "../hinh-vat.js";
 import { trangLuong, tuoi, thu } from "../the-gioi.js";
 import { chonHat, fmtPhut } from "../bang.js";
 import { t as chu } from "../chu.js";
@@ -23,7 +23,7 @@ function khungBuNhin(t, cham) {
 export default {
   id: "vuon",
   nen: "vuon",
-  tai: [[BN, ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]]],
+  tai: [[BN, ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]], NHOM_CAY],
   phuThuy: { x: 330, y: 716, kieu: "dung" },
   ve(g, t, cham) {
     const bay = Date.now();
@@ -31,9 +31,12 @@ export default {
       const o = trangLuong(i, bay);
       if (!o) return;
       if (o.uot) { g.fillStyle = "rgba(20,10,30,0.32)"; g.fillRect(x + 4, y + 4, w - 8, h - 8); }
-      const s = 2.6 + Math.floor(i / 3) * 0.3; // hàng dưới gần hơn → to hơn
-      const nhun = o.chin ? Math.round(Math.sin(t / 260 + i) * 3) : 0;
-      for (const dx of [-w / 4, w / 4]) dan(g, hinhCay(o.cay, o.giai), x + w / 2 + dx, y + h - 8 + nhun, s);
+      const s = 0.62 + Math.floor(i / 3) * 0.06; // hàng dưới gần hơn → to hơn
+      // chín: nhún nhẹ (co giãn theo chiều cao, chân đứng yên)
+      const nhun = o.chin ? 1 + Math.sin(t / 260 + i) * 0.03 : 1;
+      if (nhun !== 1) { g.save(); g.translate(0, y + h - 6); g.scale(1, nhun); g.translate(0, -(y + h - 6)); }
+      veHinh(g, "cay", `${o.cay}-${o.giai}`, x + w / 2, y + h - 6, s);
+      if (nhun !== 1) g.restore();
       if (o.chin) {
         // lấp lánh mời thu
         const p = (t / 600 + i) % 1;

@@ -1,49 +1,65 @@
-// Cảnh Tiệm: quầy bán, phù thủy đứng sau quầy. Đợt 1: khách (hình tạm) đứng trước quầy, bấm khách để xem đơn và giao thuốc.
-import { nen } from "../hinh.js";
+// Cảnh Tiệm: quầy bán, phù thủy đứng sau quầy. Khách đứng trước quầy, bấm khách để xem đơn và giao thuốc.
+// Giao xong khách cười rồi đi ra cửa; bị lừa mà phát hiện thì khách giận dỗi bỏ đi.
+import { nen, veHinh } from "../hinh.js";
 import { van } from "../luu.js";
-import { hinhKhach, iconThuoc, dan } from "../hinh-tam.js";
+import { NHOM_KHACH, NHOM_ICON } from "../hinh-vat.js";
 import { moKhach } from "../bang.js";
 import { KHACH } from "../du-lieu.js";
 import { t as chu } from "../chu.js";
 
 const QUAY_Y = 450; // mép sau mặt quầy: phần dưới mép này vẽ đè lên phù thủy
-const CHO = [520, 800, 1080]; // 3 chỗ đứng trước quầy (chân ở y = 812)
-const CHAN = 812, CO = 7;
+const CHO = [520, 800, 1080]; // 3 chỗ đứng trước quầy
+const CHAN = 830, CO = 0.95;
+const CUA = 150; // khách đi ra phía cửa trái
+let diRa = []; // khách vừa xong: { kieu, dang: "vui"|"gian", x, tu }
 
 export default {
   id: "tiem",
   nen: "tiem",
-  tai: [],
+  tai: [NHOM_KHACH, NHOM_ICON],
   phuThuy: { x: 760, y: 500, kieu: "dua" },
   truoc(g, t) {
     const im = nen("tiem");
     if (im.complete) g.drawImage(im, 280, QUAY_Y, 995, 250, 280, QUAY_Y, 995, 250);
     const bay = Date.now();
     van().nha.khach.forEach((k, i) => {
-      const x = CHO[i], nhun = Math.round(Math.sin(t / 400 + i * 2) * 3);
-      dan(g, hinhKhach(k.kieu), x, CHAN + nhun, CO);
+      const x = CHO[k.cho ?? i];
+      veHinh(g, "khach", `${k.kieu}-dung`, x, CHAN, CO);
       // bong bóng đơn: lọ thuốc khách muốn + vòng thời gian chờ
       const p = Math.min(1, (bay - k.toi) / (KHACH[k.kieu].cho * 60000));
-      const by = CHAN - 34 * CO - 70;
+      const by = CHAN - 330 + Math.sin(t / 400 + i * 2) * 4;
       g.fillStyle = "#fff8e6"; g.strokeStyle = "#1c1426"; g.lineWidth = 5;
-      g.beginPath(); g.roundRect(x - 44, by - 44, 88, 88, 10); g.fill(); g.stroke();
-      g.beginPath(); g.moveTo(x - 10, by + 44); g.lineTo(x, by + 62); g.lineTo(x + 10, by + 44); g.fill(); g.stroke();
-      dan(g, iconThuoc(k.muon), x, by + 34, 4.5);
-      g.strokeStyle = p > 0.75 ? "#e0503a" : "#6b3fa0"; g.lineWidth = 6;
-      g.beginPath(); g.arc(x + 44, by - 44, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p)); g.stroke();
+      g.beginPath(); g.roundRect(x - 48, by - 50, 96, 96, 12); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x - 10, by + 46); g.lineTo(x, by + 64); g.lineTo(x + 10, by + 46); g.fill(); g.stroke();
+      veHinh(g, "icon", k.muon, x, by + 38, 0.42);
+      g.strokeStyle = "#1c1426"; g.lineWidth = 10;
+      g.beginPath(); g.arc(x + 46, by - 48, 14, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = p > 0.75 ? "#e0503a" : "#f2c94c"; g.lineWidth = 6;
+      g.beginPath(); g.arc(x + 46, by - 48, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p)); g.stroke();
     });
+    // khách vừa xong: đứng cười/giận 0.8 giây rồi đi về phía cửa, mờ dần
+    const b = performance.now();
+    diRa = diRa.filter((d) => b - d.tu < 2200);
+    for (const d of diRa) {
+      const p = Math.max(0, (b - d.tu - 800) / 1400);
+      g.globalAlpha = 1 - p;
+      veHinh(g, "khach", `${d.kieu}-${d.dang}`, d.x + (CUA - d.x) * p, CHAN - Math.abs(Math.sin(p * 12)) * 10 * (p > 0), CO, p > 0);
+      g.globalAlpha = 1;
+    }
   },
   diemDong() {
-    return van().nha.khach.map((k, i) => ({ khoa: "khach." + k.kieu, x: CHO[i] - 85, y: CHAN - 34 * CO - 120, w: 170, h: 34 * CO + 130, khach: k.id, lam: true }));
+    return van().nha.khach.map((k, i) => ({ khoa: "khach." + k.kieu, x: CHO[k.cho ?? i] - 110, y: CHAN - 390, w: 220, h: 390, khach: k.id, lam: true }));
   },
   lam(v, c) {
-    const k = van().nha.khach.find((x) => x.id === v.khach);
+    const ds = van().nha.khach, i = ds.findIndex((x) => x.id === v.khach);
+    const k = ds[i];
     if (!k) return;
     moKhach(k, (kq) => {
       if (!kq) return;
       if (kq.duoi) c.bong(v, chu("bao.duoi"));
       else if (kq.bit) c.bong(v, chu("bao.bi-bat"));
       else c.bong(v, chu(kq.lua ? "bao.lua-xong" : "bao.ban").replace("{xu}", kq.gia + kq.bo) + (kq.bo ? " " + chu("bao.bo").replace("{bo}", kq.bo) : ""));
+      diRa.push({ kieu: k.kieu, dang: kq.bit || kq.duoi ? "gian" : "vui", x: CHO[k.cho ?? i], tu: performance.now() });
       if (!kq.duoi) c.kieuPT("dua", 1200);
       c.capNhat();
     }, c.capNhat);

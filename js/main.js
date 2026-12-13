@@ -11,7 +11,7 @@ import banDo from "./canh/ban-do.js";
 import tran from "./canh/tran.js";
 import { moTui, chonPhuThuy } from "./bang.js";
 import { nhipTiem } from "./the-gioi.js";
-import { iconXu, url } from "./hinh-tam.js";
+import { anhXu } from "./hinh-vat.js";
 
 const CANH = { vuon, lo, tiem, "ban-do": banDo, tran };
 const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
@@ -186,7 +186,7 @@ function capNhatChu() {
 // tiền, sao tiệm, số khách đang chờ (chấm đỏ trên nút Tiệm)
 function capNhatHud() {
   const n = van().nha;
-  $("#xu").replaceChildren(Object.assign(new Image(), { src: url(iconXu()), alt: "", className: "icon" }), String(n.xu));
+  $("#xu").replaceChildren(Object.assign(new Image(), { src: anhXu(), alt: "", className: "icon" }), String(n.xu));
   $("#xu").title = chu("hud.xu");
   $("#sao").textContent = "★ " + n.sao.toFixed(1);
   $("#sao").title = chu("hud.sao");

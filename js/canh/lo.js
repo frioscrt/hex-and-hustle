@@ -2,7 +2,7 @@
 // Đợt 1: bấm nồi = mở bảng chế thuốc. Nổ lò: nồi vỡ, phù thủy mặt đen, khói 3 giây. Nồi đất vỡ thì phải trả tiền sửa.
 import { veHinh } from "../hinh.js";
 import { van } from "../luu.js";
-import { iconThuoc, dan } from "../hinh-tam.js";
+import { NHOM_ICON } from "../hinh-vat.js";
 import { moLo } from "../bang.js";
 import { t as chu } from "../chu.js";
 
@@ -29,7 +29,7 @@ function sauKhiNau(kq, c, v) {
 export default {
   id: "lo",
   nen: "lo",
-  tai: [[NL, ["noi-dat-soi1", "noi-dat-soi2", "noi-dat-vo", "noi-sat", "lua2", "lua3", "hoi1", "hoi2", "hoi3", "no1", "no2", "no3", "khoi"]], [QB, ["qua", "qua-chop", "qua-keu"]]],
+  tai: [[NL, ["noi-dat-soi1", "noi-dat-soi2", "noi-dat-vo", "noi-sat", "lua2", "lua3", "hoi1", "hoi2", "hoi3", "no1", "no2", "no3", "khoi"]], [QB, ["qua", "qua-chop", "qua-keu"]], NHOM_ICON],
   phuThuy: { x: 548, y: 772, kieu: "khuay" },
   ve(g, t, cham, no) {
     // ánh lửa hắt lên sàn
@@ -60,7 +60,7 @@ export default {
     if (bay) {
       const p = (performance.now() - bay.tu) / 1600;
       if (p >= 1) bay = null;
-      else { g.globalAlpha = Math.min(1, 2 - p * 2); dan(g, iconThuoc(bay.id), NX, NY - 200 - p * 160, 6); g.globalAlpha = 1; }
+      else { g.globalAlpha = Math.min(1, 2 - p * 2); veHinh(g, "icon", bay.id, NX, NY - 190 - p * 160, 0.7); g.globalAlpha = 1; }
     }
     if (!no.dang) return;
     const p = t - no.tu;

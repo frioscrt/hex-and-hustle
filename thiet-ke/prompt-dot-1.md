@@ -1,6 +1,8 @@
 # Prompt ChatGPT: hình cho Đợt 1 (cây, nguyên liệu, thuốc, khách)
 
-Đợt 1 đang chạy bằng **hình tạm vẽ bằng code** (`js/hinh-tam.js`). Có 3 tờ dưới đây thì tớ cắt bằng `cat.py` và thay hình tạm.
+> 13/12 tối: Clair gửi đủ 3 tờ, cả 3 đạt, lưu ở `thiet-ke/tham-khao/dot-1/`, đã cắt vào `hinh/cay`, `hinh/icon`, `hinh/khach` và thay hết hình tạm.
+
+Trước khi có 3 tờ này, Đợt 1 chạy bằng hình tạm vẽ bằng code (đã bỏ).
 
 ## Cách gửi
 

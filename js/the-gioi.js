@@ -151,7 +151,10 @@ export function nhipTiem(bay = Date.now()) {
       let kieu = "dan-lang";
       for (const [k, w] of Object.entries(nang)) { if ((r -= w) < 0) { kieu = k; break; } }
       const ds = KHACH[kieu].muon;
-      toi = { id: ++v.nha.soKhach, kieu, muon: ds[Math.floor(Math.random() * ds.length)], toi: bay };
+      // cho = chỗ đứng trước quầy (0–2), lấy chỗ trống đầu tiên để khách khác không bị dời chỗ
+      const dung = new Set(v.nha.khach.map((k) => k.cho));
+      const cho = [0, 1, 2].find((c) => !dung.has(c)) ?? 0;
+      toi = { id: ++v.nha.soKhach, kieu, muon: ds[Math.floor(Math.random() * ds.length)], toi: bay, cho };
       v.nha.khach.push(toi);
       v.nha.khachSau = bay + ngau(...LUAT.khachCach) * 1000;
     }

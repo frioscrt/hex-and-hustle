@@ -2,7 +2,7 @@
 import { van } from "./luu.js";
 import { t as chu } from "./chu.js";
 import { CAY, THU_TU_CAY, THUOC, THU_TU_THUOC, NOI, KHACH, NUOC, BUN, LUAT } from "./du-lieu.js";
-import { iconNL, iconThuoc, iconXu, url } from "./hinh-tam.js";
+import { anhNL, anhThuoc, anhXu } from "./hinh-vat.js";
 import * as TG from "./the-gioi.js";
 import { PHU_THUY } from "./phu-thuy.js";
 
@@ -17,9 +17,9 @@ export function el(tag, cls, ...con) {
   for (const c of con.flat()) if (c != null) e.append(c);
   return e;
 }
-const img = (c) => { const i = new Image(); i.src = url(c); i.alt = ""; i.className = "icon"; return i; };
+const img = (src) => { const i = new Image(); i.src = src; i.alt = ""; i.className = "icon"; return i; };
 const nut = (chuNut, fn, cls = "") => { const b = el("button", "nut " + cls, chuNut); b.addEventListener("click", fn); return b; };
-const xu = (n) => el("span", "xu", img(iconXu()), String(n));
+const xu = (n) => el("span", "xu", img(anhXu()), String(n));
 export const fmtPhut = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`;
@@ -45,7 +45,7 @@ export function chonHat(i, xong) {
   const ds = el("div", "luoi-chon");
   for (const id of THU_TU_CAY) {
     const c = CAY[id], du = nha().xu >= c.gia;
-    const b = el("button", "o-chon" + (du ? "" : " het"), img(iconNL(id)), el("b", "", chu("cay." + id)), el("small", "", `${c.phut} ${chu("don.phut")}`), xu(c.gia));
+    const b = el("button", "o-chon" + (du ? "" : " het"), img(anhNL(id)), el("b", "", chu("cay." + id)), el("small", "", `${c.phut} ${chu("don.phut")}`), xu(c.gia));
     b.disabled = !du;
     b.addEventListener("click", () => { if (TG.gieo(i, id)) { dongBang(); xong?.(id); } });
     ds.append(b);
@@ -67,7 +67,7 @@ export function moTui(capNhat) {
         if (!so) continue;
         coNL = true;
         const gia = CAY[id].ban * (quy ? 3 : 1);
-        nl.append(el("div", "dong", img(iconNL(id)), el("span", "ten", chu("cay." + id) + (quy ? " ★" + chu("quy") : "")), el("b", "", "×" + so),
+        nl.append(el("div", "dong", img(anhNL(id, quy)), el("span", "ten", chu("cay." + id) + (quy ? " ★" + chu("quy") : "")), el("b", "", "×" + so),
           nut([chu("nut.ban") + " ", xu(gia)], () => { TG.banNL(id, quy); ve(); capNhat(); }, "nho")));
       }
     }
@@ -78,11 +78,11 @@ export function moTui(capNhat) {
       const so = k.thuoc[id] || 0;
       if (!so) continue;
       coTh = true;
-      th.append(el("div", "dong", img(iconThuoc(id)), el("span", "ten", chu("thuoc." + id)), el("b", "", "×" + so)));
+      th.append(el("div", "dong", img(anhThuoc(id)), el("span", "ten", chu("thuoc." + id)), el("b", "", "×" + so)));
     }
     if (k.bun) {
       coTh = true;
-      th.append(el("div", "dong", img(iconThuoc("bun")), el("span", "ten", chu("thuoc.bun")), el("b", "", "×" + k.bun),
+      th.append(el("div", "dong", img(anhThuoc("bun")), el("span", "ten", chu("thuoc.bun")), el("b", "", "×" + k.bun),
         nut([chu("nut.ban") + " ", xu(BUN.gia)], () => { TG.banBun(); ve(); capNhat(); }, "nho")));
     }
     khoi.push(el("h3", "", chu("tui.thuoc")), coTh ? th : el("p", "goi-y", chu("tui.thuoc-trong")));
@@ -115,7 +115,7 @@ export function moLo(xong, capNhat) {
     const oNoi = el("div", "noi-o");
     for (let k = 0; k < noi.o; k++) {
       const c = chon[k];
-      const b = el("button", "o-nl" + (c ? "" : " trong"), c ? img(iconNL(c.id)) : null, c?.quy ? el("i", "", "★") : null);
+      const b = el("button", "o-nl" + (c ? "" : " trong"), c ? img(anhNL(c.id, c.quy)) : null, c?.quy ? el("i", "", "★") : null);
       if (c) b.addEventListener("click", () => { chon.splice(k, 1); ve(); });
       oNoi.append(b);
     }
@@ -133,7 +133,7 @@ export function moLo(xong, capNhat) {
     };
     const nutNL = (id, quy) => {
       const so = conLai(id, quy);
-      const b = el("button", "o-chon nho" + (so > 0 ? "" : " het"), img(iconNL(id)), el("b", "", chu(id === "nuoc" ? "nl.nuoc" : "cay." + id) + (quy ? " ★" : "")), el("small", "", so === Infinity ? "∞" : "×" + so));
+      const b = el("button", "o-chon nho" + (so > 0 ? "" : " het"), img(anhNL(id, quy)), el("b", "", chu(id === "nuoc" ? "nl.nuoc" : "cay." + id) + (quy ? " ★" : "")), el("small", "", so === Infinity ? "∞" : "×" + so));
       b.disabled = so <= 0;
       b.addEventListener("click", () => them(id, quy));
       return b;
@@ -159,7 +159,7 @@ export function moLo(xong, capNhat) {
     const so = el("div", "so-ct");
     for (const id of THU_TU_THUOC) {
       const m = TG.moTaCongThuc(id);
-      const b = el("button", "ct" + (xemCT === id ? " dang" : ""), img(iconThuoc(id)), el("span", "", chu("thuoc." + id)), m.muc === 2 ? el("i", "dau", chu("ct.thanh-thao")) : null);
+      const b = el("button", "ct" + (xemCT === id ? " dang" : ""), img(anhThuoc(id)), el("span", "", chu("thuoc." + id)), m.muc === 2 ? el("i", "dau", chu("ct.thanh-thao")) : null);
       b.addEventListener("click", () => { xemCT = xemCT === id ? null : id; ve(); });
       so.append(b);
     }
@@ -207,7 +207,7 @@ export function moKhach(k, xong, capNhat) {
   const n = nha(), gia = TG.giaBan(k), co = n.kho.thuoc[k.muon] || 0;
   const conPhut = KHACH[k.kieu].cho * 60000 - (Date.now() - k.toi);
   const khoi = [
-    el("div", "don", img(iconThuoc(k.muon)), el("div", "", el("b", "", chu("thuoc." + k.muon)), el("br"), el("span", "", chu("khach.tra") + " "), xu(gia),
+    el("div", "don", Object.assign(img(`hinh/khach/${k.kieu}-mat.png`), { className: "mat" }), img(anhThuoc(k.muon)), el("div", "", el("b", "", chu("thuoc." + k.muon)), el("br"), el("span", "", chu("khach.tra") + " "), xu(gia),
       el("br"), el("small", "", chu("khach.cho") + " " + fmtPhut(conPhut)))),
     el("p", "loi-khach", "“" + chu(`khach.${k.kieu}.noi`)[k.id % chu(`khach.${k.kieu}.noi`).length].replace("{thuoc}", chu("thuoc." + k.muon)) + "”"),
   ];

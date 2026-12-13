@@ -72,7 +72,7 @@ body {
 .hang-hud { display: flex; gap: 6px; align-items: center; }
 .the.so { padding: 5px 8px; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; }
 #sao { color: var(--vang); }
-.icon { width: 28px; height: 28px; image-rendering: pixelated; flex: none; }
+.icon { width: 28px; height: 28px; object-fit: contain; flex: none; }
 .xu { display: inline-flex; align-items: center; gap: 2px; color: var(--vang); }
 .xu .icon { width: 18px; height: 18px; }
 .nav button { position: relative; }
@@ -134,3 +134,4 @@ body {
 @media (max-width: 560px) { .luoi-pt { grid-template-columns: repeat(2, 1fr); } .o-pt img { height: 90px; } .noi-o { grid-template-columns: repeat(5, 1fr); } }
 @media (max-height: 430px) { .o-pt img { height: 80px; } .luoi-pt { grid-template-columns: repeat(6, 1fr); } .bang { max-height: 94vh; } }
 @media (max-width: 560px) { .hud .the b#ten-game { display: none; } }
+.don > .mat { width: 84px; height: 84px; object-fit: contain; flex: none; }
