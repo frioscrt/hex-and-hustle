@@ -11,11 +11,15 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   4. ✅ 13/12 Đã xoá cảnh pixel code và lưới nữ trẻ.
   5. ✅ `CLAUDE.md` repo đã sửa. **Còn:** sửa mục Đồ họa trong tài liệu thiết kế (Claude Doc) theo luật mới.
 - [ ] 13/12 · Clair xem bản ảnh mới (PR bước 2–3): vị trí phù thủy/nồi/quạ/bù nhìn, cỡ phù thủy, lửa hai bên nồi, nổ lò, ô lưới sân trận. Chưa kiểm trên iPhone thật.
-- [ ] 13/12 · Màn chọn phù thủy đầu game (6 người đã cắt đủ, tạm xem bằng `?pt=<tên>`).
-- [ ] 12/12 · Đợt 1: vườn + lò + khách (6 cây, 8 công thức, nổ lò, sửa lò, tiệm 3 kiểu khách, Xu Vàng). Cần tờ tham khảo Vườn/Lò/Khách trước khi vẽ lại cảnh; luật có sẵn trong tài liệu thiết kế.
+- [ ] 13/12 · Clair duyệt bản nháp Đợt 1: tên 6 cây, 8 thuốc (công thức %), giá, 3 kiểu khách và câu thoại (`js/du-lieu.js` + `js/chu.js`); nhịp chơi (tiền đầu 40, cây 2–30 phút).
+- [ ] 13/12 · Phần Đợt 1 chưa làm: minigame khuấy nồi (tuỳ chọn, có nút bỏ qua), bảng 3 đơn đặt trước, lái buôn hạt 3 loại/ngày, mua thêm đất (3×3 → 8×8), nồi đời 3+ (Vạc Đồng…).
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
 ## Bàn giao gần nhất
+
+- 13/12 tối · Clair gửi 3 tờ C/D/E, đạt, lưu `thiet-ke/tham-khao/dot-1/`. `cat.py` thêm tờ `cay`, `icon`, `khach` (nhãn hai dòng/gạch nối gộp được, chỉ xoá lỗ nền kín to để giữ đốm sáng trên nấm). Đã bỏ hết hình tạm (`js/hinh-tam.js` xoá, thay bằng `js/hinh-vat.js`). Vườn: 1 cây/luống theo 4 giai đoạn, chín thì nhún. Tiệm: khách thật, mỗi khách giữ chỗ đứng cố định (`cho` 0–2), giao xong cười rồi đi ra cửa, bị bắt/mời về thì giận. Bảng khách có mặt khách. Còn sót: vài vệt xám nhỏ giữa cành Cỏ Ngáp/Dây Gai chín; dáng "giận" có dấu giận bị bỏ (chi_than).
+
+- 13/12 · Đợt 1 phần chính xong (PR từ nhánh `claude/project-thread-tqw6g3`). Màn chọn phù thủy (6 người, đặt tên) hiện sau chọn ngôn ngữ; ván lên phiên bản 2 (bước nâng cấp 1→2 giữ cảnh + ngôn ngữ, ván cũ sẽ được hỏi chọn phù thủy). Vườn: 9 luống khớp ảnh nền, bấm luống trống → chọn hạt (trừ xu), giọt nước nhắc tưới (chưa tưới lớn nửa tốc), thanh lớn, chín thì nhún + lấp lánh, thu 1–3, 10% ra Quý. Lò: bấm nồi → bảng 10 ô, màu nước trộn theo nguyên liệu, sổ 8 công thức hiện dần (mờ → khoảng → số đúng + Thành thạo sau 3 lần), nấu theo bảng độ lệch trong tài liệu, Quý kéo tốt thêm 10%; nổ → nồi vỡ, sửa 10 xu; mua Nồi Sắt 250 xu (chịu 3 lần nổ). Tiệm: khách tới mỗi 40–75 giây (tối đa 3, chấm đỏ trên nút Tiệm), bong bóng thuốc muốn + vòng giờ chờ; bấm khách → đưa thuốc (giao trong 1 phút được bo 20%), đưa Bùn lừa (35% bị bắt, −0.5 sao), hoặc mời về; chờ quá lâu thì bỏ đi −0.1 sao. Túi (nút trên cùng, hoặc bấm kệ ở Lò/Tiệm): bán nguyên liệu/Bùn cho chợ. Hình cây, thuốc, khách là hình TẠM vẽ bằng code. Dữ liệu nháp trong `js/du-lieu.js`. Kiểm Playwright: máy tính, iPhone ngang/dọc, ván cũ nâng cấp, không lỗi.
 
 - 13/12 · Bước 2–3 xong. Công cụ `thiet-ke/cat/cat.py` tự tìm nhãn dưới mỗi ô, gom ô, xoá nền (cách đã duyệt), canh chân các khung cùng cử động; ra `hinh/` (PNG + `khung.json` điểm neo chân). Cắt đủ: 6 phù thủy × 15 dáng, tờ A (8 nồi, lửa chỉ lấy ngọn, hơi, nổ, khói), tờ B (6 quạ, 5 bù nhìn), 5 cảnh webp (Vườn giữ trọn trăng, Bản đồ giữ nguyên tấm + viền tối hai bên, Sân trận bỏ 100 hàng trên). Game: khung 1536×864 thu theo màn hình; phù thủy thở/chớp mắt bằng idle1/idle2/blink; Lò: lửa hai bên + trước nồi, nồi sủi 2 khung, hơi bốc, quạ chớp mắt/kêu khi bấm, bấm nồi = nồi vỡ + phù thủy mặt đen + khói 3 giây; Vườn: bù nhìn nghiêng qua lại, bấm thì cười; Tiệm: phù thủy sau quầy đưa thuốc; Bản đồ: vùng 1 vòng sáng, 5 vùng ổ khoá; Sân trận: lưới 5×9, bù nhìn + quạ xem thử. Xem mọi hình: `xem-hinh.html`. Kiểm Playwright: máy tính, iPhone ngang/dọc, không lỗi. Dùng tờ "quạ" bay, nồi sắt/đồng/đá/chảo hồn, dáng tưới/ném/phép/trúng đòn chưa dùng (Đợt 1–2).
 
@@ -33,6 +37,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 
 ## Đã xong
+
+- [x] 13/12 · Màn chọn phù thủy + Đợt 1 phần chính (vườn, lò, tiệm, Xu Vàng, sao tiệm), hình tạm.
 
 - [x] 13/12 · Bước 2–3: công cụ cắt, game dùng thẳng ảnh ChatGPT (khung 1536×864).
 

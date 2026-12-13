@@ -1,0 +1,252 @@
+// Các bảng bật lên (HTML đè lên cảnh): chọn hạt, nồi chế thuốc, túi đồ + chợ, khách ở quầy, chọn phù thủy.
+import { van } from "./luu.js";
+import { t as chu } from "./chu.js";
+import { CAY, THU_TU_CAY, THUOC, THU_TU_THUOC, NOI, KHACH, NUOC, BUN, LUAT } from "./du-lieu.js";
+import { anhNL, anhThuoc, anhXu } from "./hinh-vat.js";
+import * as TG from "./the-gioi.js";
+import { PHU_THUY } from "./phu-thuy.js";
+
+const $ = (s) => document.querySelector(s);
+const nha = () => van().nha;
+const bang = $("#bang"), than = $("#bang-than"), tieuDe = $("#bang-tieu-de");
+let khiDong = null;
+
+export function el(tag, cls, ...con) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  for (const c of con.flat()) if (c != null) e.append(c);
+  return e;
+}
+const img = (src) => { const i = new Image(); i.src = src; i.alt = ""; i.className = "icon"; return i; };
+const nut = (chuNut, fn, cls = "") => { const b = el("button", "nut " + cls, chuNut); b.addEventListener("click", fn); return b; };
+const xu = (n) => el("span", "xu", img(anhXu()), String(n));
+export const fmtPhut = (ms) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`;
+};
+
+export function moBang(tieu, noiDung, dong) {
+  tieuDe.textContent = tieu;
+  than.replaceChildren(...[].concat(noiDung));
+  bang.hidden = false;
+  khiDong = dong || null;
+}
+export function dongBang() {
+  if (bang.hidden) return;
+  bang.hidden = true;
+  const f = khiDong; khiDong = null; f?.();
+}
+export const dangMo = () => !bang.hidden;
+$("#bang-dong").addEventListener("click", dongBang);
+bang.addEventListener("pointerdown", (e) => { if (e.target === bang) dongBang(); });
+
+// ---------- chọn hạt để gieo ----------
+export function chonHat(i, xong) {
+  const ds = el("div", "luoi-chon");
+  for (const id of THU_TU_CAY) {
+    const c = CAY[id], du = nha().xu >= c.gia;
+    const b = el("button", "o-chon" + (du ? "" : " het"), img(anhNL(id)), el("b", "", chu("cay." + id)), el("small", "", `${c.phut} ${chu("don.phut")}`), xu(c.gia));
+    b.disabled = !du;
+    b.addEventListener("click", () => { if (TG.gieo(i, id)) { dongBang(); xong?.(id); } });
+    ds.append(b);
+  }
+  moBang(chu("bang.gieo"), [el("p", "goi-y", chu("goi.gieo")), ds]);
+}
+
+// ---------- túi đồ + chợ ----------
+export function moTui(capNhat) {
+  const ve = () => {
+    const k = nha().kho, khoi = [];
+    // nguyên liệu: bấm "Bán" để bán cho chợ
+    const nl = el("div", "danh-sach");
+    let coNL = false;
+    for (const id of THU_TU_CAY) {
+      const x = k.nl[id];
+      for (const quy of [false, true]) {
+        const so = x ? (quy ? x.q : x.t) : 0;
+        if (!so) continue;
+        coNL = true;
+        const gia = CAY[id].ban * (quy ? 3 : 1);
+        nl.append(el("div", "dong", img(anhNL(id, quy)), el("span", "ten", chu("cay." + id) + (quy ? " ★" + chu("quy") : "")), el("b", "", "×" + so),
+          nut([chu("nut.ban") + " ", xu(gia)], () => { TG.banNL(id, quy); ve(); capNhat(); }, "nho")));
+      }
+    }
+    khoi.push(el("h3", "", chu("tui.nl")), coNL ? nl : el("p", "goi-y", chu("tui.nl-trong")));
+    const th = el("div", "danh-sach");
+    let coTh = false;
+    for (const id of THU_TU_THUOC) {
+      const so = k.thuoc[id] || 0;
+      if (!so) continue;
+      coTh = true;
+      th.append(el("div", "dong", img(anhThuoc(id)), el("span", "ten", chu("thuoc." + id)), el("b", "", "×" + so)));
+    }
+    if (k.bun) {
+      coTh = true;
+      th.append(el("div", "dong", img(anhThuoc("bun")), el("span", "ten", chu("thuoc.bun")), el("b", "", "×" + k.bun),
+        nut([chu("nut.ban") + " ", xu(BUN.gia)], () => { TG.banBun(); ve(); capNhat(); }, "nho")));
+    }
+    khoi.push(el("h3", "", chu("tui.thuoc")), coTh ? th : el("p", "goi-y", chu("tui.thuoc-trong")));
+    khoi.push(el("p", "goi-y", chu("goi.cho")));
+    than.replaceChildren(...khoi);
+  };
+  moBang(chu("bang.tui"), []);
+  ve();
+}
+
+// ---------- nồi chế thuốc ----------
+// xong(kq) được gọi sau khi nấu (để cảnh chạy cử động nổ / ra thuốc)
+export function moLo(xong, capNhat) {
+  let chon = []; // [{ id, quy }]
+  let xemCT = null;
+  const ve = () => {
+    const n = nha(), noi = TG.noiDang(), khoi = [];
+    if (n.lo.vo) {
+      khoi.push(el("p", "canh-bao", chu("lo.vo")),
+        el("div", "hang", nut([chu("nut.sua") + " ", xu(noi.sua)], () => { if (TG.suaLo()) { ve(); capNhat(); } }, n.xu < noi.sua ? "tat" : "")),
+        el("p", "goi-y", chu(n.xu < noi.sua ? "goi.het-tien" : "goi.sua")));
+      khoi.push(muaNoiKhoi());
+      than.replaceChildren(...khoi);
+      return;
+    }
+    // các ô trong nồi
+    const dem = {};
+    for (const c of chon) dem[c.id] = (dem[c.id] || 0) + 1;
+    const mau = tronMau(chon);
+    const oNoi = el("div", "noi-o");
+    for (let k = 0; k < noi.o; k++) {
+      const c = chon[k];
+      const b = el("button", "o-nl" + (c ? "" : " trong"), c ? img(anhNL(c.id, c.quy)) : null, c?.quy ? el("i", "", "★") : null);
+      if (c) b.addEventListener("click", () => { chon.splice(k, 1); ve(); });
+      oNoi.append(b);
+    }
+    const nuocNoi = el("div", "nuoc-noi");
+    nuocNoi.style.background = mau;
+    khoi.push(el("div", "noi-khung", nuocNoi, oNoi));
+    khoi.push(el("p", "goi-y", chu(chon.length ? "goi.bo-ra" : "goi.bo-vao") + ` (${chon.length}/${noi.o})`));
+    // nguyên liệu đang có
+    const ke = el("div", "ke-nl");
+    const them = (id, quy) => { if (chon.length < noi.o) { chon.push({ id, quy }); ve(); } };
+    const conLai = (id, quy) => {
+      if (id === "nuoc") return Infinity;
+      const x = n.kho.nl[id]; const co = x ? (quy ? x.q : x.t) : 0;
+      return co - chon.filter((c) => c.id === id && !!c.quy === quy).length;
+    };
+    const nutNL = (id, quy) => {
+      const so = conLai(id, quy);
+      const b = el("button", "o-chon nho" + (so > 0 ? "" : " het"), img(anhNL(id, quy)), el("b", "", chu(id === "nuoc" ? "nl.nuoc" : "cay." + id) + (quy ? " ★" : "")), el("small", "", so === Infinity ? "∞" : "×" + so));
+      b.disabled = so <= 0;
+      b.addEventListener("click", () => them(id, quy));
+      return b;
+    };
+    ke.append(nutNL("nuoc", false));
+    for (const id of THU_TU_CAY) {
+      const x = n.kho.nl[id];
+      if (x?.t) ke.append(nutNL(id, false));
+      if (x?.q) ke.append(nutNL(id, true));
+    }
+    khoi.push(ke);
+    if (ke.children.length === 1) khoi.push(el("p", "goi-y", chu("goi.chua-co-nl")));
+    khoi.push(el("div", "hang",
+      nut(chu("nut.do-het"), () => { chon = []; ve(); }, chon.length ? "" : "tat"),
+      nut(chu("nut.nau"), () => {
+        if (!chon.length) return;
+        const kq = TG.nau(chon);
+        chon = [];
+        dongBang();
+        xong?.(kq);
+      }, "chinh" + (chon.length ? "" : " tat"))));
+    // sổ công thức
+    const so = el("div", "so-ct");
+    for (const id of THU_TU_THUOC) {
+      const m = TG.moTaCongThuc(id);
+      const b = el("button", "ct" + (xemCT === id ? " dang" : ""), img(anhThuoc(id)), el("span", "", chu("thuoc." + id)), m.muc === 2 ? el("i", "dau", chu("ct.thanh-thao")) : null);
+      b.addEventListener("click", () => { xemCT = xemCT === id ? null : id; ve(); });
+      so.append(b);
+    }
+    khoi.push(el("h3", "", chu("lo.so")), so);
+    if (xemCT) khoi.push(el("p", "the-ct", moCT(xemCT)));
+    khoi.push(el("p", "goi-y nho", chu("lo.ben") + `: ${n.lo.ben}/${noi.ben} · ` + chu("loai-noi." + n.lo.loai)));
+    khoi.push(muaNoiKhoi());
+    than.replaceChildren(...khoi);
+  };
+  const muaNoiKhoi = () => {
+    const n = nha();
+    if (n.lo.loai !== "dat") return el("span");
+    const noi = NOI.sat;
+    return el("div", "hang", nut([chu("nut.mua-noi-sat") + " ", xu(noi.gia)], () => { if (TG.muaNoi("sat")) { ve(); capNhat(); } }, n.xu < noi.gia ? "tat" : ""));
+  };
+  moBang(chu("bang.lo"), []);
+  ve();
+}
+// Tờ công thức hiện dần theo số lần chế đúng
+function moCT(id) {
+  const { muc, lan, cong } = TG.moTaCongThuc(id);
+  const ds = Object.entries(cong).sort((a, b) => b[1] - a[1]);
+  const ten = (k) => chu(k === "nuoc" ? "nl.nuoc" : "cay." + k);
+  let s;
+  if (muc === 0) {
+    s = ds.map(([k, p]) => chu(p >= 45 ? "ct.nhieu" : p >= 25 ? "ct.vua" : "ct.chut") + " " + ten(k)).join(", ");
+  } else if (muc === 1) {
+    s = ds.map(([k, p]) => `${ten(k)} ${Math.max(0, p - 10)}–${p + 10}%`).join(", ");
+  } else s = ds.map(([k, p]) => `${ten(k)} ${p}%`).join(", ");
+  return `${chu("thuoc." + id)}: ${s}. (${chu("ct.lan")} ${lan})`;
+}
+function tronMau(chon) {
+  if (!chon.length) return "#2a2236";
+  let r = 0, g = 0, b = 0;
+  for (const c of chon) {
+    const h = (c.id === "nuoc" ? NUOC : CAY[c.id]).mau;
+    r += parseInt(h.slice(1, 3), 16); g += parseInt(h.slice(3, 5), 16); b += parseInt(h.slice(5, 7), 16);
+  }
+  const n = chon.length;
+  return `rgb(${(r / n) | 0},${(g / n) | 0},${(b / n) | 0})`;
+}
+
+// ---------- khách ở quầy ----------
+export function moKhach(k, xong, capNhat) {
+  const n = nha(), gia = TG.giaBan(k), co = n.kho.thuoc[k.muon] || 0;
+  const conPhut = KHACH[k.kieu].cho * 60000 - (Date.now() - k.toi);
+  const khoi = [
+    el("div", "don", Object.assign(img(`hinh/khach/${k.kieu}-mat.png`), { className: "mat" }), img(anhThuoc(k.muon)), el("div", "", el("b", "", chu("thuoc." + k.muon)), el("br"), el("span", "", chu("khach.tra") + " "), xu(gia),
+      el("br"), el("small", "", chu("khach.cho") + " " + fmtPhut(conPhut)))),
+    el("p", "loi-khach", "“" + chu(`khach.${k.kieu}.noi`)[k.id % chu(`khach.${k.kieu}.noi`).length].replace("{thuoc}", chu("thuoc." + k.muon)) + "”"),
+  ];
+  const hang = el("div", "hang");
+  hang.append(nut(chu("nut.dua") + ` (×${co})`, () => { const kq = TG.giao(k.id); dongBang(); xong?.(kq); }, "chinh" + (co ? "" : " tat")));
+  if (n.kho.bun) hang.append(nut(chu("nut.lua") + ` (×${n.kho.bun})`, () => { const kq = TG.giao(k.id, true); dongBang(); xong?.(kq); }, "lua"));
+  hang.append(nut(chu("nut.het-hang"), () => { TG.duoi(k.id); dongBang(); xong?.({ duoi: true }); }));
+  khoi.push(hang);
+  if (!co) khoi.push(el("p", "goi-y", chu("goi.chua-co-thuoc")));
+  if (n.kho.bun) khoi.push(el("p", "goi-y nho", chu("goi.lua").replace("{p}", Math.round(LUAT.bitLua * 100))));
+  moBang(chu("khach." + k.kieu), khoi);
+}
+
+// ---------- chọn phù thủy + đặt tên (đầu game) ----------
+export function chonPhuThuy(xong) {
+  const hop = $("#chon-pt");
+  hop.hidden = false;
+  $("#chon-pt-tieu-de").textContent = chu("pt.chon");
+  const ds = $("#chon-pt-ds"), ten = $("#chon-pt-ten"), ok = $("#chon-pt-ok");
+  ten.placeholder = chu("pt.ten-goi-y");
+  ok.textContent = chu("pt.bat-dau");
+  $("#chon-pt-nhan").textContent = chu("pt.ten");
+  let dang = null;
+  ds.replaceChildren();
+  for (const id of PHU_THUY) {
+    const b = el("button", "o-pt");
+    const i = new Image(); i.src = `hinh/phu-thuy/${id}/front.png`; i.alt = "";
+    b.append(i, el("span", "", chu("pt." + id)));
+    b.addEventListener("click", () => {
+      dang = id;
+      ds.querySelectorAll(".o-pt").forEach((x) => x.classList.toggle("dang", x === b));
+      ok.disabled = false;
+    });
+    ds.append(b);
+  }
+  ok.disabled = true;
+  ok.onclick = () => {
+    if (!dang) return;
+    hop.hidden = true;
+    xong(dang, ten.value.trim().slice(0, 16) || chu("pt.ten-goi-y"));
+  };
+}

@@ -42,6 +42,18 @@ BANG_TO = {
                            "bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi", "bu-nhin-danh"],
                         chi_than={"qua", "qua-chop", "bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"},
                         nhom=[["qua", "qua-chop", "qua-keu"], ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]]),
+    # Đợt 1 (13/12): tờ C cây 6 × (mẫu + 4 giai đoạn), tờ D icon nguyên liệu/thuốc, tờ E khách 3 × (mặt + 3 dáng)
+    # giu_lo: không xoá lỗ nền kín; lo_nho: chỉ xoá lỗ kín từ chừng này điểm ảnh trở lên (đốm sáng trên mũ nấm, lá sen gần màu nền xám)
+    "cay": dict(nguon="dot-1/to-c-cay.png", ra="cay", giu_lo=True, lo_nho=150,
+                o=[f"{c}-{g}" for c in ["nam", "co", "rong", "gai", "ot", "sen"] for g in ["mau", "0", "1", "2", "3"]]),
+    "icon": dict(nguon="dot-1/to-d-icon.png", ra="icon", gop_dong=True, giu_lo=True,
+                 o=["nam", "co", "rong", "gai", "ot", "sen", "nuoc",
+                    "nam-quy", "co-quy", "rong-quy", "gai-quy", "ot-quy", "sen-quy",
+                    "cam", "moc-toc", "ngu", "hoi-mau", "tang-luc", "doc", "khien", "quen",
+                    "bun", "xu", "sao"]),
+    "khach": dict(nguon="dot-1/to-e-khach.png", ra="khach", giu_lo=True,
+                  o=[f"{k}-{d}" for k in ["dan-lang", "linh", "quy-toc"] for d in ["mat", "dung", "vui", "gian"]],
+                  chi_than={f"{k}-{d}" for k in ["dan-lang", "linh", "quy-toc"] for d in ["mat", "dung", "vui", "gian"]}),
 }
 
 
@@ -49,7 +61,7 @@ def nen_cua(a):
     return np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]), axis=0)
 
 
-def tim_nhan(a, m):
+def tim_nhan(a, m, gop_dong=False):
     """Trả về danh sách hộp nhãn (x0,y0,x1,y1) và mặt nạ nét chữ."""
     lab, n = nd.label(m)
     sls = nd.find_objects(lab)
@@ -73,7 +85,29 @@ def tim_nhan(a, m):
                 break
         else:
             dong.append(dict(x0=c[0], y0=c[1], x1=c[2], y1=c[3], day=c[3], ids=[c[4]], n=1))
-    dong = [d for d in dong if d["n"] >= 2 and d["x1"] - d["x0"] > 40]
+    # nhãn có chữ dính liền thành một mảng ("seed"): nhận nếu cùng hàng với một nhãn khác (đáy lệch ≤ 12)
+    nhieu = [d for d in dong if d["n"] >= 2 and d["x1"] - d["x0"] > 40]
+    dong = nhieu + [d for d in dong if d["n"] == 1 and d["x1"] - d["x0"] > 40 and d["y1"] - d["y0"] < 34
+                    and any(abs(d["day"] - e["day"]) <= 12 for e in nhieu)]
+    if gop_dong:
+        # nhãn hai dòng ("Frost Lotus" / "(Rare)"): dòng dưới sát ngay dưới và chồng theo chiều ngang thì gộp vào dòng trên
+        # cùng dòng, cách nhau một dấu gạch ("Forget-Me"): nối ngang trước
+        dong.sort(key=lambda d: d["x0"])
+        ngang = []
+        for d in dong:
+            t = next((t for t in ngang if abs(t["day"] - d["day"]) <= 16 and -4 <= d["x0"] - t["x1"] <= 4), None)
+            if t: t["x1"] = d["x1"]; t["y0"] = min(t["y0"], d["y0"]); t["ids"] += d["ids"]
+            else: ngang.append(d)
+        dong = sorted(ngang, key=lambda d: d["y0"])
+        gop = []
+        for d in dong:
+            for t in gop:
+                if -12 <= d["y0"] - t["y1"] < 14 and d["y0"] > t["y0"] + 8 and min(d["x1"], t["x1"]) - max(d["x0"], t["x0"]) > 10:
+                    t["x0"] = min(t["x0"], d["x0"]); t["x1"] = max(t["x1"], d["x1"]); t["y1"] = d["y1"]; t["day"] = d["day"]; t["ids"] += d["ids"]
+                    break
+            else:
+                gop.append(d)
+        dong = gop
     bo = np.isin(lab, [i for d in dong for i in d["ids"]])
     # dấu chấm chữ i, j nằm trong dải dòng
     for d in dong:
@@ -82,7 +116,7 @@ def tim_nhan(a, m):
     return sorted(dong, key=lambda d: (round(d["y1"] / 60), d["x0"])), bo
 
 
-def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True):
+def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True, lo_nho=0):
     """a: ô ảnh RGB (int), giu: mặt nạ phần được phép giữ. Trả về RGBA uint8."""
     h, w = a.shape[:2]
     gan = np.abs(a - bg).sum(2) <= thr
@@ -91,6 +125,14 @@ def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True):
     mep = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     seen = np.isin(lab, mep[mep > 0])
     if lo_kin: seen |= gan
+    elif lo_nho:
+        # chỉ xoá lỗ nền kín đủ to (khoảng trống giữa cành lá); đốm sáng nhỏ trên hình giữ lại
+        # lỗ kín hay ngả ấm, sáng hơn nền chút: nới ngưỡng, nhưng phải xám (ít màu)
+        xam = (np.abs(a - bg).sum(2) <= 70) & (a.max(2) - a.min(2) < 30)
+        lb2, n2 = nd.label(xam)
+        if n2:
+            to = nd.sum(np.ones_like(lb2), lb2, range(1, n2 + 1)) >= lo_nho
+            seen |= np.isin(lb2, np.where(to)[0] + 1)
     seen |= ~giu
     sat = a.max(2) - a.min(2); l = a.mean(2)
     ys = np.arange(h)[:, None] * np.ones((1, w))
@@ -166,7 +208,7 @@ def cat_to(ten, cfg):
     a = np.array(Image.open(nguon).convert("RGB")).astype(int)
     bg = nen_cua(a)
     m = np.abs(a - bg).sum(2) > 40
-    dong, bo = tim_nhan(a, m)
+    dong, bo = tim_nhan(a, m, cfg.get("gop_dong", False))
     names = cfg["o"]
     if len(dong) != len(names):
         raise SystemExit(f"{ten}: thấy {len(dong)} nhãn, cần {len(names)}: " + str([(d['x0'], d['y1']) for d in dong]))
@@ -182,7 +224,8 @@ def cat_to(ten, cfg):
         duoi = [d["y0"] for d in dong if d["y0"] > cy - 10 and d["y0"] - sl[0].stop < 220]
         if not duoi: continue
         hang = min(duoi)  # dòng nhãn gần nhất phía dưới, rồi nhãn gần nhất theo chiều ngang trong dòng đó
-        k = min((abs((d["x0"] + d["x1"]) / 2 - cx), k) for k, d in enumerate(dong) if abs(d["y0"] - hang) < 30)[1]
+        day = next(d["day"] for d in dong if d["y0"] == hang)  # so theo đáy chữ (nhãn to/nhỏ khác nhau ở đỉnh)
+        k = min((abs((d["x0"] + d["x1"]) / 2 - cx), k) for k, d in enumerate(dong) if abs(d["y0"] - hang) < 30 or abs(d["day"] - day) < 30)[1]
         o[names[k]].append((i + 1, dt, sl))
     ra = os.path.join(GOC, "hinh", cfg["ra"]); os.makedirs(ra, exist_ok=True)
     anh = {}
@@ -204,7 +247,7 @@ def cat_to(ten, cfg):
         nhe = k in cfg.get("nhe", ())
         if k in cfg.get("chi_lua", ()): giu &= ngon_lua(a[y0:y1, x0:x1])
         mem = k in cfg.get("mem", ())
-        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem), nhe=nhe, bong=not mem)
+        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=cfg.get("lo_nho", 0), nhe=nhe, bong=not mem)
         bx0, by0, bx1, by1 = sat_hop(img)
         anh[k] = img[by0:by1, bx0:bx1]
     meta = {}
