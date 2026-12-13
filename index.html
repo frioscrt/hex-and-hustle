@@ -15,7 +15,11 @@
 <body>
 <header class="hud">
   <div class="the"><b id="ten-game">Phù Thủy Tăng Ca</b><span id="ten-canh"></span></div>
-  <button id="nut-ngon-ngu" class="nut nho">EN</button>
+  <div class="hang-hud">
+    <span id="xu" class="the so"></span><span id="sao" class="the so"></span>
+    <button id="nut-tui" class="nut nho">Túi</button>
+    <button id="nut-ngon-ngu" class="nut nho">EN</button>
+  </div>
 </header>
 <main id="san">
   <canvas id="man" width="1536" height="864"></canvas>
@@ -29,6 +33,20 @@
   <div class="the to">
     <p>Chọn ngôn ngữ<br><small>Choose language</small></p>
     <div class="hang"><button class="nut" data-nn="vi">Tiếng Việt</button><button class="nut" data-nn="en">English</button></div>
+  </div>
+</div>
+<div id="bang" class="hop" hidden>
+  <div class="the to bang">
+    <div class="bang-dau"><b id="bang-tieu-de"></b><button id="bang-dong" class="nut nho" aria-label="Đóng / Close">✕</button></div>
+    <div id="bang-than"></div>
+  </div>
+</div>
+<div id="chon-pt" class="hop" hidden>
+  <div class="the to bang">
+    <div class="bang-dau"><b id="chon-pt-tieu-de"></b></div>
+    <div id="chon-pt-ds" class="luoi-pt"></div>
+    <label class="nhap"><span id="chon-pt-nhan"></span><input id="chon-pt-ten" maxlength="16" autocomplete="off"></label>
+    <div class="hang"><button id="chon-pt-ok" class="nut chinh" disabled></button></div>
   </div>
 </div>
 <script type="module" src="js/main.js"></script>

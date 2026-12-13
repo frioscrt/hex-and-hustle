@@ -1,0 +1,188 @@
+// Luật Đợt 1: vườn lớn theo phút thật, lò chế theo độ lệch, khách tới tiệm. Mọi thay đổi ván đi qua sua() của luu.js.
+import { van, sua } from "./luu.js";
+import { CAY, THUOC, THU_TU_THUOC, BUN, BANG_LECH, NOI, KHACH, LUAT } from "./du-lieu.js";
+
+const PHUT = 60000;
+const nha = () => van().nha;
+
+// ---------- vườn ----------
+// Cây lớn theo thời gian thật, kể cả lúc tắt game. Chưa tưới thì lớn bằng nửa tốc độ.
+function tinhLuong(o, bay) {
+  const da = bay - o.luc;
+  if (da > 0) { o.tienDo += o.uot ? da : da / 2; o.luc = bay; }
+}
+export function trangLuong(i, bay = Date.now()) {
+  const o = nha().vuon[i];
+  if (!o) return null;
+  const tong = CAY[o.cay].phut * PHUT;
+  const da = Math.max(0, bay - o.luc);
+  const tienDo = Math.min(tong, o.tienDo + (o.uot ? da : da / 2));
+  const p = tienDo / tong;
+  const conLai = (tong - tienDo) / (o.uot ? 1 : 0.5);
+  return { ...o, p, giai: p >= 1 ? 3 : p >= 0.5 ? 2 : p >= 0.15 ? 1 : 0, chin: p >= 1, conLai };
+}
+export function gieo(i, cay) {
+  const n = nha();
+  if (n.vuon[i] || n.xu < CAY[cay].gia) return false;
+  sua((v) => { v.nha.xu -= CAY[cay].gia; v.nha.vuon[i] = { cay, gieo: Date.now(), tienDo: 0, luc: Date.now(), uot: false }; });
+  return true;
+}
+export function tuoi(i) {
+  const o = nha().vuon[i];
+  if (!o || o.uot) return false;
+  sua((v) => { const x = v.nha.vuon[i]; tinhLuong(x, Date.now()); x.uot = true; });
+  return true;
+}
+// Thu: 1–3 nguyên liệu, mỗi cái có tỉ lệ nhỏ ra bản Quý
+export function thu(i) {
+  const tr = trangLuong(i);
+  if (!tr?.chin) return null;
+  const so = 1 + Math.floor(Math.random() * 3);
+  let quy = 0;
+  for (let k = 0; k < so; k++) if (Math.random() < LUAT.quyTi) quy++;
+  sua((v) => {
+    v.nha.vuon[i] = null;
+    const nl = (v.nha.kho.nl[tr.cay] ??= { t: 0, q: 0 });
+    nl.t += so - quy; nl.q += quy;
+  });
+  return { cay: tr.cay, so, quy };
+}
+
+// ---------- kho, chợ ----------
+export const soNL = (id) => { const x = nha().kho.nl[id]; return x ? x.t + x.q : 0; };
+export function banNL(id, quy = false) {
+  const x = nha().kho.nl[id];
+  if (!x || !(quy ? x.q : x.t)) return 0;
+  const gia = CAY[id].ban * (quy ? 3 : 1);
+  sua((v) => { v.nha.kho.nl[id][quy ? "q" : "t"]--; v.nha.xu += gia; });
+  return gia;
+}
+
+// ---------- lò ----------
+export const noiDang = () => NOI[nha().lo.loai];
+export function moTaCongThuc(id) {
+  // số lần chế đúng → mức hiện: 0 = mô tả mờ, 1–2 = khoảng, 3+ = số đúng
+  const lan = nha().congThuc[id] || 0;
+  return { lan, muc: lan >= LUAT.thanhThao ? 2 : lan >= 1 ? 1 : 0, cong: THUOC[id].cong };
+}
+// Độ lệch giữa nồi (đếm ô) và công thức: tổng chênh phần trăm chia đôi. Thiếu hẳn nguyên liệu chính = lệch rất nặng.
+export function doLech(dem, cong) {
+  const tong = Object.values(dem).reduce((a, b) => a + b, 0);
+  if (!tong) return 100;
+  const ids = new Set([...Object.keys(dem), ...Object.keys(cong)]);
+  let lech = 0;
+  for (const id of ids) lech += Math.abs(((dem[id] || 0) / tong) * 100 - (cong[id] || 0));
+  lech /= 2;
+  const chinh = Object.entries(cong).sort((a, b) => b[1] - a[1])[0][0];
+  if (!dem[chinh]) lech = Math.max(lech, 75);
+  return Math.round(lech);
+}
+// Nồi đang hướng tới thuốc nào (công thức gần nhất)
+export function ganNhat(dem) {
+  let tot = null;
+  for (const id of THU_TU_THUOC) {
+    const l = doLech(dem, THUOC[id].cong);
+    if (!tot || l < tot.lech) tot = { id, lech: l };
+  }
+  return tot;
+}
+export function tiLe(lech, coQuy) {
+  const ti = [...BANG_LECH.find((b) => lech <= b.toi).ti];
+  if (coQuy) {
+    // kéo về phía tốt: lấy từ nổ trước, rồi tới hỏng
+    let k = LUAT.quyKeo;
+    const a = Math.min(k, ti[2]); ti[2] -= a; k -= a;
+    const b = Math.min(k, ti[1]); ti[1] -= b;
+    ti[0] += a + b;
+  }
+  return ti;
+}
+// Nấu. chon = [{ id, quy }] từng ô đã bỏ. Trả về { kq: "dung"|"hong"|"no", thuoc, lech, ti }
+export function nau(chon) {
+  const n = nha();
+  if (n.lo.vo || !chon.length) return null;
+  const dem = {};
+  let coQuy = false;
+  for (const c of chon) { dem[c.id] = (dem[c.id] || 0) + 1; if (c.quy) coQuy = true; }
+  const { id, lech } = ganNhat(dem);
+  const ti = tiLe(lech, coQuy);
+  const r = Math.random() * 100;
+  const kq = r < ti[0] ? "dung" : r < ti[0] + ti[1] ? "hong" : "no";
+  sua((v) => {
+    const k = v.nha.kho;
+    for (const c of chon) if (c.id !== "nuoc") k.nl[c.id][c.quy ? "q" : "t"]--;
+    if (kq === "dung") { k.thuoc[id] = (k.thuoc[id] || 0) + 1; v.nha.congThuc[id] = (v.nha.congThuc[id] || 0) + 1; }
+    else if (kq === "hong") k.bun++;
+    else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
+  });
+  return { kq, thuoc: id, lech, ti };
+}
+export function suaLo() {
+  const n = nha(), noi = noiDang();
+  if (!n.lo.vo || n.xu < noi.sua) return false;
+  sua((v) => { v.nha.xu -= noi.sua; v.nha.lo.vo = false; v.nha.lo.ben = noi.ben; });
+  return true;
+}
+export function muaNoi(loai) {
+  const n = nha(), noi = NOI[loai];
+  if (n.lo.loai === loai || n.xu < noi.gia) return false;
+  sua((v) => { v.nha.xu -= noi.gia; v.nha.lo = { loai, ben: noi.ben, vo: false }; });
+  return true;
+}
+
+// ---------- tiệm ----------
+const ngau = (a, b) => a + Math.random() * (b - a);
+// Gọi đều đặn: khách tới khi tới giờ, khách chờ quá lâu thì bỏ đi (bớt chút sao)
+export function nhipTiem(bay = Date.now()) {
+  const n = nha();
+  const di = n.khach.filter((k) => bay - k.toi > KHACH[k.kieu].cho * PHUT);
+  let toi = null;
+  const can = n.khach.length - di.length < LUAT.khachToiDa && bay >= n.khachSau;
+  if (!di.length && !can) return { di, toi };
+  sua((v) => {
+    if (di.length) {
+      v.nha.khach = v.nha.khach.filter((k) => !di.includes(k));
+      v.nha.sao = Math.max(1, +(v.nha.sao - 0.1 * di.length).toFixed(1));
+    }
+    if (can) {
+      // sao càng cao càng hay có quý tộc
+      const nang = { "dan-lang": 5, linh: 3, "quy-toc": Math.max(0.5, v.nha.sao - 1.5) };
+      let r = Math.random() * Object.values(nang).reduce((a, b) => a + b);
+      let kieu = "dan-lang";
+      for (const [k, w] of Object.entries(nang)) { if ((r -= w) < 0) { kieu = k; break; } }
+      const ds = KHACH[kieu].muon;
+      toi = { id: ++v.nha.soKhach, kieu, muon: ds[Math.floor(Math.random() * ds.length)], toi: bay };
+      v.nha.khach.push(toi);
+      v.nha.khachSau = bay + ngau(...LUAT.khachCach) * 1000;
+    }
+  });
+  return { di, toi };
+}
+export const giaBan = (k) => Math.round(THUOC[k.muon].gia * KHACH[k.kieu].he);
+// Giao thuốc. lua = đưa Bùn Thất Bại thay thuốc thật.
+export function giao(khachId, lua = false) {
+  const n = nha(), k = n.khach.find((x) => x.id === khachId);
+  if (!k) return null;
+  if (lua ? !n.kho.bun : !n.kho.thuoc[k.muon]) return null;
+  const gia = giaBan(k);
+  const nhanh = Date.now() - k.toi < LUAT.boTrongPhut * PHUT;
+  const bo = !lua && nhanh ? Math.round(gia * LUAT.bo) : 0;
+  const bit = lua && Math.random() < LUAT.bitLua;
+  sua((v) => {
+    const kho = v.nha.kho;
+    if (lua) kho.bun--; else kho.thuoc[k.muon]--;
+    v.nha.khach = v.nha.khach.filter((x) => x.id !== khachId);
+    if (!bit) v.nha.xu += gia + bo;
+    v.nha.sao = Math.min(5, Math.max(1, +(v.nha.sao + (bit ? -0.5 : lua ? 0 : 0.1)).toFixed(1)));
+    if (v.nha.khachSau > Date.now() + 15000) v.nha.khachSau = Date.now() + 15000; // quầy trống thì khách sau tới sớm hơn
+  });
+  return { gia, bo, bit, lua };
+}
+export function duoi(khachId) {
+  sua((v) => { v.nha.khach = v.nha.khach.filter((x) => x.id !== khachId); });
+}
+export function banBun() {
+  if (!nha().kho.bun) return 0;
+  sua((v) => { v.nha.kho.bun--; v.nha.xu += BUN.gia; });
+  return BUN.gia;
+}

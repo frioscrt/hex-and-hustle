@@ -9,6 +9,9 @@ import lo from "./canh/lo.js";
 import tiem from "./canh/tiem.js";
 import banDo from "./canh/ban-do.js";
 import tran from "./canh/tran.js";
+import { moTui, chonPhuThuy } from "./bang.js";
+import { nhipTiem } from "./the-gioi.js";
+import { iconXu, url } from "./hinh-tam.js";
 
 const CANH = { vuon, lo, tiem, "ban-do": banDo, tran };
 const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
@@ -18,9 +21,10 @@ const man = $("#man"), g = man.getContext("2d");
 g.imageSmoothingQuality = "high";
 const san = $("#san"), bong = $("#bong"), mo = $("#mo");
 
-// phù thủy đang chơi (màn chọn phù thủy làm sau; xem thử người khác: thêm ?pt=nam-gia vào địa chỉ)
+// phù thủy đang chơi: chọn ở màn đầu game, lưu trong ván. Xem thử người khác: thêm ?pt=nam-gia vào địa chỉ.
 const ptHoi = new URLSearchParams(location.search).get("pt");
-const PT = PHU_THUY.includes(ptHoi) ? ptHoi : "nu-tre";
+let PT = "nu-tre";
+let tamPT = null; // dáng tạm của phù thủy: { kieu, den }
 
 let canh = null, tiaSang = null, dangChuyen = false;
 const no = { dang: false, tu: 0, den: 0 }; // nổ lò thử
@@ -46,12 +50,13 @@ function khung1(t) {
   hopPT = null;
   if (canh.phuThuy) {
     const p = canh.phuThuy;
-    hopPT = vePhuThuy(g, p.x, p.y, t, no.dang ? "no" : p.kieu, PT);
+    const kieu = no.dang ? "no" : tamPT && t < tamPT.den ? tamPT.kieu : p.kieu;
+    hopPT = vePhuThuy(g, p.x, p.y, t, kieu, PT);
   }
   canh.truoc?.(g, t, cham, no);
   // mũi tên nhấp nhô trên lối ra
   const nh = Math.sin(t / 220) * 6;
-  for (const v of canh.diem) if (v.toi && v.muiTen !== false) muiTen(g, v.x + v.w / 2, Math.max(8, v.y - 34 + nh));
+  for (const v of diemCanh()) if (v.toi && v.muiTen !== false) muiTen(g, v.x + v.w / 2, Math.max(8, v.y - 34 + nh));
   // góc sáng quanh vật vừa bấm
   if (tiaSang && t - tiaSang.luc < 350) {
     const { x, y, w, h } = tiaSang.v, L = 26;
@@ -70,12 +75,14 @@ function diemTai(ev) {
   const r = man.getBoundingClientRect();
   return [((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H];
 }
+const diemCanh = () => (canh.diemDong ? [...canh.diem, ...canh.diemDong()] : canh.diem);
 function vatTai(x, y) {
   const p = hopPT;
   // phù thủy: bấm vào giữa thân (bỏ bớt mép hình)
   if (p && x >= p.x + p.w * 0.2 && x < p.x + p.w * 0.8 && y >= p.y + p.h * 0.1 && y < p.y + p.h) return { khoa: "noi.phu-thuy", ...p, noi: "noi.phu-thuy" };
-  for (let i = canh.diem.length - 1; i >= 0; i--) {
-    const v = canh.diem[i];
+  const ds = diemCanh();
+  for (let i = ds.length - 1; i >= 0; i--) {
+    const v = ds[i];
     if (x >= v.x && x < v.x + v.w && y >= v.y && y < v.y + v.h) return v;
   }
   return null;
@@ -104,6 +111,8 @@ man.addEventListener("pointerdown", (ev) => {
   tiaSang = { v, luc: bay };
   cham[v.khoa] = bay;
   if (v.toi) { hienBong(v, chu(v.khoa)); setTimeout(() => sangCanh(v.toi), 220); }
+  else if (v.lam) canh.lam(v, CTX);
+  else if (v.tui) moTui(capNhatHud);
   else if (v.noi) hienBong(v, ngauNhienTu(chu(v.noi)), "noi");
   else if (v.bao) {
     hienBong(v, chu(v.khoa) + " · " + chu(v.bao));
@@ -116,13 +125,21 @@ man.addEventListener("pointermove", (ev) => {
   man.style.cursor = vatTai(x, y) ? "pointer" : "default";
 });
 
+// cảnh gọi lại main qua đây: hiện bóng chữ, đổi dáng phù thủy, nổ lò, cập nhật tiền
+const CTX = {
+  bong: (v, s) => hienBong(v, s),
+  kieuPT: (kieu, ms) => { tamPT = { kieu, den: performance.now() + ms }; },
+  no: () => { const b = performance.now(); no.tu = b; no.den = b + 3000; },
+  capNhat: () => capNhatHud(),
+};
+
 // ---------- chuyển cảnh ----------
 const canTai = (id) => [[CANH[id].nen], [...CANH[id].tai, ...(CANH[id].phuThuy ? [nhomPhuThuy(PT)] : [])]];
 function sangCanh(id, ngay = false) {
   if (!CANH[id] || (canh && canh.id === id)) return;
   const doi = () => {
     canh = CANH[id];
-    no.den = 0; cham = {};
+    no.den = 0; cham = {}; tamPT = null;
     bong.hidden = true;
     sua((v) => { v.nha.canh = id; });
     capNhatChu();
@@ -166,16 +183,35 @@ function capNhatChu() {
     b.classList.toggle("dang", b.dataset.canh === canh?.id);
   });
 }
+// tiền, sao tiệm, số khách đang chờ (chấm đỏ trên nút Tiệm)
+function capNhatHud() {
+  const n = van().nha;
+  $("#xu").replaceChildren(Object.assign(new Image(), { src: url(iconXu()), alt: "", className: "icon" }), String(n.xu));
+  $("#xu").title = chu("hud.xu");
+  $("#sao").textContent = "★ " + n.sao.toFixed(1);
+  $("#sao").title = chu("hud.sao");
+  $("#nut-tui").textContent = chu("nut.tui");
+  const b = nav.querySelector('[data-canh="tiem"]');
+  b.dataset.khach = n.khach.length || "";
+}
+$("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
+setInterval(() => {
+  const { di, toi } = nhipTiem();
+  if (di.length || toi) capNhatHud();
+}, 1000);
+
 function doiNgonNgu(n) {
   datNgonNgu(n);
   sua((v) => { v.nha.ngonNgu = n; });
   capNhatChu();
+  capNhatHud();
 }
 $("#nut-ngon-ngu").addEventListener("click", () => doiNgonNgu(layNgonNgu() === "vi" ? "en" : "vi"));
 
 // ---------- mở ván ----------
 moVan();
 const v0 = van();
+PT = PHU_THUY.includes(ptHoi) ? ptHoi : v0.nha.phuThuy || "nu-tre";
 datNgonNgu(v0.nha.ngonNgu || "vi");
 const dangTai = $("#dang-tai");
 dangTai.textContent = chu("dang-tai");
@@ -186,10 +222,20 @@ sangCanh(CANH[v0.nha.canh] ? v0.nha.canh : "vuon", true).then(() => {
   // tải sẵn các cảnh còn lại cho lần chuyển sau nhanh
   for (const id of THU_TU) taiTruoc(...canTai(id));
 });
+capNhatHud();
+// lần đầu: chọn ngôn ngữ → chọn phù thủy + đặt tên
+const moChonPT = () => {
+  if (van().nha.phuThuy) return;
+  chonPhuThuy((id, ten) => {
+    sua((v) => { v.nha.phuThuy = id; v.nha.tenPT = ten; });
+    PT = id;
+    taiTruoc([], [nhomPhuThuy(PT)]);
+  });
+};
 if (!v0.nha.ngonNgu) {
   const hop = $("#chon-ngon-ngu");
   hop.hidden = false;
-  hop.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { doiNgonNgu(b.dataset.nn); hop.hidden = true; }));
-}
+  hop.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { doiNgonNgu(b.dataset.nn); hop.hidden = true; moChonPT(); }));
+} else moChonPT();
 // để kiểm tra bằng máy: window.__hh.sang("lo")
-window.__hh = { sang: (id) => sangCanh(id, true), canh: () => canh?.id };
+window.__hh = { sang: (id) => sangCanh(id, true), canh: () => canh?.id, van, sua, hud: capNhatHud };

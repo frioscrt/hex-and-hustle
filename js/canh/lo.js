@@ -1,6 +1,12 @@
 // Cảnh Lò: trong chòi. Nồi Đất Nung Cũ đặt trên vòng đá, lửa cháy dưới nồi, hơi bốc lên. Quạ Mỹ đậu trên sào.
-// Bấm nồi = nổ thử 3 giây (nồi vỡ, phù thủy mặt đen, khói), Đợt 1 mới chế thật.
+// Đợt 1: bấm nồi = mở bảng chế thuốc. Nổ lò: nồi vỡ, phù thủy mặt đen, khói 3 giây. Nồi đất vỡ thì phải trả tiền sửa.
 import { veHinh } from "../hinh.js";
+import { van } from "../luu.js";
+import { iconThuoc, dan } from "../hinh-tam.js";
+import { moLo } from "../bang.js";
+import { t as chu } from "../chu.js";
+
+let bay = null; // lọ thuốc / bùn bay lên khỏi nồi: { id, tu }
 
 const NL = "do/noi-lua", QB = "do/qua-bu-nhin";
 const NX = 757, NY = 752; // đáy nồi, giữa vòng đá
@@ -11,10 +17,19 @@ export function khungQua(t, cham) {
   return t % 4200 < 160 ? "qua-chop" : "qua";
 }
 
+function sauKhiNau(kq, c, v) {
+  if (!kq) return;
+  const ten = chu("thuoc." + kq.thuoc);
+  if (kq.kq === "dung") { bay = { id: kq.thuoc, tu: performance.now() }; c.bong(v, chu("bao.ra-thuoc").replace("{thuoc}", ten)); }
+  else if (kq.kq === "hong") { bay = { id: "bun", tu: performance.now() }; c.bong(v, chu("bao.hong")); }
+  else { c.no(); c.bong(v, chu(van().nha.lo.vo ? "bao.no-vo" : "bao.no")); }
+  c.capNhat();
+}
+
 export default {
   id: "lo",
   nen: "lo",
-  tai: [[NL, ["noi-dat-soi1", "noi-dat-soi2", "noi-dat-vo", "lua2", "lua3", "hoi1", "hoi2", "hoi3", "no1", "no2", "no3", "khoi"]], [QB, ["qua", "qua-chop", "qua-keu"]]],
+  tai: [[NL, ["noi-dat-soi1", "noi-dat-soi2", "noi-dat-vo", "noi-sat", "lua2", "lua3", "hoi1", "hoi2", "hoi3", "no1", "no2", "no3", "khoi"]], [QB, ["qua", "qua-chop", "qua-keu"]]],
   phuThuy: { x: 548, y: 772, kieu: "khuay" },
   ve(g, t, cham, no) {
     // ánh lửa hắt lên sàn
@@ -26,10 +41,12 @@ export default {
     const f = Math.floor(t / 170) % 2, lua = (a) => ((f + a) % 2 ? "lua3" : "lua2");
     veHinh(g, NL, lua(0), NX - 92, NY - 8, 0.95);
     veHinh(g, NL, lua(1), NX + 92, NY - 8, 0.95, true);
-    if (no.dang) {
+    const lo = van().nha.lo;
+    if (no.dang || lo.vo) {
       veHinh(g, NL, "noi-dat-vo", NX, NY + 8, 1.0);
     } else {
-      veHinh(g, NL, Math.floor(t / 420) % 2 ? "noi-dat-soi2" : "noi-dat-soi1", NX, NY - 10, 1.12);
+      if (lo.loai === "sat") veHinh(g, NL, "noi-sat", NX, NY - 6, 0.95);
+      else veHinh(g, NL, Math.floor(t / 420) % 2 ? "noi-dat-soi2" : "noi-dat-soi1", NX, NY - 10, 1.12);
       veHinh(g, NL, lua(1), NX + 6, NY + 22, 0.7);
       // hơi bốc lên, đổi 3 khung, mờ dần
       const p = (t % 2400) / 2400;
@@ -40,6 +57,11 @@ export default {
     veHinh(g, QB, khungQua(t, cham["vat.qua"]), QUA.x, QUA.y, QUA.s);
   },
   truoc(g, t, cham, no) {
+    if (bay) {
+      const p = (performance.now() - bay.tu) / 1600;
+      if (p >= 1) bay = null;
+      else { g.globalAlpha = Math.min(1, 2 - p * 2); dan(g, iconThuoc(bay.id), NX, NY - 200 - p * 160, 6); g.globalAlpha = 1; }
+    }
     if (!no.dang) return;
     const p = t - no.tu;
     if (p < 700) veHinh(g, NL, p < 150 ? "no1" : p < 320 ? "no2" : "no3", NX, NY - 40, 1.6);
@@ -50,11 +72,12 @@ export default {
       g.globalAlpha = 1;
     }
   },
+  lam(v, c) { moLo((kq) => sauKhiNau(kq, c, v), c.capNhat); },
   diem: [
     { khoa: "vat.cua-vuon", x: 30, y: 120, w: 250, h: 480, toi: "vuon" },
     { khoa: "vat.cua-tiem", x: 1240, y: 40, w: 270, h: 560, toi: "tiem" },
-    { khoa: "vat.ke", x: 600, y: 100, w: 590, h: 260, bao: "bao.dot-1" },
-    { khoa: "vat.noi", x: 615, y: 520, w: 285, h: 260, bao: "bao.thu-no", no: true },
+    { khoa: "vat.ke", x: 600, y: 100, w: 590, h: 260, tui: true },
+    { khoa: "vat.noi", x: 615, y: 520, w: 285, h: 260, lam: true },
     { khoa: "vat.qua", x: 300, y: 225, w: 120, h: 105, noi: "noi.qua" },
   ],
 };

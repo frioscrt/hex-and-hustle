@@ -1,0 +1,63 @@
+// Dữ liệu Đợt 1: 6 cây, 8 công thức, 3 kiểu khách, các đời nồi. Tên và số là BẢN NHÁP, Clair sửa thoải mái.
+// Chữ hiện ra (tên, câu thoại) nằm trong chu.js theo khoá "cay.<id>", "thuoc.<id>", "khach.<id>"...
+
+// Cây: phut = phút thật để lớn hết (đã tưới), gia = giá hạt, ban = giá bán 1 nguyên liệu cho chợ, mau = màu (icon tạm + màu nước trong nồi)
+export const CAY = {
+  nam: { phut: 2, gia: 2, ban: 1, mau: "#9a5cc8", la: "#d9c8a0" },
+  co: { phut: 3, gia: 3, ban: 1, mau: "#e8d06a", la: "#7fa04a" },
+  rong: { phut: 5, gia: 5, ban: 2, mau: "#3f6fb0", la: "#2f5d5a" },
+  gai: { phut: 8, gia: 8, ban: 3, mau: "#5a7a2a", la: "#3e5a24" },
+  ot: { phut: 15, gia: 14, ban: 5, mau: "#e0503a", la: "#4f6b3a" },
+  sen: { phut: 30, gia: 25, ban: 9, mau: "#a8e0f0", la: "#4f8a6a" },
+};
+export const THU_TU_CAY = ["nam", "co", "rong", "gai", "ot", "sen"];
+// Nước giếng: không phải cây, lấy miễn phí, không giới hạn
+export const NUOC = { id: "nuoc", mau: "#5a8ab0" };
+
+// Công thức: phần trăm từng nguyên liệu (cộng = 100), gia = giá bán 1 lọ, mau = màu thuốc
+export const THUOC = {
+  cam: { cong: { nam: 50, co: 30, nuoc: 20 }, gia: 18, mau: "#8ad06a" },
+  "moc-toc": { cong: { rong: 50, nam: 30, nuoc: 20 }, gia: 26, mau: "#c87a3a" },
+  ngu: { cong: { co: 70, nuoc: 30 }, gia: 18, mau: "#8a8ae0" },
+  "hoi-mau": { cong: { rong: 40, sen: 30, nuoc: 30 }, gia: 75, mau: "#e04a5a" },
+  "tang-luc": { cong: { ot: 50, nam: 30, nuoc: 20 }, gia: 60, mau: "#f2a030" },
+  doc: { cong: { gai: 60, nam: 20, rong: 20 }, gia: 52, mau: "#6ad040" },
+  khien: { cong: { gai: 40, sen: 40, nuoc: 20 }, gia: 105, mau: "#5ac8e0" },
+  quen: { cong: { co: 40, rong: 30, sen: 30 }, gia: 85, mau: "#d080d8" },
+};
+export const THU_TU_THUOC = ["cam", "moc-toc", "ngu", "hoi-mau", "tang-luc", "doc", "khien", "quen"];
+export const BUN = { gia: 1, mau: "#6a5a3a" }; // Bùn Thất Bại
+
+// Kết quả theo độ lệch (tài liệu thiết kế, mục Lò): [đúng, hỏng, nổ] phần trăm
+export const BANG_LECH = [
+  { toi: 10, ti: [92, 6, 2] },
+  { toi: 25, ti: [55, 27, 18] },
+  { toi: 50, ti: [15, 45, 40] },
+  { toi: 101, ti: [5, 25, 70] },
+];
+
+// Nồi: o = số ô, ben = số lần nổ chịu được, sua = giá sửa khi vỡ, gia = giá mua
+export const NOI = {
+  dat: { o: 10, ben: 1, sua: 10, gia: 0, hinh: "noi-dat" },
+  sat: { o: 10, ben: 3, sua: 40, gia: 250, hinh: "noi-sat" },
+};
+
+// Khách: muon = thuốc hay mua, he = nhân giá, cho = phút chờ được
+export const KHACH = {
+  "dan-lang": { muon: ["cam", "moc-toc", "ngu"], he: 1, cho: 5, ao: "#7a8a4a", mu: "#c9a14a", da: "#f1c9a5" },
+  linh: { muon: ["hoi-mau", "tang-luc", "khien", "cam"], he: 1.1, cho: 4, ao: "#8a5a3a", mu: "#9aa0b0", da: "#d8a880" },
+  "quy-toc": { muon: ["ngu", "doc", "quen"], he: 1.6, cho: 3, ao: "#6b3fa0", mu: "#2b1d3a", da: "#f6dccc" },
+};
+
+export const LUAT = {
+  xuDau: 40,
+  saoDau: 3,
+  khachToiDa: 3,
+  khachCach: [40, 75], // giây giữa hai khách
+  boTrongPhut: 1, // giao trong 1 phút đầu thì được bo
+  bo: 0.2,
+  bitLua: 0.35, // tỉ lệ bị phát hiện khi đưa Bùn Thất Bại
+  quyTi: 0.1, // tỉ lệ thu ra nguyên liệu Quý
+  quyKeo: 10, // mỗi lần chế có nguyên liệu Quý kéo tỉ lệ tốt thêm 10%
+  thanhThao: 3, // số lần chế đúng để công thức hiện đủ số
+};
