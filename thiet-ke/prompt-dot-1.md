@@ -51,7 +51,17 @@ Row 3 "Scheming Noble": pale aristocrat in a purple velvet coat, tall black top 
 No other characters.
 ```
 
-## Chưa xin ở đợt này
+## Tờ F. Lái buôn hạt (chưa gửi, chờ Clair duyệt)
 
-- Bảng đơn đặt trước, lái buôn hạt: chưa làm luật, xin sau.
+Dùng cùng khối STYLE TỜ RỜI. Lái buôn đứng bên lối mòn trong cảnh Vườn, cạnh xe đẩy.
+
+```
+SHEET: 1 original travelling seed merchant for the witch's garden, full body, SAME chibi proportions and scale as the witch sheet, plus his cart.
+Row 1, the merchant: "idle" (standing, hands clasped, sly smile), "talk" (one hand raised, mouth open, winking), "happy" (counting coins, delighted), "leave" (walking left, pushing the cart, seen from the side).
+Merchant look: lanky goblin-ish trader with long pointy ears, patched mustard-yellow coat with many little pockets, tall crooked green hat stuffed with seed packets and a feather, round spectacles, big backpack of seed sacks.
+Row 2: "cart" (small wooden hand cart piled with burlap seed sacks and a hanging lantern, no merchant), "seed bag" (one small burlap seed pouch icon, about 1/6 of the witch's height).
+No other characters.
+```
+
+## Chưa xin ở đợt này
 - Khách thứ 4–5 (pháp sư đối thủ cải trang, dân vùng bị chiếm): mở ở các vùng sau.

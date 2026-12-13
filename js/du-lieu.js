@@ -36,11 +36,17 @@ export const BANG_LECH = [
   { toi: 101, ti: [5, 25, 70] },
 ];
 
-// Nồi: o = số ô, ben = số lần nổ chịu được, sua = giá sửa khi vỡ, gia = giá mua
+// Nồi (tài liệu thiết kế, bảng "Các đời lò"): o = số ô, ben = số lần nổ chịu được, sua = giá sửa khi vỡ, gia = giá mua.
+// Điểm riêng cộng dồn lên đời sau: hienSo = hiện số ô đã bỏ từng loại, doi = chế 2 lọ một lần, noNua = nổ lò giảm một nửa.
+// Mua theo thứ tự, mua đời mới thì nồi cũ thay luôn (chưa làm nhiều lò chế song song).
 export const NOI = {
   dat: { o: 10, ben: 1, sua: 10, gia: 0, hinh: "noi-dat" },
   sat: { o: 10, ben: 3, sua: 40, gia: 250, hinh: "noi-sat" },
+  dong: { o: 10, ben: 5, sua: 80, gia: 700, hinh: "vac-dong", hienSo: true },
+  "da-den": { o: 20, ben: 8, sua: 150, gia: 1800, hinh: "noi-da-den", hienSo: true, doi: true },
+  "chao-hon": { o: 20, ben: 12, sua: 300, gia: 4500, hinh: "chao-hon", hienSo: true, doi: true, noNua: true },
 };
+export const THU_TU_NOI = ["dat", "sat", "dong", "da-den", "chao-hon"];
 
 // Khách: muon = thuốc hay mua, he = nhân giá, cho = phút chờ được
 export const KHACH = {
@@ -60,4 +66,8 @@ export const LUAT = {
   quyTi: 0.1, // tỉ lệ thu ra nguyên liệu Quý
   quyKeo: 10, // mỗi lần chế có nguyên liệu Quý kéo tỉ lệ tốt thêm 10%
   thanhThao: 3, // số lần chế đúng để công thức hiện đủ số
+  // Bảng đơn đặt trước: mỗi ngày (theo ngày trên máy) 3 đơn lớn, hết ngày thì đơn mới
+  don: { so: 3, nhanGia: 1.5, sao: 0.2 }, // thưởng = giá thuốc × số lọ × nhanGia, giao xong +sao
+  // Minigame khuấy nồi: 3 lượt bấm, mỗi lượt trúng giữa +4, trúng vùng +2; tổng kéo tỉ lệ tốt tối đa 10%
+  khuay: { luot: 3, giua: 4, vung: 2, toiDa: 10 },
 };

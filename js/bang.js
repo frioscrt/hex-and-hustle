@@ -122,6 +122,12 @@ export function moLo(xong, capNhat) {
     const nuocNoi = el("div", "nuoc-noi");
     nuocNoi.style.background = mau;
     khoi.push(el("div", "noi-khung", nuocNoi, oNoi));
+    if (noi.hienSo && chon.length) {
+      // Vạc Đồng trở lên: hiện số ô đã bỏ của từng loại
+      const dem2 = {};
+      for (const c of chon) { const k = c.id + (c.quy ? "*" : ""); dem2[k] = (dem2[k] || 0) + 1; }
+      khoi.push(el("div", "dem-o", ...Object.entries(dem2).map(([k, so]) => el("span", "", img(anhNL(k.replace("*", ""), k.endsWith("*"))), "×" + so))));
+    }
     khoi.push(el("p", "goi-y", chu(chon.length ? "goi.bo-ra" : "goi.bo-vao") + ` (${chon.length}/${noi.o})`));
     // nguyên liệu đang có
     const ke = el("div", "ke-nl");
@@ -150,10 +156,14 @@ export function moLo(xong, capNhat) {
       nut(chu("nut.do-het"), () => { chon = []; ve(); }, chon.length ? "" : "tat"),
       nut(chu("nut.nau"), () => {
         if (!chon.length) return;
-        const kq = TG.nau(chon);
+        const da = chon;
         chon = [];
-        dongBang();
-        xong?.(kq);
+        // minigame khuấy nồi (tuỳ chọn): xong hoặc bỏ qua thì mới nấu thật
+        moKhuay(tronMau(da), (keo) => {
+          const kq = TG.nau(da, keo);
+          dongBang();
+          xong?.(kq);
+        });
       }, "chinh" + (chon.length ? "" : " tat"))));
     // sổ công thức
     const so = el("div", "so-ct");
@@ -169,15 +179,90 @@ export function moLo(xong, capNhat) {
     khoi.push(muaNoiKhoi());
     than.replaceChildren(...khoi);
   };
+  // mua nồi đời kế tiếp (thay nồi đang dùng)
   const muaNoiKhoi = () => {
-    const n = nha();
-    if (n.lo.loai !== "dat") return el("span");
-    const noi = NOI.sat;
-    return el("div", "hang", nut([chu("nut.mua-noi-sat") + " ", xu(noi.gia)], () => { if (TG.muaNoi("sat")) { ve(); capNhat(); } }, n.xu < noi.gia ? "tat" : ""));
+    const n = nha(), ke = TG.noiKe();
+    if (!ke) return el("span");
+    const noi = NOI[ke];
+    return el("div", "mua-noi",
+      el("b", "", chu("lo.noi-ke")),
+      el("div", "dong", Object.assign(new Image(), { src: `hinh/do/noi-lua/${noi.hinh}.png`, alt: "", className: "anh-noi" }),
+        el("span", "ten", chu("loai-noi." + ke), el("br"), el("small", "", chu("mo-noi." + ke))),
+        nut([chu("nut.mua") + " ", xu(noi.gia)], () => { if (TG.muaNoi(ke)) { ve(); capNhat(); } }, n.xu < noi.gia ? "tat" : "")));
   };
   moBang(chu("bang.lo"), []);
   ve();
 }
+// ---------- minigame khuấy nồi ----------
+// Kim chạy qua lại trên thanh, bấm "Khuấy!" khi kim nằm trong vùng vàng. 3 lượt, vùng hẹp dần.
+// Trúng giữa +4, trúng vùng +2, trượt 0 (không phạt). Bỏ qua = nấu bình thường.
+function moKhuay(mau, xong) {
+  const L = LUAT.khuay;
+  let luot = 0, keo = 0, chay = true, xongRoi = false;
+  const vung = [0.3, 0.22, 0.15]; // bề rộng vùng mỗi lượt (phần của thanh)
+  const tam = [0.5, 0.35, 0.65];
+  const toc = [1.1, 1.35, 1.6]; // vòng qua lại mỗi giây
+  const thanh = el("div", "khuay-thanh"), vg = el("div", "khuay-vung"), giua = el("div", "khuay-giua"), kim = el("div", "khuay-kim");
+  vg.append(giua); thanh.append(vg, kim);
+  const noi = el("div", "khuay-noi"); noi.style.background = mau;
+  const bao = el("p", "khuay-bao", chu("khuay.goi"));
+  const diem = el("p", "goi-y", "");
+  const nutKhuay = nut(chu("nut.khuay"), () => bam(), "chinh to-nut");
+  const nutBo = nut(chu("nut.bo-qua"), () => ket(0));
+  const datVung = () => { const w = vung[luot], c = tam[luot]; vg.style.left = (c - w / 2) * 100 + "%"; vg.style.width = w * 100 + "%"; };
+  const ghi = () => { diem.textContent = `${chu("khuay.luot")} ${Math.min(luot + 1, L.luot)}/${L.luot} · ${chu("khuay.keo")} +${Math.min(keo, L.toiDa)}%`; };
+  let t0 = performance.now(), vi = 0;
+  const chayKim = (t) => {
+    if (!chay || xongRoi) return;
+    const p = ((t - t0) / 1000) * toc[Math.min(luot, 2)];
+    vi = 1 - Math.abs(((p % 2) + 2) % 2 - 1); // 0 → 1 → 0
+    kim.style.left = vi * 100 + "%";
+    requestAnimationFrame(chayKim);
+  };
+  function bam() {
+    if (!chay || xongRoi) return;
+    const w = vung[luot], c = tam[luot], d = Math.abs(vi - c);
+    const kq = d <= w * 0.18 ? "giua" : d <= w / 2 ? "vung" : "truot";
+    keo += kq === "giua" ? L.giua : kq === "vung" ? L.vung : 0;
+    bao.textContent = chu("khuay." + kq);
+    bao.className = "khuay-bao " + kq;
+    noi.classList.remove("xoay"); void noi.offsetWidth; noi.classList.add("xoay");
+    luot++;
+    if (luot >= L.luot) {
+      chay = false; ghi();
+      diem.textContent = chu("khuay.xong").replace("{p}", Math.min(keo, L.toiDa));
+      setTimeout(() => ket(Math.min(keo, L.toiDa)), 900);
+      return;
+    }
+    chay = false;
+    setTimeout(() => { chay = true; datVung(); ghi(); t0 = performance.now(); requestAnimationFrame(chayKim); }, 500);
+  }
+  function ket(k) { if (xongRoi) return; xongRoi = true; xong(k); }
+  datVung(); ghi();
+  moBang(chu("bang.khuay"), [el("p", "goi-y", chu("khuay.mo")), noi, thanh, bao, diem, el("div", "hang", nutBo, nutKhuay)], () => { xongRoi = true; });
+  requestAnimationFrame(chayKim);
+}
+
+// ---------- bảng đơn đặt trước ----------
+export function moDonDat(capNhat) {
+  const ve = () => {
+    const ds = TG.donHomNay(), kho = nha().kho;
+    const danh = el("div", "danh-sach");
+    ds.forEach((d, i) => {
+      const co = kho.thuoc[d.thuoc] || 0;
+      danh.append(el("div", "dong don-dat" + (d.xong ? " xong" : ""), img(anhThuoc(d.thuoc)),
+        el("span", "ten", chu("thuoc." + d.thuoc) + " ×" + d.so, el("br"), el("small", "", chu("don.co") + " " + co + "/" + d.so)),
+        d.xong ? el("i", "dau", chu("don.da-giao"))
+          : nut([chu("nut.giao") + " ", xu(d.thuong)], () => { if (TG.giaoDon(i)) { ve(); capNhat(); } }, "nho" + (co >= d.so ? " chinh" : " tat"))));
+    });
+    const gio = Math.floor(TG.conTrongNgay() / 3600000), phut = Math.floor((TG.conTrongNgay() % 3600000) / 60000);
+    than.replaceChildren(el("p", "goi-y", chu("don.goi").replace("{sao}", LUAT.don.sao)), danh,
+      el("p", "goi-y nho", chu("don.moi").replace("{h}", gio).replace("{m}", String(phut).padStart(2, "0"))));
+  };
+  moBang(chu("bang.don"), []);
+  ve();
+}
+
 // Tờ công thức hiện dần theo số lần chế đúng
 function moCT(id) {
   const { muc, lan, cong } = TG.moTaCongThuc(id);

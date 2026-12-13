@@ -5,7 +5,7 @@
 // Ván lưu có số phiên bản và chia hai phần:
 //   nha   : thứ chỉ mình mình thấy (cảnh đang đứng, ngôn ngữ, sau này: vườn, lò, kho, tiền)
 //   thanh : "thành của tớ" (đội hình thủ, lực chiến) — phần bạn bè sẽ đánh vào ở bản online
-export const PHIEN_BAN = 2;
+export const PHIEN_BAN = 3;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -14,7 +14,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b() },
     thanh: { doiHinh: [], lucChien: 0 },
   };
 }
@@ -37,9 +37,17 @@ function nhaDot1() {
   };
 }
 
+// Phần thêm ở phiên bản 3: bảng đơn đặt trước.
+function nhaDot1b() {
+  return {
+    donDat: { ngay: "", ds: [] }, // ngay = "2026-12-13"; ds: [{ thuoc, so, thuong, xong }]
+  };
+}
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
+  2: (v) => { Object.assign(v.nha, nhaDot1b()); v.phienBan = 3; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);
