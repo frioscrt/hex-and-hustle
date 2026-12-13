@@ -98,6 +98,22 @@ Row 1, the crow (small, scruffy black crow with a purple sheen, one bent feather
 Row 2, the scarecrow (patched straw scarecrow on a wooden post, sack face with stitched grin, tiny witch hat, purple rag scarf): "scarecrow idle" · "scarecrow sway left" · "scarecrow sway right" · "scarecrow look" (head turned toward the viewer, stitched mouth open in a laugh) · "scarecrow battle" (same scarecrow, post removed, hopping on one stick leg holding a pitchfork).
 ```
 
+## Cảnh 6. Ruộng sau chòi (mua thêm đất, Clair chốt 13/12)
+
+Gửi trong cùng cuộc chat đã vẽ cảnh Vườn (hoặc đính kèm `4-nu-tre.png` + ảnh Vườn). Dán khối STYLE CẢNH rồi dán:
+
+```
+**6. Back Field (behind the witch's hut)**
+A wider open field behind the same hut as the Garden background, same night sky with the crescent moon, same purple pine forest far behind. 16 empty raised wooden garden beds with dark soil, in a neat 4 x 4 grid filling the middle of the picture (back row smaller because it is further away, front row bigger), same bed style as the Garden background, with clear grass paths between beds so each bed is easy to tap. The back wall of the hut with a small back door at the far left edge, a short dirt path from it into the field. An old well with a wooden bucket on the right side. A low broken fence along the back. No plants in the beds, no scarecrow, no people.
+```
+
+Kèm một tờ rời nhỏ (khối STYLE tờ rời):
+
+```
+SHEET: 2 items for the Back Field background, same scale as one garden bed there:
+"overgrown" (one garden-bed-sized patch of wild weeds, thistles and a couple of rocks, covering a bed that is not bought yet), "cleared" (a small puff of dust and flying leaves, for the moment a bed is cleared).
+```
+
 ## Chưa xin ở đợt này
 
 - Cây trong vườn theo từng giai đoạn lớn: chờ chốt tên 6 cây của Đợt 1.
