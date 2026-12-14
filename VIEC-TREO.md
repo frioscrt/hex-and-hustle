@@ -4,6 +4,13 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 14/12 · **ĐỢT 2, ĐÁNH CHIẾM (kế hoạch, chờ Clair chốt câu hỏi ở mục dưới).** Tài liệu thiết kế chép ở `thiet-ke/tai-lieu-thiet-ke.md` (mục "Trận đánh chiếm", "Thuộc hạ", "Bản đồ vùng chiếm"). Prompt hình ở `thiet-ke/prompt-dot-2.md` (tờ H quân ta, I địch vùng 1, L icon, J địch vùng 2, K sân trận đầm). Chia 4 phiên:
+  1. **2.1 Trận lõi + vùng 1 Làng Rêm Mốc** (cần tờ H, I, L). Bản đồ → bấm vùng 1 → bảng chọn trận (4 trận nhỏ + trùm Mayor Mildew, mở lần lượt). Màn xếp quân: thẻ 3 quân dưới màn hình, bấm thẻ rồi bấm ô trong 3 cột trái; tốn điểm triệu hồi, điểm hồi dần nên thả thêm được giữa trận. Bấm Bắt đầu → địch đi từ phải theo đợt, hai bên tự đánh (vai: Bù Bì chắn, Nháy bắn dọc hàng, Quạ hồi máu ô cạnh). Phù thủy đứng mép trái, có máu, đánh phép thường; địch lọt qua 3 cột thì đánh phù thủy; phù thủy hết máu là thua. Hệ khắc chế theo tài liệu (+50% / −30%). Thắng: Xu + Đá Linh Hồn + nguyên liệu Quý, 1–3 sao theo quân còn sống; thua không mất gì. Ngẫu nhiên theo hạt giống (`js/ngau-nhien.js`), ván tăng phiên bản (thêm phần `thanh` = đội hình/tiến độ vùng, tách khỏi vườn/lò). Cờ tím cắm lên vùng đã chiếm.
+  2. **2.2 Ném thuốc + skill trận:** chọn tối đa 3 loại thuốc đã chế mang vào trận, bấm lọ rồi bấm ô để ném. Nháp hiệu ứng: Hồi Máu hồi quân, Tăng Lực +công, Khiên chắn đòn, Độc trừ máu dần, Ngủ cho địch ngủ 3 giây, Quên làm địch quay đầu đi lùi 2 giây, Chữa Cảm hồi ít, Mọc Tóc làm địch mọc tóc che mắt (đánh trượt). Skill nhánh Chiến dùng trong trận, có thời gian hồi.
+  3. **2.3 Phù thủy lên cấp, trang bị 5 ô, cây skill cơ bản** (mỗi nhánh 2 skill ở tờ L), lực chiến hiện trên bản đồ cạnh lực chiến vùng địch.
+  4. **2.4 Vùng 2 Đầm Sương Mù** (cần tờ J, K) + phần thưởng chiếm vùng.
+- [ ] 14/12 · Câu hỏi chờ Clair chốt trước phiên 2.1: (a) phần thưởng chiếm vùng, vì tài liệu ghi vùng 2 mở Rong Đêm/Thuốc Hồi Máu/Vạc Đồng nhưng Đợt 1 đã mở sẵn hết; (b) tên và hình địch, trùm nháp trong `prompt-dot-2.md`.
+
 - [ ] 13/12 · **ĐỔI KIỂU HÌNH (Clair chốt 13/12 0h43): dùng thẳng hình ChatGPT**, bỏ luật "ảnh AI chỉ làm mẫu" cho riêng game này. Lý do: bản vẽ lại pixel bằng code (thử nữ trẻ, PR #1) Clair thấy "xấu tàn canh"; bản cắt từ tờ mẫu đặt vào cảnh thì đẹp nhưng lệch tông với cảnh pixel code. Phương án cho phiên sau:
   1. ✅ 13/12 đã viết: `thiet-ke/prompt-canh.md` (5 cảnh nền trống + tờ A nồi/lửa/khói/nổ + tờ B quạ/bù nhìn). 13/12 1h Clair gửi đủ 7 ảnh, cả 7 đạt, lưu ở `thiet-ke/tham-khao/canh/`. ~~Viết prompt ChatGPT cho 5 cảnh (Vườn, Lò, Tiệm, Bản đồ, Sân trận): nền 16:9 KHÔNG có nhân vật, cùng nét với 6 tờ phù thủy (đọc khối STYLE trong `thiet-ke/prompt-phu-thuy.md`), đồ bấm được và đồ cử động (khói, lửa, nồi, nước đầm, bù nhìn, quạ) xin thêm tờ rời để tách lớp.~~
   2. ✅ 13/12 Công cụ cắt `thiet-ke/cat/cat.py`.
@@ -11,11 +18,6 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   4. ✅ 13/12 Đã xoá cảnh pixel code và lưới nữ trẻ.
   5. ✅ `CLAUDE.md` repo đã sửa. **Còn:** sửa mục Đồ họa trong tài liệu thiết kế (Claude Doc) theo luật mới.
 - [ ] 13/12 · Clair xem bản ảnh mới (PR bước 2–3): vị trí phù thủy/nồi/quạ/bù nhìn, cỡ phù thủy, lửa hai bên nồi, nổ lò, ô lưới sân trận. Chưa kiểm trên iPhone thật.
-- [ ] 13/12 · Clair duyệt bản nháp Đợt 1: tên 6 cây, 8 thuốc (công thức %), giá, 3 kiểu khách và câu thoại (`js/du-lieu.js` + `js/chu.js`); nhịp chơi (tiền đầu 40, cây 2–30 phút).
-- [ ] 14/12 · Clair duyệt lái buôn: tên "Lái buôn Mót" (tớ đặt), 2 câu đùa, số gói mỗi ngày (2–4 gói mỗi loại), chỗ đứng (bãi cỏ giữa dưới Vườn, xe bên phải). Bán hết thì đẩy xe đi, mai quay lại.
-- [ ] 14/12 · Clair duyệt Ruộng: giá luống (60 xu, mỗi luống sau +30, hết 16 luống tổng 4.560), cỡ cỏ dại (cao, che bớt luống phía sau), lối vào từ Vườn là khe giữa chòi và hàng rào, 2 câu đùa của giếng. Tờ cỏ dại dùng bản 2.
-- [ ] 13/12 · Clair duyệt số nháp mới: giá nồi (Vạc Đồng 700, Lò Đá Đen 1800, Chảo Linh Hồn 4500), đơn đặt trước (trả gấp rưỡi, +0.2 sao), minigame (3 lượt, tối đa +10%).
-- [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
 ## Bàn giao gần nhất
 
@@ -46,6 +48,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 
 ## Đã xong
+
+- [x] 14/12 · Clair duyệt hết số nháp Đợt 0–1 (giá nồi, đơn đặt trước, khuấy nồi, giá luống Ruộng, lái buôn "Lái buôn Mót", tiền đầu, tên cây/thuốc/thoại khách). Thanh 5 nút dưới màn hình: giữ tạm.
 
 - [x] 13/12 · Màn chọn phù thủy + Đợt 1 phần chính (vườn, lò, tiệm, Xu Vàng, sao tiệm), hình tạm.
 
