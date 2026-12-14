@@ -13,6 +13,8 @@ import ruong from "./canh/ruong.js";
 import { moTui, chonPhuThuy } from "./bang.js";
 import { nhipTiem } from "./the-gioi.js";
 import { anhXu } from "./hinh-vat.js";
+import { phat, nhacCanh } from "./am-thanh.js";
+import { moBangAm, veNutAm } from "./bang-am.js";
 
 const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong };
 const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
@@ -88,6 +90,8 @@ function vatTai(x, y) {
   }
   return null;
 }
+// tiếng riêng khi bấm vật biết nói; vật khác dùng tiếng lầm bầm chung
+const TIENG_NOI = { "noi.phu-thuy": "phu-thuy", "vat.qua": "qua", "vat.bu-nhin": "bu-nhin", "vat.gieng": "gieng", "vat.chuong": "khach-toi", "vat.dam": "nau-hong" };
 let henTat = 0;
 function hienBong(v, chuHien, kieu = "") {
   const r = man.getBoundingClientRect(), rs = san.getBoundingClientRect();
@@ -111,13 +115,13 @@ man.addEventListener("pointerdown", (ev) => {
   const bay = performance.now();
   tiaSang = { v, luc: bay };
   cham[v.khoa] = bay;
-  if (v.toi) { hienBong(v, chu(v.khoa)); setTimeout(() => sangCanh(v.toi), 220); }
+  if (v.toi) { hienBong(v, chu(v.khoa)); phat("chuyen"); setTimeout(() => sangCanh(v.toi), 220); }
   else if (v.lam) canh.lam(v, CTX);
   else if (v.tui) moTui(capNhatHud);
-  else if (v.noi) hienBong(v, ngauNhienTu(chu(v.noi)), "noi");
+  else if (v.noi) { hienBong(v, ngauNhienTu(chu(v.noi)), "noi"); phat(TIENG_NOI[v.khoa] || "noi"); }
   else if (v.bao) {
     hienBong(v, chu(v.khoa) + " · " + chu(v.bao));
-    if (v.no && !no.dang) { no.tu = bay; no.den = bay + 3000; }
+    if (v.no && !no.dang) { no.tu = bay; no.den = bay + 3000; phat("no"); } else phat("bam");
   }
 });
 man.addEventListener("pointermove", (ev) => {
@@ -146,6 +150,7 @@ function sangCanh(id, ngay = false) {
     sua((v) => { v.nha.canh = id; });
     canh.vao?.(CTX);
     capNhatChu();
+    nhacCanh(id);
   };
   if (ngay) return taiTruoc(...canTai(id)).then(doi);
   dangChuyen = true;
@@ -198,10 +203,12 @@ function capNhatHud() {
   $("#da").replaceChildren(Object.assign(new Image(), { src: "hinh/tran-icon/da-hon.png", alt: "", className: "icon" }), String(n.da || 0));
   $("#da").title = chu("hud.da");
   $("#nut-tui").textContent = chu("nut.tui");
+  veNutAm();
   const b = nav.querySelector('[data-canh="tiem"]');
   b.dataset.khach = n.khach.length || "";
 }
 $("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
+$("#nut-am").addEventListener("click", () => moBangAm());
 setInterval(() => {
   const { di, toi } = nhipTiem();
   if (di.length || toi) capNhatHud();

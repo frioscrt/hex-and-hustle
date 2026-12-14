@@ -172,3 +172,9 @@ body {
 .hang.thuong .icon { width: 32px; height: 32px; }
 .chiem { color: #d8b0ff; }
 .xu.da { color: #d8b0ff; }
+/* âm thanh: nút loa + bảng chỉnh */
+#nut-am { display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+#nut-am .loa { width: 24px; height: 24px; image-rendering: pixelated; }
+.dong-am { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.dong-am span { width: 110px; flex: none; }
+.keo-am { flex: 1; accent-color: var(--vang); height: 28px; }

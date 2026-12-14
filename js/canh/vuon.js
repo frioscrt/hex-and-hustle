@@ -5,6 +5,7 @@ import { NHOM_CAY } from "../hinh-vat.js";
 import { trangLuong, tuoi, thu, laiBuonHetHang } from "../the-gioi.js";
 import { chonHat, fmtPhut, moLaiBuon } from "../bang.js";
 import { t as chu } from "../chu.js";
+import { phat } from "../am-thanh.js";
 
 const BN = "do/qua-bu-nhin";
 // Lái buôn hạt đứng trên bãi cỏ trước vườn, xe đẩy bên cạnh. Bán hết hàng thì đẩy xe đi, mai quay lại.
@@ -91,6 +92,7 @@ export default {
   lam(v, c) {
     if (v.laiBuon) {
       lb.dang = "noi"; lb.den = performance.now() + 1800;
+      phat("lai-buon");
       return moLaiBuon(c.capNhat, () => {
         lb.dang = "vui"; lb.den = performance.now() + 1500;
         if (laiBuonHetHang()) { lb.di = performance.now() + 1500; c.bong(v, chu("lb.het")); }
