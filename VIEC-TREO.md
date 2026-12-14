@@ -12,7 +12,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   5. ✅ `CLAUDE.md` repo đã sửa. **Còn:** sửa mục Đồ họa trong tài liệu thiết kế (Claude Doc) theo luật mới.
 - [ ] 13/12 · Clair xem bản ảnh mới (PR bước 2–3): vị trí phù thủy/nồi/quạ/bù nhìn, cỡ phù thủy, lửa hai bên nồi, nổ lò, ô lưới sân trận. Chưa kiểm trên iPhone thật.
 - [ ] 13/12 · Clair duyệt bản nháp Đợt 1: tên 6 cây, 8 thuốc (công thức %), giá, 3 kiểu khách và câu thoại (`js/du-lieu.js` + `js/chu.js`); nhịp chơi (tiền đầu 40, cây 2–30 phút).
-- [ ] 13/12 · Phần Đợt 1 còn lại: **lái buôn hạt** (chờ Clair chốt luật + gửi tờ F trong `thiet-ke/prompt-dot-1.md`; tớ đề xuất: 3 hạt cơ bản Nấm/Cỏ/Rong vẫn mua ở luống, 3 hạt hiếm Gai/Ớt/Sen chỉ mua được từ lái buôn, mỗi ngày bày 3 loại) và **mua thêm đất**: Clair chốt 13/12 thêm cảnh **Ruộng sau chòi** 16 luống (4×4), luống chưa mua phủ cỏ dại, mua từng luống để dọn, tổng 25 ô (bỏ mốc 8×8). Prompt ở `thiet-ke/prompt-canh.md` mục Cảnh 6; chờ Clair gửi ảnh rồi làm.
+- [ ] 13/12 · Phần Đợt 1 còn lại: **lái buôn hạt** (Clair chốt luật 14/12: 3 hạt cơ bản Nấm/Cỏ/Rong vẫn mua ở luống, 3 hạt hiếm Gai/Ớt/Sen chỉ mua được từ lái buôn, mỗi ngày bày 3 loại; còn chờ Clair gửi tờ F trong `thiet-ke/prompt-dot-1.md`) và **mua thêm đất**: Clair chốt 13/12 thêm cảnh **Ruộng sau chòi** 16 luống (4×4), luống chưa mua phủ cỏ dại, mua từng luống để dọn, tổng 25 ô (bỏ mốc 8×8). Prompt ở `thiet-ke/prompt-canh.md` mục Cảnh 6; chờ Clair gửi ảnh rồi làm.
 - [ ] 13/12 · Clair duyệt số nháp mới: giá nồi (Vạc Đồng 700, Lò Đá Đen 1800, Chảo Linh Hồn 4500), đơn đặt trước (trả gấp rưỡi, +0.2 sao), minigame (3 lượt, tối đa +10%).
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
