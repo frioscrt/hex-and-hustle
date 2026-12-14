@@ -4,6 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 14/12 · Clair nghe thử âm thanh (PR nháp nhánh `claude/project-thread-irw8mo`): nhạc 5 cảnh + 32 hiệu ứng, file nghe thử ở thư mục dự án `am-thanh/`. Duyệt xong mới gộp.
 - [ ] 13/12 · **ĐỔI KIỂU HÌNH (Clair chốt 13/12 0h43): dùng thẳng hình ChatGPT**, bỏ luật "ảnh AI chỉ làm mẫu" cho riêng game này. Lý do: bản vẽ lại pixel bằng code (thử nữ trẻ, PR #1) Clair thấy "xấu tàn canh"; bản cắt từ tờ mẫu đặt vào cảnh thì đẹp nhưng lệch tông với cảnh pixel code. Phương án cho phiên sau:
   1. ✅ 13/12 đã viết: `thiet-ke/prompt-canh.md` (5 cảnh nền trống + tờ A nồi/lửa/khói/nổ + tờ B quạ/bù nhìn). 13/12 1h Clair gửi đủ 7 ảnh, cả 7 đạt, lưu ở `thiet-ke/tham-khao/canh/`. ~~Viết prompt ChatGPT cho 5 cảnh (Vườn, Lò, Tiệm, Bản đồ, Sân trận): nền 16:9 KHÔNG có nhân vật, cùng nét với 6 tờ phù thủy (đọc khối STYLE trong `thiet-ke/prompt-phu-thuy.md`), đồ bấm được và đồ cử động (khói, lửa, nồi, nước đầm, bù nhìn, quạ) xin thêm tờ rời để tách lớp.~~
   2. ✅ 13/12 Công cụ cắt `thiet-ke/cat/cat.py`.
@@ -18,6 +19,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
 ## Bàn giao gần nhất
+
+- 14/12 đêm · **Âm thanh** (nhánh `claude/project-thread-irw8mo`). Clair chọn nhạc tạo bằng code (không file, không lo bản quyền). Tất cả nằm ở `js/am-thanh.js`: hiệu ứng `phat("ten")` (32 tiếng, danh sách trong `HU`), nhạc nền `BAI` mỗi cảnh một bài lặp 8 ô nhịp (Vườn valse Rê thứ hộp nhạc, Ruộng nghe tiếp nhạc Vườn, Lò La thứ gảy + nồi sủi, Tiệm polka Mi thứ, Bản đồ kèn Đô thứ chậm, Sân trận Rê gấp có trống, bản tạm cho Đợt 2). Đổi cảnh thì nhạc mờ chéo 0,6 giây. iPhone: tiếng chỉ mở sau lần chạm đầu; gạt im lặng thì không nghe (bảng âm thanh có ghi). Nút loa trên thanh trên mở bảng `js/bang-am.js`: thanh kéo nhạc, hiệu ứng, Tắt hết tiếng, Nghe thử. Ván lên phiên bản 6 (`nha.amThanh`). Tiếng gắn ở `the-gioi.js` (gieo, tưới, thu, bán, nấu, nổ, khách…), `bang.js` (mở/đóng bảng, khuấy, khách nói), `main.js` (chuyển cảnh, vật biết nói), `vuon.js` (lái buôn). Đợt 2 thêm tiếng trận thì thêm vào `HU` rồi gọi `phat`. Xuất file nghe thử: `__am.ghiThu("vuon", 20)` trả mẫu âm thanh. Kiểm Playwright máy tính + iPhone ngang/dọc, ván phiên bản 1 và 5 nâng cấp được, không lỗi. Chưa nghe trên iPhone thật.
 
 - 14/12 khuya · **Lái buôn hạt** xong (cùng nhánh `claude/project-thread-pjfny1`, PR #6). Tờ F lưu `thiet-ke/tham-khao/dot-1/to-f-lai-buon.png`, cắt ra `hinh/lai-buon/` (dung, noi, vui, di, xe, tui-hat; tui-hat chưa dùng). Ván lên phiên bản 5: `laiBuon {ngay, con}` + `kho.hat`. Luật Clair chốt: Nấm/Cỏ/Rong mua ở luống bằng xu; Gai/Ớt/Sen chỉ mua gói ở lái buôn (mỗi loại 2–4 gói/ngày theo hạt giống ngày), gieo thì trừ gói. Lái buôn đứng giữa dưới Vườn, bấm → bảng mua (dáng nói, mua xong dáng vui); hết hàng thì đẩy xe sang trái khuất, ngày mới quay lại. Kiểm Playwright máy tính + iPhone ngang/dọc, ván phiên bản 4 nâng cấp được, không lỗi. **Đợt 1 hết phần làm; còn chờ Clair duyệt số nháp và gộp PR #5, #6.**
 
