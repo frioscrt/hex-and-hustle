@@ -5,7 +5,7 @@
 // Toạ độ: hàng 0–4 (trên → dưới), cột 0–8 (trái → phải). Quân ta đứng giữa ô (cot + 0.5), chỉ 3 cột trái.
 // Địch có x liên tục theo đơn vị cột, ra từ mép phải, đi sang trái. Phù thủy đứng sau cột 0 (x < 0).
 import { taoNgauNhien } from "./ngau-nhien.js";
-import { QUAN, DICH, PT_TRAN, DIEM, heSo } from "./tran-du-lieu.js";
+import { QUAN, DICH, PT_TRAN, DIEM, heSo, NEM, THUOC_TRAN, SKILL } from "./tran-du-lieu.js";
 
 export const BUOC = 0.05;
 export const HANG = 5, COT = 9, COT_TA = 3;
@@ -30,13 +30,16 @@ function lapLich(tran, r) {
   return lich.sort((a, b) => a.t - b.t);
 }
 
-export function taoTran(tran, hat) {
+// tui = { "hoi-mau": 3, ... }: thuốc mang vào trận (đã giới hạn ở ngoài)
+export function taoTran(tran, hat, tui = {}) {
   const r = taoNgauNhien(hat);
   return {
     tran, hat, r, t: 0, pha: "xep", lich: lapLich(tran, r), iLich: 0, soDot: tran.dot.length,
     diem: DIEM.dau, hoiDiem: 0, the: {}, // the[loai] = lúc thẻ dùng lại được
     quan: [], dich: [], dan: [], hieu: [], soId: 0, soChet: 0,
-    pt: { mau: PT_TRAN.mau, mauMax: PT_TRAN.mau, hoi: 1.2, phep: -9, dau: -9 },
+    pt: { mau: PT_TRAN.mau, mauMax: PT_TRAN.mau, hoi: 1.2, phep: -9, dau: -9, nem: -9 },
+    tui: { ...tui }, daNem: {}, choNem: 0, sk: {}, // sk[id] = lúc dùng lại được
+    bayLo: [], // lọ đang bay: { loai, hang, cot, den }
   };
 }
 
@@ -54,7 +57,7 @@ export function datQuan(s, loai, hang, cot) {
   const q = QUAN[loai];
   s.diem -= q.gia;
   if (s.pha === "danh") s.the[loai] = s.t + DIEM.choThe;
-  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, luc: s.t });
+  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, dat: s.t, luc: 1, lucDen: -9, khien: 0, khienDen: -9 });
   return true;
 }
 export function goQuan(s, hang, cot) {
@@ -69,7 +72,9 @@ export function batDau(s) { if (s.pha === "xep") s.pha = "danh"; }
 
 function trung(s, bi, cong, he, laQuan) {
   if (bi.chet) return;
-  const sat = Math.round(cong * heSo(he, bi.he));
+  let sat = Math.round(cong * heSo(he, bi.he));
+  // khiên thuốc chặn trước
+  if (laQuan && bi.khien > 0 && s.t < bi.khienDen) { const c = Math.min(bi.khien, sat); bi.khien -= c; sat -= c; if (!sat) { s.hieu.push({ loai: "chan", hang: bi.hang, x: bi.cot + 0.5, luc: s.t }); return; } }
   bi.mau -= sat; bi.dau = s.t;
   s.hieu.push({ loai: "trung", hang: bi.hang, x: laQuan ? bi.cot + 0.5 : bi.x, luc: s.t, so: sat, khac: heSo(he, bi.he) });
   if (bi.mau <= 0) {
@@ -99,10 +104,13 @@ function buoc(s) {
   // điểm triệu hồi
   s.hoiDiem += dt;
   if (s.hoiDiem >= DIEM.hoi) { s.hoiDiem -= DIEM.hoi; s.diem = Math.min(DIEM.toiDa, s.diem + 1); }
+  // lọ thuốc rơi xuống
+  for (const l of s.bayLo) if (!l.xong && s.t >= l.den) { l.xong = true; voLo(s, l); }
+  s.bayLo = s.bayLo.filter((l) => !l.xong);
   // địch ra sân
   while (s.iLich < s.lich.length && s.lich[s.iLich].t <= s.t) {
     const l = s.lich[s.iLich++], m = DICH[l.loai];
-    s.dich.push({ id: ++s.soId, loai: l.loai, hang: l.hang, x: X_RA, he: l.he, mau: m.mau, mauMax: m.mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true });
+    s.dich.push({ id: ++s.soId, loai: l.loai, hang: l.hang, x: X_RA, he: l.he, mau: m.mau, mauMax: m.mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true, nguDen: -9, quenDen: -9, tocDen: -9, troiDen: -9, docDen: -9, docSau: 0, doc: 0 });
   }
   // quân ta
   for (const q of s.quan) {
@@ -112,10 +120,10 @@ function buoc(s) {
     if (q.hoi > 0) continue;
     if (m.vai === "chan") {
       const d = s.dich.find((d) => !d.chet && d.hang === q.hang && d.x - (q.cot + 0.5) > 0 && d.x - (q.cot + 0.5) <= 1.05);
-      if (d) { trung(s, d, m.cong, q.he, false); q.hoi = m.nhip; q.danh = s.t; }
+      if (d) { trung(s, d, m.cong * (s.t < q.lucDen ? q.luc : 1), q.he, false); q.hoi = m.nhip; q.danh = s.t; }
     } else if (m.vai === "xa") {
       if (s.dich.some((d) => !d.chet && d.hang === q.hang && d.x > q.cot + 0.5 && d.x < COT + 0.1)) {
-        s.dan.push({ loai: "cau-lua", phe: "ta", hang: q.hang, x: q.cot + 0.9, toc: 7, cong: m.cong, he: q.he });
+        s.dan.push({ loai: "cau-lua", phe: "ta", hang: q.hang, x: q.cot + 0.9, toc: 7, cong: m.cong * (s.t < q.lucDen ? q.luc : 1), he: q.he });
         q.hoi = m.nhip; q.danh = s.t;
       }
     } else if (m.vai === "ho-tro") {
@@ -141,14 +149,23 @@ function buoc(s) {
   for (const d of s.dich) {
     if (d.chet) continue;
     const m = DICH[d.loai];
+    // độc: mất máu mỗi giây
+    if (s.t < d.docDen && s.t >= d.docSau) { d.docSau += 1; trung(s, d, d.doc, null, false); if (d.chet) continue; }
+    if (s.t < d.nguDen) { d.di = false; continue; } // ngủ: đứng im, không đánh
+    if (s.t < d.quenDen) { d.di = true; d.lui = true; d.x = Math.min(X_RA, d.x + m.toc * dt); continue; } // quên đường: đi lùi
+    d.lui = false;
     d.hoi -= dt;
     const tam = m.tam || 0.9;
     const q = quanTruoc(s, d, tam);
     const toiPT = d.x <= X_PT + (m.tam ? 1.2 : 0);
-    d.di = !q && !toiPT;
+    const troi = s.t < d.troiDen; // trói chân: không đi được, vẫn đánh
+    d.di = !q && !toiPT && !troi;
     if (d.di) { d.x -= m.toc * dt; continue; }
+    if (troi && !q && !toiPT) continue;
     if (d.hoi > 0) continue;
     d.hoi = m.nhip; d.danh = s.t;
+    // mọc tóc che mắt: có thể đánh trượt
+    if (s.t < d.tocDen && s.r() < THUOC_TRAN["moc-toc"].truot) { s.hieu.push({ loai: "truot", hang: d.hang, x: d.x, luc: s.t }); continue; }
     if (m.tam) {
       s.dan.push({ loai: "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: -6, cong: m.cong, he: d.he });
     } else if (q) {
@@ -183,10 +200,61 @@ function buoc(s) {
     }
   }
   s.dan = s.dan.filter((b) => !b.het);
-  s.hieu = s.hieu.filter((h) => s.t - h.luc < 1.2);
+  s.hieu = s.hieu.filter((h) => s.t - h.luc < 1.5);
   // thắng thua
   if (s.pt.mau <= 0) s.pha = "thua";
   else if (s.iLich >= s.lich.length && s.dich.every((d) => d.chet)) s.pha = "thang";
+}
+
+// ---------- ném thuốc, skill ----------
+const trongVung = (u, hang, cot, laQuan) => Math.abs(u.hang - hang) <= 1 && Math.abs((laQuan ? u.cot + 0.5 : u.x) - (cot + 0.5)) <= 1.5;
+
+export const coTheNem = (s, loai) => s.pha === "danh" && (s.tui[loai] || 0) > 0 && s.t >= s.choNem;
+export function nem(s, loai, hang, cot) {
+  if (!coTheNem(s, loai)) return false;
+  s.tui[loai]--; s.daNem[loai] = (s.daNem[loai] || 0) + 1;
+  s.choNem = s.t + NEM.cho; s.pt.nem = s.t;
+  s.bayLo.push({ loai, hang, cot, tu: s.t, den: s.t + NEM.bay });
+  return true;
+}
+function voLo(s, l) {
+  const m = THUOC_TRAN[l.loai];
+  s.hieu.push({ loai: "vo", hang: l.hang, x: l.cot + 0.5, luc: s.t, thuoc: l.loai });
+  if (m.phe === "ta") {
+    for (const q of s.quan) {
+      if (q.chet || !trongVung(q, l.hang, l.cot, true)) continue;
+      if (m.hoi) { q.mau = Math.min(q.mauMax, q.mau + m.hoi); s.hieu.push({ loai: "hoi", hang: q.hang, x: q.cot + 0.5, luc: s.t }); }
+      if (m.luc) { q.luc = m.luc; q.lucDen = s.t + m.giay; }
+      if (m.khien) { q.khien = m.khien; q.khienDen = s.t + m.giay; }
+    }
+  } else {
+    for (const d of s.dich) {
+      if (d.chet || !trongVung(d, l.hang, l.cot, false)) continue;
+      if (m.doc) { d.doc = m.doc; d.docDen = s.t + m.giay; d.docSau = s.t + 1; }
+      if (m.ngu) d.nguDen = s.t + m.ngu;
+      if (m.quen) d.quenDen = s.t + m.quen;
+      if (m.toc) d.tocDen = s.t + m.toc;
+    }
+  }
+}
+
+export const coTheSkill = (s, id) => s.pha === "danh" && s.t >= (s.sk[id] || 0);
+export function dungSkill(s, id, hang, cot) {
+  if (!coTheSkill(s, id)) return false;
+  const m = SKILL[id];
+  s.sk[id] = s.t + m.cho; s.pt.phep = s.t;
+  s.hieu.push({ loai: "sk-" + id, hang, x: cot + 0.5, luc: s.t });
+  for (const d of s.dich) {
+    if (d.chet || !trongVung(d, hang, cot, false)) continue;
+    if (id === "mua-lua") trung(s, d, m.cong, m.he, false);
+    else if (id === "xieng-gai") d.troiDen = s.t + m.giay;
+    else if (id === "hut-mau") {
+      const truoc = d.mau; trung(s, d, m.cong, null, false);
+      s.pt.mau = Math.min(s.pt.mauMax, s.pt.mau + (truoc - d.mau));
+      s.hieu.push({ loai: "hut", hang: d.hang, x: d.x, luc: s.t });
+    }
+  }
+  return true;
 }
 
 // Chạy trận thêm `giay` giây (cảnh gọi mỗi khung hình). Trả về số bước đã chạy.

@@ -178,3 +178,4 @@ body {
 .dong-am { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
 .dong-am span { width: 110px; flex: none; }
 .keo-am { flex: 1; accent-color: var(--vang); height: 28px; }
+.o-chon.dang { background: var(--co); outline: 3px solid var(--vang); }

@@ -1,6 +1,7 @@
 // Luật đánh chiếm ngoài trận: trận nào đã mở, ghi sao, phát thưởng, cắm cờ vùng. Mọi thay đổi ván đi qua sua().
 import { van, sua } from "./luu.js";
-import { VUNG_TRAN } from "./tran-du-lieu.js";
+import { VUNG_TRAN, NEM } from "./tran-du-lieu.js";
+import { THU_TU_THUOC } from "./du-lieu.js";
 
 const nha = () => van().nha;
 const ghi = (vung) => nha().chiem?.[vung] || { sao: {}, xong: false };
@@ -41,3 +42,17 @@ export function thang(vung, i, sao, r) {
   });
   return kq;
 }
+
+// ---------- thuốc mang vào trận ----------
+const coTrongKho = (id) => nha().kho.thuoc[id] || 0;
+let chonThuoc = null; // loại thuốc người chơi đã chọn mang (nhớ trong lúc chơi); null = tự chọn
+export const dsCoThuoc = () => THU_TU_THUOC.filter((id) => coTrongKho(id) > 0);
+export function loaiMang() {
+  const co = dsCoThuoc();
+  const ds = chonThuoc ? chonThuoc.filter((id) => co.includes(id)) : co.slice(0, NEM.toiDaLoai);
+  return ds.slice(0, NEM.toiDaLoai);
+}
+export const datLoaiMang = (ds) => { chonThuoc = ds.slice(0, NEM.toiDaLoai); };
+export const tuiMang = () => Object.fromEntries(loaiMang().map((id) => [id, Math.min(NEM.moiLoai, coTrongKho(id))]));
+// ném xong một lọ: trừ trong kho thật
+export function truThuoc(id) { sua((v) => { const k = v.nha.kho.thuoc; k[id] = Math.max(0, (k[id] || 0) - 1); }); }
