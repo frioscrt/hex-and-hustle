@@ -12,12 +12,14 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   5. ✅ `CLAUDE.md` repo đã sửa. **Còn:** sửa mục Đồ họa trong tài liệu thiết kế (Claude Doc) theo luật mới.
 - [ ] 13/12 · Clair xem bản ảnh mới (PR bước 2–3): vị trí phù thủy/nồi/quạ/bù nhìn, cỡ phù thủy, lửa hai bên nồi, nổ lò, ô lưới sân trận. Chưa kiểm trên iPhone thật.
 - [ ] 13/12 · Clair duyệt bản nháp Đợt 1: tên 6 cây, 8 thuốc (công thức %), giá, 3 kiểu khách và câu thoại (`js/du-lieu.js` + `js/chu.js`); nhịp chơi (tiền đầu 40, cây 2–30 phút).
-- [ ] 13/12 · Phần Đợt 1 còn lại: **lái buôn hạt** (Clair chốt luật 14/12: 3 hạt cơ bản Nấm/Cỏ/Rong vẫn mua ở luống, 3 hạt hiếm Gai/Ớt/Sen chỉ mua được từ lái buôn, mỗi ngày bày 3 loại; còn chờ Clair gửi tờ F trong `thiet-ke/prompt-dot-1.md`). (Mua thêm đất xong 14/12, xem Bàn giao.)
+- [ ] 14/12 · Clair duyệt lái buôn: tên "Lái buôn Mót" (tớ đặt), 2 câu đùa, số gói mỗi ngày (2–4 gói mỗi loại), chỗ đứng (bãi cỏ giữa dưới Vườn, xe bên phải). Bán hết thì đẩy xe đi, mai quay lại.
 - [ ] 14/12 · Clair duyệt Ruộng: giá luống (60 xu, mỗi luống sau +30, hết 16 luống tổng 4.560), cỡ cỏ dại (cao, che bớt luống phía sau), lối vào từ Vườn là khe giữa chòi và hàng rào, 2 câu đùa của giếng. Tờ cỏ dại dùng bản 2.
 - [ ] 13/12 · Clair duyệt số nháp mới: giá nồi (Vạc Đồng 700, Lò Đá Đen 1800, Chảo Linh Hồn 4500), đơn đặt trước (trả gấp rưỡi, +0.2 sao), minigame (3 lượt, tối đa +10%).
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
 ## Bàn giao gần nhất
+
+- 14/12 khuya · **Lái buôn hạt** xong (cùng nhánh `claude/project-thread-pjfny1`, PR #6). Tờ F lưu `thiet-ke/tham-khao/dot-1/to-f-lai-buon.png`, cắt ra `hinh/lai-buon/` (dung, noi, vui, di, xe, tui-hat; tui-hat chưa dùng). Ván lên phiên bản 5: `laiBuon {ngay, con}` + `kho.hat`. Luật Clair chốt: Nấm/Cỏ/Rong mua ở luống bằng xu; Gai/Ớt/Sen chỉ mua gói ở lái buôn (mỗi loại 2–4 gói/ngày theo hạt giống ngày), gieo thì trừ gói. Lái buôn đứng giữa dưới Vườn, bấm → bảng mua (dáng nói, mua xong dáng vui); hết hàng thì đẩy xe sang trái khuất, ngày mới quay lại. Kiểm Playwright máy tính + iPhone ngang/dọc, ván phiên bản 4 nâng cấp được, không lỗi. **Đợt 1 hết phần làm; còn chờ Clair duyệt số nháp và gộp PR #5, #6.**
 
 - 14/12 · **Ruộng sau chòi** (nhánh `claude/project-thread-pjfny1`, nối từ nhánh PR #5). Ảnh cảnh `thiet-ke/tham-khao/canh/6-ruong.png` (cắt từ y=70, giữ trăng), tờ cỏ dại bản 2 cắt ra `hinh/do/ruong/` (`co-dai`, `bui`; `cat.py` thêm tuỳ chọn `khe_chu` cho tờ chữ to). Ván lên phiên bản 4: mảng `vuon` 25 ô (0–8 Vườn, 9–24 Ruộng), thêm `datMua` 16 ô. Vào Ruộng: khe giữa chòi và hàng rào ở Vườn; về: cửa sau. Bấm luống cỏ dại → bảng Mua thêm đất → Dọn (bụi bay) → trồng như Vườn (hàm `veCay`/`lamLuong` dùng chung). Giếng nói câu đùa. Chưa thêm Ruộng vào thanh 5 nút dưới. Kiểm Playwright máy tính + iPhone ngang: ván phiên bản 3 nâng cấp giữ cây Vườn, mua/gieo/tưới ở Ruộng được, không lỗi. Còn lại của Đợt 1: lái buôn (chờ tờ F).
 

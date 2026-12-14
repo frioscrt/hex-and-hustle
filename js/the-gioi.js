@@ -22,10 +22,16 @@ export function trangLuong(i, bay = Date.now()) {
   const conLai = (tong - tienDo) / (o.uot ? 1 : 0.5);
   return { ...o, p, giai: p >= 1 ? 3 : p >= 0.5 ? 2 : p >= 0.15 ? 1 : 0, chin: p >= 1, conLai };
 }
+// Hạt hiếm (lái buôn) gieo bằng hạt trong kho; hạt thường mua thẳng ở luống bằng xu.
+export const laHatHiem = (cay) => LUAT.laiBuon.hiem.includes(cay);
+export const soHat = (cay) => nha().kho.hat?.[cay] || 0;
 export function gieo(i, cay) {
-  const n = nha();
-  if (n.vuon[i] || n.xu < CAY[cay].gia) return false;
-  sua((v) => { v.nha.xu -= CAY[cay].gia; v.nha.vuon[i] = { cay, gieo: Date.now(), tienDo: 0, luc: Date.now(), uot: false }; });
+  const n = nha(), hiem = laHatHiem(cay);
+  if (n.vuon[i] || (hiem ? !soHat(cay) : n.xu < CAY[cay].gia)) return false;
+  sua((v) => {
+    if (hiem) v.nha.kho.hat[cay]--; else v.nha.xu -= CAY[cay].gia;
+    v.nha.vuon[i] = { cay, gieo: Date.now(), tienDo: 0, luc: Date.now(), uot: false };
+  });
   return true;
 }
 export function tuoi(i) {
@@ -58,6 +64,26 @@ export function muaDat(j) {
   const n = nha(), gia = giaDat();
   if (n.datMua[j] || n.xu < gia) return false;
   sua((v) => { v.nha.xu -= gia; v.nha.datMua[j] = true; });
+  return true;
+}
+
+// ---------- lái buôn hạt ----------
+// Hàng hôm nay: mỗi hạt hiếm vài gói, sinh theo hạt giống = ngày (mở lại game cùng ngày vẫn ra đúng số đó).
+export function hangLaiBuon() {
+  const ngay = ngayNay();
+  if (nha().laiBuon.ngay !== ngay) {
+    const r = taoNgauNhien(Number(ngay.replace(/-/g, "")) * 7 + 3);
+    const con = {};
+    for (const id of LUAT.laiBuon.hiem) con[id] = r.so(...LUAT.laiBuon.goi);
+    sua((v) => { v.nha.laiBuon = { ngay, con }; });
+  }
+  return nha().laiBuon.con;
+}
+export const laiBuonHetHang = () => Object.values(hangLaiBuon()).every((n) => n <= 0);
+export function muaHat(id) {
+  const con = hangLaiBuon(), gia = CAY[id].gia;
+  if (!(con[id] > 0) || nha().xu < gia) return false;
+  sua((v) => { v.nha.xu -= gia; v.nha.laiBuon.con[id]--; v.nha.kho.hat[id] = (v.nha.kho.hat[id] || 0) + 1; });
   return true;
 }
 

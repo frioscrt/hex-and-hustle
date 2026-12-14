@@ -55,6 +55,10 @@ BANG_TO = {
     "khach": dict(nguon="dot-1/to-e-khach.png", ra="khach", giu_lo=True,
                   o=[f"{k}-{d}" for k in ["dan-lang", "linh", "quy-toc"] for d in ["mat", "dung", "vui", "gian"]],
                   chi_than={f"{k}-{d}" for k in ["dan-lang", "linh", "quy-toc"] for d in ["mat", "dung", "vui", "gian"]}),
+    # tờ F lái buôn hạt (14/12): 3 dáng đứng + dáng đi đẩy xe, xe đẩy, túi hạt
+    "lai-buon": dict(nguon="dot-1/to-f-lai-buon.png", ra="lai-buon", giu_lo=True, lo_nho=150,
+                     o=["dung", "noi", "vui", "di", "xe", "tui-hat"], chi_than={"dung", "noi", "vui", "di"},
+                     nhom=[["dung", "noi", "vui"]]),
     # Ruộng sau chòi (14/12): tờ G bản 2, luống phủ cỏ dại (chưa mua) + bụi dọn luống
     "co-dai": dict(nguon="ruong/to-g-co-dai-2.png", ra="do/ruong", giu_lo=True, lo_nho=40, khe_chu=60,  # chữ tờ này to, khe giữa chữ rộng
                    o=["co-dai", "bui"]),

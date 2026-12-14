@@ -2,11 +2,27 @@
 // Đợt 1: bấm luống trống = gieo hạt; luống chưa tưới = tưới; cây chín = thu. Cây lớn theo phút thật.
 import { veHinh } from "../hinh.js";
 import { NHOM_CAY } from "../hinh-vat.js";
-import { trangLuong, tuoi, thu } from "../the-gioi.js";
-import { chonHat, fmtPhut } from "../bang.js";
+import { trangLuong, tuoi, thu, laiBuonHetHang } from "../the-gioi.js";
+import { chonHat, fmtPhut, moLaiBuon } from "../bang.js";
 import { t as chu } from "../chu.js";
 
 const BN = "do/qua-bu-nhin";
+// Lái buôn hạt đứng trên bãi cỏ trước vườn, xe đẩy bên cạnh. Bán hết hàng thì đẩy xe đi, mai quay lại.
+const LB = "lai-buon";
+const LB_XY = [700, 845], XE_XY = [880, 840], LB_CO = 0.5, XE_CO = 0.42;
+const lb = { dang: "dung", den: 0, di: 0 }; // dáng tạm + lúc bắt đầu bỏ đi
+function veLaiBuon(g, t) {
+  if (lb.di && !laiBuonHetHang()) lb.di = 0; // qua ngày mới, có hàng lại
+  if (lb.di && t >= lb.di) {
+    // đẩy xe sang trái rồi khuất
+    const x = LB_XY[0] + 90 - (t - lb.di) * 0.25;
+    if (x > -200) veHinh(g, LB, "di", x, LB_XY[1], LB_CO);
+    return;
+  }
+  if (laiBuonHetHang() && !lb.di) return;
+  veHinh(g, LB, "xe", XE_XY[0], XE_XY[1], XE_CO);
+  veHinh(g, LB, t < lb.den ? lb.dang : "dung", LB_XY[0], LB_XY[1] + (t % 1800 < 900 ? 0 : 1), LB_CO);
+}
 // 9 luống (phần đất bên trong khung gỗ), hàng trên xa hơn nên nhỏ hơn
 export const LUONG = [
   [545, 348, 140, 62], [720, 348, 145, 62], [890, 348, 150, 62],
@@ -62,14 +78,26 @@ export function lamLuong(i, v, c) {
 export default {
   id: "vuon",
   nen: "vuon",
-  tai: [[BN, ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]], NHOM_CAY],
+  tai: [[BN, ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]], NHOM_CAY, [LB, ["dung", "noi", "vui", "di", "xe"]]],
   phuThuy: { x: 330, y: 716, kieu: "dung" },
   ve(g, t, cham) {
     const bay = Date.now();
     LUONG.forEach(([x, y, w, h], i) => veCay(g, t, i, x, y, w, h, 0.62 + Math.floor(i / 3) * 0.06, bay)); // hàng dưới gần hơn → to hơn
     veHinh(g, BN, khungBuNhin(t, cham["vat.bu-nhin"]), 1166, 512, 0.72);
+    veLaiBuon(g, t);
   },
-  lam(v, c) { lamLuong(v.luong, v, c); },
+  // lái buôn chỉ bấm được khi đang đứng bán
+  diemDong: () => (lb.di || laiBuonHetHang() ? [] : [{ khoa: "vat.lai-buon", x: 620, y: 620, w: 380, h: 230, laiBuon: true, lam: true }]),
+  lam(v, c) {
+    if (v.laiBuon) {
+      lb.dang = "noi"; lb.den = performance.now() + 1800;
+      return moLaiBuon(c.capNhat, () => {
+        lb.dang = "vui"; lb.den = performance.now() + 1500;
+        if (laiBuonHetHang()) { lb.di = performance.now() + 1500; c.bong(v, chu("lb.het")); }
+      });
+    }
+    lamLuong(v.luong, v, c);
+  },
   diem: [
     { khoa: "vat.cua-cho", x: 250, y: 262, w: 182, h: 238, toi: "lo" },
     { khoa: "vat.bien-tiem", x: 1335, y: 245, w: 180, h: 92, toi: "tiem" },
