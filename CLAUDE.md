@@ -2,7 +2,7 @@
 
 Bộ chung của Clair (giọng, cách làm việc) ở repo `tools` (`CLAUDE.md` của repo đó). Chỗ nào dưới đây nói khác thì theo file này.
 
-- Đầu phiên đọc `VIEC-TREO.md`, rồi tài liệu thiết kế: https://claude.ai/artifact/8fPT5WPvWUdhd8kespowK6 (mục "Đã chốt" và "Các đợt làm").
+- Đầu phiên đọc `VIEC-TREO.md`, rồi tài liệu thiết kế: https://claude.ai/artifact/8fPT5WPvWUdhd8kespowK6 (mục "Đã chốt" và "Các đợt làm"). Phiên trên claude.ai/code không mở được tài liệu đó: đọc bản chép `thiet-ke/tai-lieu-thiet-ke.md`.
 - Không có bước build: HTML + ES module thuần, đăng bằng GitHub Pages.
 - Chữ trong game luôn thêm cả hai thứ tiếng trong `js/chu.js`.
 - Đọc/ghi dữ liệu chỉ đi qua `js/luu.js`. Đổi cấu trúc ván thì tăng `PHIEN_BAN` và thêm bước nâng cấp, không xoá bước cũ.

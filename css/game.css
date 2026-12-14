@@ -163,6 +163,15 @@ body {
 .don-dat small { color: var(--chu2); }
 .don-dat .dau { color: var(--vang); font-style: normal; }
 
+/* ---------- Đợt 2: đánh chiếm ---------- */
+.danh-sach .dong.khoa { opacity: .5; }
+.sao-tran { color: var(--vang); letter-spacing: 2px; }
+.sao-tran i { color: rgba(242,230,200,.25); font-style: normal; }
+.ket-sao { font-size: 44px; text-align: center; margin: 4px 0; }
+.hang.thuong { justify-content: center; font-size: 22px; gap: 16px; }
+.hang.thuong .icon { width: 32px; height: 32px; }
+.chiem { color: #d8b0ff; }
+.xu.da { color: #d8b0ff; }
 /* âm thanh: nút loa + bảng chỉnh */
 #nut-am { display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
 #nut-am .loa { width: 24px; height: 24px; image-rendering: pixelated; }

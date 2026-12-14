@@ -136,6 +136,7 @@ const CTX = {
   kieuPT: (kieu, ms) => { tamPT = { kieu, den: performance.now() + ms }; },
   no: () => { const b = performance.now(); no.tu = b; no.den = b + 3000; },
   capNhat: () => capNhatHud(),
+  sang: (id) => sangCanh(id),
 };
 
 // ---------- chuyển cảnh ----------
@@ -147,6 +148,7 @@ function sangCanh(id, ngay = false) {
     no.den = 0; cham = {}; tamPT = null;
     bong.hidden = true;
     sua((v) => { v.nha.canh = id; });
+    canh.vao?.(CTX);
     capNhatChu();
     nhacCanh(id);
   };
@@ -196,6 +198,10 @@ function capNhatHud() {
   $("#xu").title = chu("hud.xu");
   $("#sao").textContent = "★ " + n.sao.toFixed(1);
   $("#sao").title = chu("hud.sao");
+  // Đá Linh Hồn: chỉ hiện khi đã có (thắng trận đầu)
+  $("#da").hidden = !n.da;
+  $("#da").replaceChildren(Object.assign(new Image(), { src: "hinh/tran-icon/da-hon.png", alt: "", className: "icon" }), String(n.da || 0));
+  $("#da").title = chu("hud.da");
   $("#nut-tui").textContent = chu("nut.tui");
   veNutAm();
   const b = nav.querySelector('[data-canh="tiem"]');

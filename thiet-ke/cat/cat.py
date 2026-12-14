@@ -62,6 +62,25 @@ BANG_TO = {
     # Ruộng sau chòi (14/12): tờ G bản 2, luống phủ cỏ dại (chưa mua) + bụi dọn luống
     "co-dai": dict(nguon="ruong/to-g-co-dai-2.png", ra="do/ruong", giu_lo=True, lo_nho=40, khe_chu=60,  # chữ tờ này to, khe giữa chữ rộng
                    o=["co-dai", "bui"]),
+    # Đợt 2 (14/12): tờ H 3 quân ta, tờ I địch vùng 1, tờ L icon trận. Mỗi hàng H/I có một khung chân dung bên trái
+    # (không có nhãn dưới): khai ở "the" = hộp thô quanh khung, lấy mảng liền lớn nhất trong hộp ("tat_ca": lấy hết mảng trong hộp).
+    # Tờ I vẽ địch nhìn sang phải: "lat" lật ngang để địch nhìn sang trái.
+    "quan": dict(nguon="dot-2/to-h-quan-ta.png", ra="quan", giu_lo=True, lo_nho=150,
+                 the={"qua-the": (8, 50, 254, 306), "bu-the": (4, 366, 264, 624), "nhay-the": (8, 690, 254, 956)},
+                 o=[f"{q}-{d}" for q in ["qua", "bu", "nhay"] for d in ["dung1", "dung2", "danh", "dau", "nga"]],
+                 chi_than={f"{q}-{d}" for q in ["qua", "bu"] for d in ["dung1", "dung2"]},
+                 nhom=[[f"{q}-dung1", f"{q}-dung2"] for q in ["qua", "bu", "nhay"]]),
+    "dich-1": dict(nguon="dot-2/to-i-dich-vung-1.png", ra="dich", giu_lo=True, lo_nho=150, lat=True,
+                   the={"tap-su-the": (10, 0, 230, 224), "nem-sach-the": (10, 224, 236, 452), "dan-quan-the": (10, 452, 226, 674), "truong-lang-the": (0, 678, 229, 988)},
+                   o=[f"{q}-{d}" for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"] for d in ["di1", "di2", "danh", "dau", "nga"]],
+                   nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"]]),
+    "tran-icon": dict(nguon="dot-2/to-l-icon.png", ra="tran-icon", gop_dong=True, giu_lo=True, lo_nho=150,
+                      the={"vo-lo1": (612, 790, 754, 914, True), "vo-lo2": (783, 795, 926, 914, True), "bo-mui-ten": (755, 835, 782, 890, True)},
+                      bo={"bo-vo-lo", "bo-mui-ten"}, chi_than={"trung-don"}, bo_nhan=[(201, 876)],  # vệt bay của sách
+                      o=["he-lua", "he-moc", "he-nuoc", "he-sang", "he-toi", "diem-goi", "da-hon",
+                         "mu", "ao", "gay", "bua", "giay",
+                         "sk-mua-lua", "sk-xieng-gai", "sk-hut-mau", "sk-tay-vang", "sk-mui-thinh", "sk-mieng-ngot",
+                         "cau-lua", "sach-bay", "lap-lanh", "trung-don", "bo-vo-lo", "may-doc", "khien-bong", "ngu-zzz"]),
 }
 
 
@@ -95,7 +114,7 @@ def tim_nhan(a, m, gop_dong=False, khe=28):
             dong.append(dict(x0=c[0], y0=c[1], x1=c[2], y1=c[3], day=c[3], ids=[c[4]], n=1))
     # nhãn có chữ dính liền thành một mảng ("seed"): nhận nếu cùng hàng với một nhãn khác (đáy lệch ≤ 12)
     nhieu = [d for d in dong if d["n"] >= 2 and d["x1"] - d["x0"] > 40]
-    dong = nhieu + [d for d in dong if d["n"] == 1 and d["x1"] - d["x0"] > 40 and d["y1"] - d["y0"] < 34
+    dong = nhieu + [d for d in dong if d["n"] == 1 and d["x1"] - d["x0"] > 40 and d["y1"] - d["y0"] < 36
                     and any(abs(d["day"] - e["day"]) <= 12 for e in nhieu)]
     if gop_dong:
         # nhãn hai dòng ("Frost Lotus" / "(Rare)"): dòng dưới sát ngay dưới và chồng theo chiều ngang thì gộp vào dòng trên
@@ -121,7 +140,12 @@ def tim_nhan(a, m, gop_dong=False, khe=28):
     for d in dong:
         sl = (slice(d["y0"] - 8, d["y1"] + 2), slice(d["x0"] - 2, d["x1"] + 2))
         bo[sl] |= m[sl] & (lum[sl] < 120)
-    return sorted(dong, key=lambda d: (round(d["y1"] / 60), d["x0"])), bo
+    # xếp theo hàng (đáy lệch nhau < 30 là cùng hàng), trong hàng trái → phải
+    hang, cuoi = [], None
+    for d in sorted(dong, key=lambda d: d["y1"]):
+        if cuoi is None or d["y1"] - cuoi >= 30: hang.append([])
+        hang[-1].append(d); cuoi = d["y1"]
+    return [d for h in hang for d in sorted(h, key=lambda d: d["x0"])], bo
 
 
 def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True, lo_nho=0):
@@ -229,7 +253,25 @@ def cat_to(ten, cfg):
     a = np.array(Image.open(nguon).convert("RGB")).astype(int)
     bg = nen_cua(a)
     m = np.abs(a - bg).sum(2) > 40
+    the = {}
+    for k, hop in cfg.get("the", {}).items():
+        x0, y0, x1, y1 = hop[:4]
+        o_m = np.zeros_like(m); o_m[y0:y1, x0:x1] = m[y0:y1, x0:x1]
+        if len(hop) > 4 and hop[4]:
+            giu = nd.binary_dilation(o_m, iterations=3)
+        else:
+            ll, nn = nd.label(nd.binary_dilation(o_m, iterations=2))
+            giu = ll == (np.argmax(nd.sum(np.ones_like(ll), ll, range(1, nn + 1))) + 1)
+            giu = nd.binary_fill_holes(giu)
+        img = xoa_nen(a[y0:y1, x0:x1], bg, giu[y0:y1, x0:x1], lo_kin=False, lo_nho=cfg.get("lo_nho", 0))
+        bx0, by0, bx1, by1 = sat_hop(img)
+        the[k] = img[by0:by1, bx0:bx1]
+        a[giu] = bg; m[giu] = False
     dong, bo = tim_nhan(a, m, cfg.get("gop_dong", False), cfg.get("khe_chu", 28))
+    # bo_nhan: (x, y) góc trái trên của "nhãn" nhận nhầm (nét vẽ tối quanh hình), bỏ đi và trả nét về hình
+    for x, y in cfg.get("bo_nhan", ()):
+        sai = [d for d in dong if abs(d["x0"] - x) < 6 and abs(d["y0"] - y) < 6]
+        for d in sai: dong.remove(d); bo[d["y0"] - 8:d["y1"] + 2, d["x0"] - 2:d["x1"] + 2] = False
     names = cfg["o"]
     if len(dong) != len(names):
         raise SystemExit(f"{ten}: thấy {len(dong)} nhãn, cần {len(names)}: " + str([(d['x0'], d['y1']) for d in dong]))
@@ -252,6 +294,7 @@ def cat_to(ten, cfg):
     anh = {}
     for k in names:
         mang = o[k]
+        if not mang and k in cfg.get("bo", ()): continue
         if not mang: raise SystemExit(f"{ten}: ô {k} trống")
         if k in cfg.get("chi_than", ()): mang = [max(mang, key=lambda t: t[1])]
         ids = [t[0] for t in mang]
@@ -272,6 +315,9 @@ def cat_to(ten, cfg):
         if k in cfg.get("xoa_quang", ()): img = xoa_quang(img)
         bx0, by0, bx1, by1 = sat_hop(img)
         anh[k] = img[by0:by1, bx0:bx1]
+    anh.update(the)
+    for k in cfg.get("bo", ()): anh.pop(k, None)
+    if cfg.get("lat"): anh = {k: (v if k in the else np.ascontiguousarray(v[:, ::-1])) for k, v in anh.items()}  # chân dung giữ chữ đọc được
     meta = {}
     for k, img in anh.items():
         ax, ay = neo(img)
@@ -307,13 +353,15 @@ def _dat_theo_neo(img, mt, R=200):
 # Vườn giữ trọn trăng (y0=0), Sân trận bỏ 100 để mất hẳn mép trăng; Bản đồ giữ nguyên tấm, thu cho vừa cao, hai bên viền tối.
 CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png", 82),
         "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100),
-        "ruong": ("6-ruong.png", 70)}
+        "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua")}
 
 
 def cat_canh(ten):
     f, y0 = CANH[ten]
     im = Image.open(os.path.join(GOC, "thiet-ke/tham-khao/canh", f)).convert("RGB")
-    if y0 is None:
+    if y0 == "vua":  # ảnh đã 16:9, chỉ thu về 1536×864
+        out = im.resize((1536, 864), Image.LANCZOS)
+    elif y0 is None:
         k = 864 / im.height; w = round(im.width * k)
         out = Image.new("RGB", (1536, 864), VIEN)
         out.paste(im.resize((w, 864), Image.LANCZOS), ((1536 - w) // 2, 0))

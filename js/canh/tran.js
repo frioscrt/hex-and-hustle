@@ -1,33 +1,256 @@
-// Cảnh Sân trận: bãi cỏ, lưới 5 hàng × 9 cột do game vẽ đè. 3 cột trái là chỗ xếp quân ta. Đợt 2 mới đánh.
+// Cảnh Sân trận (Đợt 2): lưới 5 hàng × 9 cột vẽ đè lên bãi cỏ. Quân ta xếp ở 3 cột trái, địch đi từ phải sang theo đợt.
+// Luật trận nằm ở tran-may.js; cảnh này chỉ vẽ và nhận bấm. Thẻ quân, điểm triệu hồi, nút Bắt đầu vẽ trên dải trời phía trên.
 import { veHinh } from "../hinh.js";
+import { t as chu } from "../chu.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM } from "../tran-du-lieu.js";
+import * as TM from "../tran-may.js";
+import { dsTran, tranKe, hatMoi, thang } from "../chiem.js";
+import { moKetQua } from "../bang-tran.js";
 
 export const LUOI = { x: 250, y: 222, cot: 9, hang: 5, ow: 133, oh: 120 };
 const { x: LX, y: LY, ow: OW, oh: OH, cot: C, hang: R } = LUOI;
-const QB = "do/qua-bu-nhin";
+const Q = "quan", D = "dich", IC = "tran-icon";
+const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
+
+// cỡ vẽ: mỗi loại một hệ số, tính từ chiều cao dáng đứng trên tờ gốc
+const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250 };
+const coQuan = (l) => QUAN[l].cao / CAO_GOC[l];
+const coDich = (l) => DICH[l].cao / CAO_GOC[l];
+
+// thẻ quân trên dải trời
+const THE = THU_TU_QUAN.map((l, i) => ({ loai: l, x: 300 + i * 150, y: 12, w: 138, h: 196 }));
+const NUT = { x: 1316, y: 40, w: 196, h: 96 };
+
+let cur = null; // { vung, i, s, ketQua }
+let chon = null; // loại quân đang cầm để đặt
+let toc = 1, lucTruoc = 0, ctx = null;
+let ptPhep = -9, ptDau = -9;
+
+// bảng chọn trận gọi: nạp trận mới ngay (kể cả khi đang đứng ở Sân trận)
+export function chonTran(vung, i) { nap(vung, i); }
+function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
+  cur = { vung, i, s: TM.taoTran(dsTran(vung)[i], hatMoi()) };
+  chon = null; ptPhep = ptDau = -9; toc = 1;
+}
+export const tranDang = () => cur;
+
+const xO = (cot) => LX + cot * OW;
+const chanY = (hang) => LY + hang * OH + OH - 12;
+
+function veO(g, t) {
+  const s = cur.s, coChon = chon && (s.pha === "xep" || s.pha === "danh");
+  for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) {
+    const x = xO(i), y = LY + j * OH;
+    let mau = i < 3 ? "rgba(107,63,160,0.20)" : (i + j) % 2 ? "rgba(28,20,38,0.10)" : "rgba(28,20,38,0.02)";
+    if (coChon && i < 3 && !TM.quanTai(s, j, i)) mau = `rgba(242,201,76,${0.18 + 0.12 * Math.sin(t / 200)})`;
+    g.fillStyle = mau; g.fillRect(x + 3, y + 3, OW - 6, OH - 6);
+    g.strokeStyle = "rgba(28,20,38,0.28)"; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, OW - 6, OH - 6);
+  }
+  g.strokeStyle = "rgba(242,201,76,0.8)"; g.lineWidth = 4; g.setLineDash([14, 12]);
+  g.beginPath(); g.moveTo(xO(3), LY); g.lineTo(xO(3), LY + R * OH); g.stroke(); g.setLineDash([]);
+}
+
+function thanhMau(g, x, y, w, p, mau = "#e0503a") {
+  g.fillStyle = VIEN; g.fillRect(x - w / 2 - 3, y - 3, w + 6, 14);
+  g.fillStyle = "#3a2e44"; g.fillRect(x - w / 2, y, w, 8);
+  g.fillStyle = mau; g.fillRect(x - w / 2, y, w * Math.max(0, p), 8);
+}
+function huy(g, he, x, y, s = 0.15) { if (he) veHinh(g, IC, "he-" + he, x, y, s); }
+
+function chu1(g, s, x, y, co = 30, mau = "#f2e6c8", canh = "left") {
+  g.font = `${co}px Tiny5, monospace`; g.textAlign = canh; g.textBaseline = "alphabetic";
+  g.lineWidth = 6; g.strokeStyle = VIEN; g.lineJoin = "round"; g.strokeText(s, x, y);
+  g.fillStyle = mau; g.fillText(s, x, y);
+}
+
+function veLinh(g, s, u, laQuan) {
+  const st = s.t;
+  const x = laQuan ? xO(u.cot + 0.5) : xO(u.x), y = chanY(u.hang);
+  const loai = u.loai, co = laQuan ? coQuan(loai) : coDich(loai), nhom = laQuan ? Q : D;
+  let dang;
+  if (u.chet) {
+    const p = (st - u.chetLuc) / 1.2;
+    if (p >= 1) return;
+    g.save(); g.globalAlpha = 1 - p;
+    veHinh(g, nhom, `${loai}-nga`, x, y, co);
+    g.restore(); return;
+  }
+  if (st - u.danh < 0.3) dang = "danh";
+  else if (st - u.dau < 0.18) dang = "dau";
+  else if (laQuan) dang = Math.floor((st + u.id * 0.37) / 0.55) % 2 ? "dung2" : "dung1";
+  else dang = u.di ? (Math.floor((st + u.id * 0.21) / 0.3) % 2 ? "di2" : "di1") : "di1";
+  veHinh(g, nhom, `${loai}-${dang}`, x, y, co);
+  const cao = laQuan ? QUAN[loai].cao : DICH[loai].cao;
+  if (u.mau < u.mauMax) thanhMau(g, x, y - cao - 10, laQuan ? 70 : DICH[loai].trum ? 140 : 70, u.mau / u.mauMax, laQuan ? "#5ad06a" : "#e0503a");
+  huy(g, u.he, x + (laQuan ? -44 : 40), y - cao + 6, 0.15);
+}
+
+function veDan(g, b) {
+  if (b.phe === "pt") return veHinh(g, IC, "lap-lanh", xO(b.x), LY + b.y * OH + OH - 70, 0.5);
+  const y = chanY(b.hang) - 55;
+  if (b.loai === "cau-lua") veHinh(g, IC, "cau-lua", xO(b.x), y + 20, 0.45);
+  else veHinh(g, IC, "sach-bay", xO(b.x), y + 20, 0.4, true);
+}
+
+function veHieu(g, s) {
+  for (const h of s.hieu) {
+    const p = (s.t - h.luc), x = xO(h.x), y = h.x < 0 ? 560 : chanY(h.hang);
+    if (h.loai === "trung") {
+      if (p < 0.2) veHinh(g, IC, "trung-don", x, y - 40, 0.42);
+      if (p < 0.9) {
+        g.save(); g.globalAlpha = 1 - p / 0.9;
+        const manh = h.khac > 1, yeu = h.khac < 1;
+        chu1(g, "-" + h.so + (manh ? "!" : ""), x + 10, y - 70 - p * 50, manh ? 34 : 26, manh ? VANG : yeu ? "#b8a8d0" : "#ff9a8a", "center");
+        g.restore();
+      }
+    } else if (h.loai === "hoi" && p < 0.7) {
+      g.save(); g.globalAlpha = 1 - p / 0.7;
+      veHinh(g, IC, "lap-lanh", x, y - 50 - p * 40, 0.55);
+      g.restore();
+    } else if (h.loai === "bao-tu" && p < 0.9) {
+      g.save(); g.globalAlpha = 1 - p / 0.9;
+      veHinh(g, IC, "may-doc", x, y - 10, 0.6 + p * 0.3);
+      g.restore();
+    }
+  }
+}
+
+function veTren(g, t) {
+  const s = cur.s;
+  // thẻ quân
+  for (const th of THE) {
+    const q = QUAN[th.loai], duoc = TM.coTheDat(s, th.loai), dang = chon === th.loai;
+    g.fillStyle = dang ? "#6b3fa0" : TIM; g.strokeStyle = dang ? VANG : VIEN; g.lineWidth = dang ? 6 : 5;
+    g.beginPath(); g.roundRect(th.x, th.y, th.w, th.h, 8); g.fill(); g.stroke();
+    // khung chân dung (bỏ dải tên tiếng Anh vẽ sẵn bên dưới, tên ghi bằng chữ game cho đủ hai thứ tiếng)
+    g.save(); if (!duoc) g.globalAlpha = 0.45;
+    g.beginPath(); g.rect(th.x, th.y, th.w, 118); g.clip();
+    veHinh(g, Q, th.loai + "-the", th.x + th.w / 2, th.y + 158, 0.56);
+    g.restore();
+    chu1(g, chu("quan." + th.loai), th.x + th.w / 2, th.y + 146, 22, duoc ? "#f2e6c8" : "#8a8098", "center");
+    veHinh(g, IC, "diem-goi", th.x + 30, th.y + th.h - 8, 0.2);
+    chu1(g, String(q.gia), th.x + 52, th.y + th.h - 14, 30, VANG);
+    huy(g, q.he, th.x + th.w - 24, th.y + th.h - 8, 0.17);
+    // chờ hồi thẻ giữa trận
+    const con = (s.the[th.loai] || 0) - s.t;
+    if (s.pha === "danh" && con > 0) {
+      g.fillStyle = "rgba(10,6,16,0.6)"; g.fillRect(th.x + 4, th.y + 4, th.w - 8, (th.h - 8) * (con / DIEM.choThe));
+    }
+  }
+  // điểm triệu hồi
+  veHinh(g, IC, "diem-goi", 808, 120, 0.42);
+  chu1(g, `${s.diem}/${DIEM.toiDa}`, 856, 98, 44, VANG);
+  if (s.pha === "danh") thanhMau(g, 900, 114, 90, s.hoiDiem / DIEM.hoi, "#b080f0");
+  // tên trận + đợt
+  chu1(g, chu("tran." + s.tran.id), 1010, 60, 28, "#f2e6c8");
+  const dot = s.pha === "xep" ? chu("tran.xep") : `${chu("tran.dot")} ${Math.max(1, TM.dotHien(s))}/${s.soDot}`;
+  chu1(g, dot, 1010, 100, 26, "#b8a8d0");
+  chu1(g, `${chu("tran.quan")} ${TM.soQuanSong(s)}/${DIEM.toiDaQuan}`, 1010, 136, 24, "#b8a8d0");
+  // nút
+  if (s.pha === "xep" || s.pha === "danh") {
+    const n = NUT, xep = s.pha === "xep";
+    g.fillStyle = xep ? "#6b3fa0" : TIM; g.strokeStyle = VIEN; g.lineWidth = 6;
+    g.beginPath(); g.roundRect(n.x, n.y, n.w, n.h, 10); g.fill(); g.stroke();
+    chu1(g, xep ? chu("tran.bat-dau") : toc === 1 ? "▶ ×1" : "▶▶ ×2", n.x + n.w / 2, n.y + 62, xep ? 34 : 38, xep ? VANG : "#f2e6c8", "center");
+  }
+  // máu phù thủy
+  thanhMau(g, 140, 650, 170, s.pt.mau / s.pt.mauMax, "#c070e0");
+  chu1(g, `${s.pt.mau}`, 140, 690, 24, "#f2e6c8", "center");
+}
 
 export default {
   id: "tran",
-  nen: "tran",
-  tai: [[QB, ["bu-nhin-danh", "qua", "qua-chop"]]],
+  get nen() { return cur?.s ? (VUNG_NEN[cur.vung] || "tran") : "tran"; },
+  tai: [
+    [Q, THU_TU_QUAN.flatMap((l) => ["dung1", "dung2", "danh", "dau", "nga", "the"].map((d) => `${l}-${d}`))],
+    [D, Object.keys(DICH).flatMap((l) => ["di1", "di2", "danh", "dau", "nga"].map((d) => `${l}-${d}`))],
+    [IC, ["he-lua", "he-moc", "he-nuoc", "he-sang", "he-toi", "diem-goi", "cau-lua", "sach-bay", "lap-lanh", "trung-don", "may-doc"]],
+  ],
   phuThuy: { x: 140, y: 620, kieu: "dung" },
+  vao(c) {
+    ctx = c;
+    if (!cur?.s || cur.s.pha !== "xep") nap(cur?.vung, cur?.i);
+    lucTruoc = 0;
+  },
   ve(g, t) {
-    for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) {
-      const x = LX + i * OW, y = LY + j * OH;
-      g.fillStyle = i < 3 ? "rgba(107,63,160,0.22)" : (i + j) % 2 ? "rgba(28,20,38,0.10)" : "rgba(28,20,38,0.02)";
-      g.fillRect(x + 3, y + 3, OW - 6, OH - 6);
-      g.strokeStyle = "rgba(28,20,38,0.28)"; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, OW - 6, OH - 6);
+    if (!cur?.s) nap();
+    const s = cur.s;
+    const dt = lucTruoc ? (t - lucTruoc) / 1000 : 0; lucTruoc = t;
+    TM.chay(s, dt * toc);
+    // dáng phù thủy theo trận
+    if (s.pt.phep !== ptPhep) { ptPhep = s.pt.phep; ctx?.kieuPT("phep", 420); }
+    if (s.pt.dau !== ptDau && s.pt.dau > 0) { ptDau = s.pt.dau; ctx?.kieuPT("dau", 300); }
+    if ((s.pha === "thang" || s.pha === "thua") && !cur.daKet) { cur.daKet = true; ketThuc(); }
+    veO(g, t);
+    veTren(g, t);
+  },
+  // quân, địch, đạn vẽ sau phù thủy (đè lên)
+  truoc(g) {
+    const s = cur.s;
+    const ds = [...s.quan.map((u) => [u, true]), ...s.dich.map((u) => [u, false])]
+      .sort((a, b) => a[0].hang - b[0].hang || (a[1] ? a[0].cot + 0.5 : a[0].x) - (b[1] ? b[0].cot + 0.5 : b[0].x));
+    for (const [u, laQuan] of ds) veLinh(g, s, u, laQuan);
+    for (const b of s.dan) veDan(g, b);
+    veHieu(g, s);
+  },
+  lam(v, c) {
+    const s = cur.s;
+    if (v.the) {
+      if (s.pha !== "xep" && s.pha !== "danh") return;
+      if (chon === v.the) { chon = null; return; }
+      if (TM.coTheDat(s, v.the)) { chon = v.the; return; }
+      const ly = s.diem < QUAN[v.the].gia ? "tran.thieu-diem" : TM.soQuanSong(s) >= DIEM.toiDaQuan ? "tran.du-quan" : "tran.cho-the";
+      return c.bong(v, chu(ly));
     }
-    // vạch ranh giới quân ta
-    g.strokeStyle = "rgba(242,201,76,0.8)"; g.lineWidth = 4; g.setLineDash([14, 12]);
-    g.beginPath(); g.moveTo(LX + 3 * OW, LY); g.lineTo(LX + 3 * OW, LY + R * OH); g.stroke(); g.setLineDash([]);
-    // xem thử quân ta trên lưới
-    const o = (i, j) => [LX + i * OW + OW / 2, LY + j * OH + OH - 14];
-    veHinh(g, QB, "bu-nhin-danh", ...o(2, 2), 0.36);
-    veHinh(g, QB, t % 3800 < 160 ? "qua-chop" : "qua", ...o(1, 0), 0.42);
+    if (v.nut) {
+      if (s.pha === "xep") {
+        if (!s.quan.length) return c.bong(v, chu("tran.chua-xep"));
+        TM.batDau(s); chon = null; lucTruoc = 0;
+      } else if (s.pha === "danh") toc = toc === 1 ? 2 : 1;
+      return;
+    }
+    if (v.o) {
+      const [hang, cot] = v.o;
+      if (chon) {
+        if (TM.datQuan(s, chon, hang, cot)) { if (!TM.coTheDat(s, chon) || s.pha === "danh") chon = null; }
+        else if (TM.quanTai(s, hang, cot) && s.pha === "xep") TM.goQuan(s, hang, cot);
+      } else if (s.pha === "xep") {
+        if (!TM.goQuan(s, hang, cot)) c.bong(v, chu("tran.goi-y"));
+      }
+    }
   },
   diem: [
-    { khoa: "vat.co-rut", x: 0, y: 0, w: 205, h: 350, toi: "ban-do" },
-    { khoa: "vat.o-quan", x: LX, y: LY, w: OW * 3, h: OH * R, bao: "bao.dot-2" },
-    { khoa: "vat.dich", x: LX + 6 * OW, y: LY, w: OW * 3, h: OH * R, bao: "bao.dot-2" },
+    { khoa: "vat.co-rut", x: 0, y: 0, w: 205, h: 330, toi: "ban-do", muiTen: false },
   ],
+  diemDong() {
+    if (!cur?.s) return [];
+    const s = cur.s, ds = [];
+    if (s.pha === "xep" || s.pha === "danh") {
+      for (const th of THE) ds.push({ khoa: "quan." + th.loai, x: th.x, y: th.y, w: th.w, h: th.h, the: th.loai, lam: true });
+      ds.push({ khoa: "tran.nut", ...NUT, nut: true, lam: true });
+      for (let j = 0; j < R; j++) for (let i = 0; i < 3; i++) ds.push({ khoa: "vat.o-quan", x: xO(i), y: LY + j * OH, w: OW, h: OH, o: [j, i], lam: true });
+    }
+    return ds;
+  },
 };
+
+const VUNG_NEN = { "vung-1": "tran", "vung-2": "tran-dam" };
+
+function ketThuc() {
+  const s = cur.s, vung = cur.vung, i = cur.i;
+  toc = 1;
+  if (s.pha === "thang") {
+    const sao = TM.saoTran(s);
+    const kq = thang(vung, i, sao, s.r);
+    ctx?.capNhat();
+    moKetQua({ thang: true, sao, kq, vung, i, ten: chu("tran." + s.tran.id) }, sauKetQua);
+  } else moKetQua({ thang: false, vung, i, ten: chu("tran." + s.tran.id) }, sauKetQua);
+}
+// chọn ở bảng kết quả: "lai" đánh lại, "tiep" trận kế, "ve" về bản đồ
+function sauKetQua(lam) {
+  const ds = dsTran(cur.vung);
+  nap(cur.vung, lam === "tiep" && cur.i + 1 < ds.length ? cur.i + 1 : cur.i);
+  if (lam === "ve") ctx?.sang("ban-do");
+}
+// cho máy kiểm: đọc trạng thái trận
+window.__tran = { cur: () => cur, TM };

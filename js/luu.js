@@ -5,7 +5,7 @@
 // Ván lưu có số phiên bản và chia hai phần:
 //   nha   : thứ chỉ mình mình thấy (cảnh đang đứng, ngôn ngữ, sau này: vườn, lò, kho, tiền)
 //   thanh : "thành của tớ" (đội hình thủ, lực chiến) — phần bạn bè sẽ đánh vào ở bản online
-export const PHIEN_BAN = 6;
+export const PHIEN_BAN = 7;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -14,7 +14,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2() },
     thanh: { doiHinh: [], lucChien: 0 },
   };
 }
@@ -68,6 +68,12 @@ function nhaAm() {
   };
 }
 
+// Phần thêm ở phiên bản 7 (Đợt 2): đánh chiếm. da = Đá Linh Hồn; chiem["vung-1"] = { sao: { "cong-lang": 3 }, xong: false };
+// soTran = số trận đã đánh (làm hạt giống cho trận kế).
+function nhaDot2() {
+  return { da: 0, chiem: {}, soTran: 0 };
+}
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
@@ -80,6 +86,7 @@ const NANG_CAP = {
   },
   4: (v) => { Object.assign(v.nha, nhaDot1d()); v.nha.kho.hat = {}; v.phienBan = 5; return v; },
   5: (v) => { Object.assign(v.nha, nhaAm()); v.phienBan = 6; return v; },
+  6: (v) => { Object.assign(v.nha, nhaDot2()); v.phienBan = 7; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);
