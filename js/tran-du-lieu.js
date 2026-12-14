@@ -1,0 +1,50 @@
+// Dữ liệu trận đánh (Đợt 2). Tên và số là BẢN NHÁP, Clair sửa thoải mái.
+// Đơn vị: máu, công = điểm; nhip = giây giữa hai đòn; toc = ô mỗi giây; tam = số ô đánh xa tới.
+
+// 5 hệ: Lửa thắng Mộc, Mộc thắng Nước, Nước thắng Lửa; Sáng và Tối khắc nhau.
+export const KHAC = { lua: "moc", moc: "nuoc", nuoc: "lua" };
+export function heSo(heDanh, heBi) {
+  if (!heDanh || !heBi) return 1;
+  if ((heDanh === "sang" && heBi === "toi") || (heDanh === "toi" && heBi === "sang")) return 1.5;
+  if (KHAC[heDanh] === heBi) return 1.5;
+  if (KHAC[heBi] === heDanh) return 0.7;
+  return 1;
+}
+
+// Thuộc hạ có sẵn. gia = điểm triệu hồi để đặt; cao = chiều cao vẽ trên sân (điểm ảnh khung 1536×864).
+export const QUAN = {
+  bu: { he: "moc", vai: "chan", mau: 320, cong: 14, nhip: 1.2, gia: 2, cao: 128 },
+  nhay: { he: "lua", vai: "xa", mau: 90, cong: 22, nhip: 1.6, gia: 3, cao: 96 },
+  qua: { he: "toi", vai: "ho-tro", mau: 110, hoi: 20, nhip: 2.0, gia: 3, cao: 104 },
+};
+export const THU_TU_QUAN = ["bu", "nhay", "qua"];
+
+// Quân Hội Pháp Sư. he: null = mỗi con bốc ngẫu nhiên Lửa/Mộc/Nước (vùng 1 "trộn").
+export const DICH = {
+  "tap-su": { he: null, mau: 60, cong: 9, nhip: 1.2, toc: 0.4, cao: 112 },
+  "nem-sach": { he: "nuoc", mau: 50, cong: 11, nhip: 2.0, toc: 0.35, tam: 3, cao: 108 },
+  "dan-quan": { he: "lua", mau: 170, cong: 12, nhip: 1.4, toc: 0.28, cao: 112 },
+  "truong-lang": { he: "moc", mau: 1600, cong: 40, nhip: 2.2, toc: 0.16, cao: 190, trum: true },
+};
+
+// Phù thủy đứng mép trái sân: hết máu là thua. Tự bắn phép vào địch gần nhất.
+export const PT_TRAN = { mau: 300, cong: 18, nhip: 1.8 };
+
+// Điểm triệu hồi: có sẵn lúc xếp quân, hồi dần trong trận. Thẻ quân đặt giữa trận thì chờ hồi.
+export const DIEM = { dau: 8, hoi: 2.5, toiDa: 12, choThe: 4, toiDaQuan: 6 };
+
+// Vùng 1, Làng Rêm Mốc: 4 trận nhỏ + 1 trận trùm, mở lần lượt.
+// dot = các đợt địch: sau = giây chờ từ khi đợt trước bắt đầu ra; ds = [loại, số con]; cach = giây giữa hai con.
+// thuong: xu, da (Đá Linh Hồn, chỉ lần thắng đầu), quy (số nguyên liệu Quý, chỉ lần thắng đầu). Đánh lại: nửa số xu.
+export const VUNG_TRAN = {
+  "vung-1": {
+    nen: "tran",
+    tran: [
+      { id: "cong-lang", dot: [{ sau: 3, ds: [["tap-su", 3]], cach: 4 }, { sau: 16, ds: [["tap-su", 3]], cach: 3 }], thuong: { xu: 30, da: 10, quy: 1 } },
+      { id: "cho-moc", dot: [{ sau: 3, ds: [["tap-su", 3]], cach: 3.5 }, { sau: 14, ds: [["nem-sach", 2], ["tap-su", 3]], cach: 3 }], thuong: { xu: 40, da: 10, quy: 1 } },
+      { id: "coi-xay", dot: [{ sau: 3, ds: [["tap-su", 3], ["nem-sach", 1]], cach: 3 }, { sau: 16, ds: [["dan-quan", 2], ["tap-su", 2]], cach: 3 }, { sau: 16, ds: [["nem-sach", 2], ["dan-quan", 1], ["tap-su", 2]], cach: 2.5 }], thuong: { xu: 50, da: 10, quy: 1 } },
+      { id: "kho-thoc", dot: [{ sau: 3, ds: [["tap-su", 4], ["nem-sach", 2]], cach: 2.5 }, { sau: 16, ds: [["dan-quan", 2], ["nem-sach", 2]], cach: 2.5 }, { sau: 18, ds: [["tap-su", 4], ["dan-quan", 2], ["nem-sach", 2]], cach: 2 }], thuong: { xu: 70, da: 20, quy: 2 } },
+      { id: "toa-thi-chinh", trum: true, dot: [{ sau: 3, ds: [["tap-su", 4], ["nem-sach", 2]], cach: 2.5 }, { sau: 16, ds: [["dan-quan", 2], ["tap-su", 3]], cach: 2.5 }, { sau: 16, ds: [["truong-lang", 1], ["dan-quan", 2], ["tap-su", 3], ["nem-sach", 2]], cach: 3 }], thuong: { xu: 150, da: 50, quy: 3 } },
+    ],
+  },
+};

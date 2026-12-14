@@ -1,6 +1,23 @@
 // Cảnh Bản đồ: tấm bản đồ trọn vẹn (lâu đài sát mép trên), 6 vòng tròn = chỗ cắm cờ / ổ khoá của 6 vùng.
-// Đợt 0 chỉ vùng 1 bấm được (sang Sân trận).
+// Vùng 1 bấm được: mở bảng chọn trận (Đợt 2). Vùng đã chiếm cắm cờ tím. Vùng 2 mở ở phiên sau của Đợt 2.
 import { oKhoa } from "../hinh.js";
+import { t as chu } from "../chu.js";
+import { daChiem } from "../chiem.js";
+import { moChonTran } from "../bang-tran.js";
+import { chonTran } from "./tran.js";
+
+// cờ tím của phù thủy cắm trên vùng đã chiếm
+function co(g, x, y, t) {
+  const v = Math.sin(t / 300) * 4;
+  g.lineJoin = "round"; g.strokeStyle = "#1c1426";
+  g.fillStyle = "rgba(107,63,160,0.35)"; g.beginPath(); g.ellipse(x, y + 10, 44, 16, 0, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 8; g.beginPath(); g.moveTo(x - 12, y + 12); g.lineTo(x - 12, y - 62); g.stroke();
+  g.lineWidth = 4; g.strokeStyle = "#c8a060"; g.beginPath(); g.moveTo(x - 12, y + 12); g.lineTo(x - 12, y - 62); g.stroke();
+  g.fillStyle = "#6b3fa0"; g.strokeStyle = "#1c1426"; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(x - 10, y - 60); g.quadraticCurveTo(x + 18, y - 66 + v, x + 44, y - 56); g.lineTo(x + 34, y - 42); g.lineTo(x + 44, y - 28);
+  g.quadraticCurveTo(x + 18, y - 38 + v, x - 10, y - 32); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(x + 14, y - 46, 6, 0, Math.PI * 2); g.fill();
+}
 
 // tâm vòng tròn trên ảnh nền 1536×864, thứ tự theo bảng vùng trong tài liệu thiết kế
 export const VUNG = [
@@ -18,15 +35,22 @@ export default {
   tai: [],
   phuThuy: null,
   ve(g, t) {
-    // vùng 1: vòng sáng nhấp nháy mời bấm; vùng 2–6: ổ khoá
-    const v = VUNG[0], p = (t % 1400) / 1400;
-    g.strokeStyle = `rgba(242,201,76,${1 - p})`; g.lineWidth = 6;
-    g.beginPath(); g.arc(v.x, v.y, 22 + p * 26, 0, Math.PI * 2); g.stroke();
-    for (const k of VUNG.slice(1)) oKhoa(g, k.x, k.y - 4);
+    // vùng đang đánh: vòng sáng nhấp nháy mời bấm; đã chiếm: cờ tím; chưa mở: ổ khoá
+    const p = (t % 1400) / 1400;
+    const vong = (v) => { g.strokeStyle = `rgba(242,201,76,${1 - p})`; g.lineWidth = 6; g.beginPath(); g.arc(v.x, v.y, 22 + p * 26, 0, Math.PI * 2); g.stroke(); };
+    const c1 = daChiem("vung-1");
+    if (c1) co(g, VUNG[0].x, VUNG[0].y, t); else vong(VUNG[0]);
+    if (c1) vong(VUNG[1]); else oKhoa(g, VUNG[1].x, VUNG[1].y - 4);
+    for (const k of VUNG.slice(2)) oKhoa(g, k.x, k.y - 4);
+  },
+  lam(v, c) {
+    if (v.vung === "vung-1") moChonTran("vung-1", (i) => { chonTran("vung-1", i); c.sang("tran"); });
+    else if (v.vung === "vung-2") c.bong(v, chu("vat.vung-2") + " · " + chu(daChiem("vung-1") ? "tran.vung-2-sap" : "bao.khoa"));
   },
   diem: [
     { khoa: "vat.nha", x: 135, y: 640, w: 180, h: 190, toi: "vuon" },
-    { khoa: "vat.vung-1", x: 300, y: 505, w: 320, h: 205, toi: "tran", muiTen: false },
-    ...VUNG.slice(1).map((v) => ({ khoa: "vat." + v.id, x: v.hop[0], y: v.hop[1], w: v.hop[2], h: v.hop[3], bao: "bao.khoa" })),
+    { khoa: "vat.vung-1", x: 300, y: 505, w: 320, h: 205, vung: "vung-1", lam: true },
+    { khoa: "vat.vung-2", x: 640, y: 505, w: 410, h: 200, vung: "vung-2", lam: true },
+    ...VUNG.slice(2).map((v) => ({ khoa: "vat." + v.id, x: v.hop[0], y: v.hop[1], w: v.hop[2], h: v.hop[3], bao: "bao.khoa" })),
   ],
 };
