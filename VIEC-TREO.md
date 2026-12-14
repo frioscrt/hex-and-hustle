@@ -4,7 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
-- [ ] 14/12 · Clair nghe thử âm thanh (PR nháp nhánh `claude/project-thread-irw8mo`): nhạc 5 cảnh + 32 hiệu ứng, file nghe thử ở thư mục dự án `am-thanh/`. Duyệt xong mới gộp.
+- [ ] 14/12 · **Đổi âm thanh sang file tải về** (Clair nghe bản tạo bằng code thấy chán, dùng tạm, PR #7). Phiên sau: tìm nhạc/hiệu ứng CC0 hợp tông (máy Claude không vào được trang nhạc, Clair tải giúp hoặc mở mạng), ghi rõ giấy phép; giữ `phat()`/`nhacCanh()` trong `js/am-thanh.js`, chỉ thay phần phát bằng file.
 - [ ] 13/12 · **ĐỔI KIỂU HÌNH (Clair chốt 13/12 0h43): dùng thẳng hình ChatGPT**, bỏ luật "ảnh AI chỉ làm mẫu" cho riêng game này. Lý do: bản vẽ lại pixel bằng code (thử nữ trẻ, PR #1) Clair thấy "xấu tàn canh"; bản cắt từ tờ mẫu đặt vào cảnh thì đẹp nhưng lệch tông với cảnh pixel code. Phương án cho phiên sau:
   1. ✅ 13/12 đã viết: `thiet-ke/prompt-canh.md` (5 cảnh nền trống + tờ A nồi/lửa/khói/nổ + tờ B quạ/bù nhìn). 13/12 1h Clair gửi đủ 7 ảnh, cả 7 đạt, lưu ở `thiet-ke/tham-khao/canh/`. ~~Viết prompt ChatGPT cho 5 cảnh (Vườn, Lò, Tiệm, Bản đồ, Sân trận): nền 16:9 KHÔNG có nhân vật, cùng nét với 6 tờ phù thủy (đọc khối STYLE trong `thiet-ke/prompt-phu-thuy.md`), đồ bấm được và đồ cử động (khói, lửa, nồi, nước đầm, bù nhìn, quạ) xin thêm tờ rời để tách lớp.~~
   2. ✅ 13/12 Công cụ cắt `thiet-ke/cat/cat.py`.
