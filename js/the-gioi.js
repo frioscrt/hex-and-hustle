@@ -49,6 +49,18 @@ export function thu(i) {
   return { cay: tr.cay, so, quy };
 }
 
+// ---------- ruộng sau chòi: mua thêm đất ----------
+export const O_RUONG = 9; // luống j của Ruộng = ô O_RUONG + j trong mảng vuon
+export const daMuaDat = (j) => !!nha().datMua[j];
+export const soDatDaMua = () => nha().datMua.filter(Boolean).length;
+export const giaDat = () => LUAT.dat.giaDau + LUAT.dat.them * soDatDaMua();
+export function muaDat(j) {
+  const n = nha(), gia = giaDat();
+  if (n.datMua[j] || n.xu < gia) return false;
+  sua((v) => { v.nha.xu -= gia; v.nha.datMua[j] = true; });
+  return true;
+}
+
 // ---------- kho, chợ ----------
 export const soNL = (id) => { const x = nha().kho.nl[id]; return x ? x.t + x.q : 0; };
 export function banNL(id, quy = false) {

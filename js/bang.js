@@ -53,6 +53,17 @@ export function chonHat(i, xong) {
   moBang(chu("bang.gieo"), [el("p", "goi-y", chu("goi.gieo")), ds]);
 }
 
+// ---------- mua luống cỏ dại ở Ruộng ----------
+export function muaDat(j, xong) {
+  const gia = TG.giaDat(), du = nha().xu >= gia;
+  moBang(chu("bang.dat"), [
+    el("div", "mua-noi", el("div", "dong", Object.assign(new Image(), { src: "hinh/do/ruong/co-dai.png", alt: "", className: "anh-noi" }),
+      el("span", "ten", chu("dat.mo-ta"), el("br"), el("small", "", chu("dat.da-mua").replace("{so}", TG.soDatDaMua()).replace("{tong}", LUAT.dat.so))),
+      nut([chu("nut.don") + " ", xu(gia)], () => { if (TG.muaDat(j)) { dongBang(); xong?.(); } }, du ? "" : "tat"))),
+    el("p", "goi-y", chu(du ? "goi.dat" : "goi.het-tien")),
+  ]);
+}
+
 // ---------- túi đồ + chợ ----------
 export function moTui(capNhat) {
   const ve = () => {

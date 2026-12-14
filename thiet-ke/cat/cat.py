@@ -55,6 +55,9 @@ BANG_TO = {
     "khach": dict(nguon="dot-1/to-e-khach.png", ra="khach", giu_lo=True,
                   o=[f"{k}-{d}" for k in ["dan-lang", "linh", "quy-toc"] for d in ["mat", "dung", "vui", "gian"]],
                   chi_than={f"{k}-{d}" for k in ["dan-lang", "linh", "quy-toc"] for d in ["mat", "dung", "vui", "gian"]}),
+    # Ruộng sau chòi (14/12): tờ G bản 2, luống phủ cỏ dại (chưa mua) + bụi dọn luống
+    "co-dai": dict(nguon="ruong/to-g-co-dai-2.png", ra="do/ruong", giu_lo=True, lo_nho=40, khe_chu=60,  # chữ tờ này to, khe giữa chữ rộng
+                   o=["co-dai", "bui"]),
 }
 
 
@@ -62,7 +65,7 @@ def nen_cua(a):
     return np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]), axis=0)
 
 
-def tim_nhan(a, m, gop_dong=False):
+def tim_nhan(a, m, gop_dong=False, khe=28):
     """Trả về danh sách hộp nhãn (x0,y0,x1,y1) và mặt nạ nét chữ."""
     lab, n = nd.label(m)
     sls = nd.find_objects(lab)
@@ -80,7 +83,7 @@ def tim_nhan(a, m, gop_dong=False):
     dong = []
     for c in sorted(chu, key=lambda c: c[0]):
         for d in dong:
-            if abs(d["day"] - c[3]) <= 10 and c[0] - d["x1"] < 28 and d["x0"] - c[2] < 28:
+            if abs(d["day"] - c[3]) <= 10 and c[0] - d["x1"] < khe and d["x0"] - c[2] < khe:
                 d["x0"] = min(d["x0"], c[0]); d["x1"] = max(d["x1"], c[2]); d["y0"] = min(d["y0"], c[1]); d["y1"] = max(d["y1"], c[3])
                 d["day"] = max(d["day"], c[3]); d["ids"].append(c[4]); d["n"] += 1
                 break
@@ -222,7 +225,7 @@ def cat_to(ten, cfg):
     a = np.array(Image.open(nguon).convert("RGB")).astype(int)
     bg = nen_cua(a)
     m = np.abs(a - bg).sum(2) > 40
-    dong, bo = tim_nhan(a, m, cfg.get("gop_dong", False))
+    dong, bo = tim_nhan(a, m, cfg.get("gop_dong", False), cfg.get("khe_chu", 28))
     names = cfg["o"]
     if len(dong) != len(names):
         raise SystemExit(f"{ten}: thấy {len(dong)} nhãn, cần {len(names)}: " + str([(d['x0'], d['y1']) for d in dong]))
@@ -299,7 +302,8 @@ def _dat_theo_neo(img, mt, R=200):
 # Cảnh nền: cắt về 16:9 (1536×864, đúng khung game). y0 = số hàng bỏ ở trên.
 # Vườn giữ trọn trăng (y0=0), Sân trận bỏ 100 để mất hẳn mép trăng; Bản đồ giữ nguyên tấm, thu cho vừa cao, hai bên viền tối.
 CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png", 82),
-        "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100)}
+        "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100),
+        "ruong": ("6-ruong.png", 70)}
 
 
 def cat_canh(ten):

@@ -5,7 +5,7 @@
 // Ván lưu có số phiên bản và chia hai phần:
 //   nha   : thứ chỉ mình mình thấy (cảnh đang đứng, ngôn ngữ, sau này: vườn, lò, kho, tiền)
 //   thanh : "thành của tớ" (đội hình thủ, lực chiến) — phần bạn bè sẽ đánh vào ở bản online
-export const PHIEN_BAN = 3;
+export const PHIEN_BAN = 4;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -14,7 +14,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c() },
     thanh: { doiHinh: [], lucChien: 0 },
   };
 }
@@ -44,10 +44,26 @@ function nhaDot1b() {
   };
 }
 
+// Phần thêm ở phiên bản 4: Ruộng sau chòi. 16 luống, luống chưa mua phủ cỏ dại.
+// Cây trên ruộng nằm chung mảng vuon: ô 0–8 là Vườn, ô 9–24 là Ruộng (luống j của Ruộng = ô 9 + j).
+const SO_O_VUON = 25;
+function nhaDot1c() {
+  return {
+    vuon: Array(SO_O_VUON).fill(null),
+    datMua: Array(16).fill(false), // luống Ruộng đã mua (đã dọn cỏ)
+  };
+}
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
   2: (v) => { Object.assign(v.nha, nhaDot1b()); v.phienBan = 3; return v; },
+  3: (v) => {
+    const cu = v.nha.vuon || [];
+    Object.assign(v.nha, nhaDot1c());
+    cu.forEach((o, i) => { if (i < SO_O_VUON) v.nha.vuon[i] = o; }); // giữ cây đang trồng ở 9 luống Vườn
+    v.phienBan = 4; return v;
+  },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

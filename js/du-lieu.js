@@ -70,4 +70,6 @@ export const LUAT = {
   don: { so: 3, nhanGia: 1.5, sao: 0.2 }, // thưởng = giá thuốc × số lọ × nhanGia, giao xong +sao
   // Minigame khuấy nồi: 3 lượt bấm, mỗi lượt trúng giữa +4, trúng vùng +2; tổng kéo tỉ lệ tốt tối đa 10%
   khuay: { luot: 3, giua: 4, vung: 2, toiDa: 10 },
+  // Ruộng sau chòi (số nháp, chờ Clair duyệt): luống thứ k mua (k = số luống đã mua, từ 0) giá giaDau + them × k
+  dat: { so: 16, giaDau: 60, them: 30 },
 };
