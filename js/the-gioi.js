@@ -1,6 +1,7 @@
 // Luật Đợt 1: vườn lớn theo phút thật, lò chế theo độ lệch, khách tới tiệm. Mọi thay đổi ván đi qua sua() của luu.js.
 import { van, sua } from "./luu.js";
-import { CAY, THUOC, THU_TU_THUOC, BUN, BANG_LECH, NOI, KHACH, LUAT } from "./du-lieu.js";
+import { CAY, THUOC, THU_TU_THUOC, BUN, BANG_LECH, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
+import { taoNgauNhien } from "./ngau-nhien.js";
 
 const PHUT = 60000;
 const nha = () => van().nha;
@@ -86,36 +87,37 @@ export function ganNhat(dem) {
   }
   return tot;
 }
-export function tiLe(lech, coQuy) {
+// keo = phần trăm kéo thêm từ minigame khuấy nồi (0–10). Nồi noNua: nổ giảm một nửa, phần bớt sang hỏng.
+export function tiLe(lech, coQuy, keo = 0, noi = noiDang()) {
   const ti = [...BANG_LECH.find((b) => lech <= b.toi).ti];
-  if (coQuy) {
-    // kéo về phía tốt: lấy từ nổ trước, rồi tới hỏng
-    let k = LUAT.quyKeo;
-    const a = Math.min(k, ti[2]); ti[2] -= a; k -= a;
-    const b = Math.min(k, ti[1]); ti[1] -= b;
-    ti[0] += a + b;
-  }
+  // kéo về phía tốt: lấy từ nổ trước, rồi tới hỏng
+  let k = (coQuy ? LUAT.quyKeo : 0) + Math.min(LUAT.khuay.toiDa, keo);
+  const a = Math.min(k, ti[2]); ti[2] -= a; k -= a;
+  const b = Math.min(k, ti[1]); ti[1] -= b;
+  ti[0] += a + b;
+  if (noi.noNua) { const n = Math.floor(ti[2] / 2); ti[2] -= n; ti[1] += n; }
   return ti;
 }
 // Nấu. chon = [{ id, quy }] từng ô đã bỏ. Trả về { kq: "dung"|"hong"|"no", thuoc, lech, ti }
-export function nau(chon) {
+export function nau(chon, keo = 0) {
   const n = nha();
   if (n.lo.vo || !chon.length) return null;
   const dem = {};
   let coQuy = false;
   for (const c of chon) { dem[c.id] = (dem[c.id] || 0) + 1; if (c.quy) coQuy = true; }
   const { id, lech } = ganNhat(dem);
-  const ti = tiLe(lech, coQuy);
+  const ti = tiLe(lech, coQuy, keo);
+  const so = noiDang().doi ? 2 : 1;
   const r = Math.random() * 100;
   const kq = r < ti[0] ? "dung" : r < ti[0] + ti[1] ? "hong" : "no";
   sua((v) => {
     const k = v.nha.kho;
     for (const c of chon) if (c.id !== "nuoc") k.nl[c.id][c.quy ? "q" : "t"]--;
-    if (kq === "dung") { k.thuoc[id] = (k.thuoc[id] || 0) + 1; v.nha.congThuc[id] = (v.nha.congThuc[id] || 0) + 1; }
-    else if (kq === "hong") k.bun++;
+    if (kq === "dung") { k.thuoc[id] = (k.thuoc[id] || 0) + so; v.nha.congThuc[id] = (v.nha.congThuc[id] || 0) + 1; }
+    else if (kq === "hong") k.bun += so;
     else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
   });
-  return { kq, thuoc: id, lech, ti };
+  return { kq, thuoc: id, lech, ti, so };
 }
 export function suaLo() {
   const n = nha(), noi = noiDang();
@@ -123,9 +125,11 @@ export function suaLo() {
   sua((v) => { v.nha.xu -= noi.sua; v.nha.lo.vo = false; v.nha.lo.ben = noi.ben; });
   return true;
 }
+// Nồi đời kế tiếp có thể mua (null = đã có đời cao nhất)
+export const noiKe = () => THU_TU_NOI[THU_TU_NOI.indexOf(nha().lo.loai) + 1] || null;
 export function muaNoi(loai) {
   const n = nha(), noi = NOI[loai];
-  if (n.lo.loai === loai || n.xu < noi.gia) return false;
+  if (loai !== noiKe() || n.xu < noi.gia) return false;
   sua((v) => { v.nha.xu -= noi.gia; v.nha.lo = { loai, ben: noi.ben, vo: false }; });
   return true;
 }
@@ -188,4 +192,39 @@ export function banBun() {
   if (!nha().kho.bun) return 0;
   sua((v) => { v.nha.kho.bun--; v.nha.xu += BUN.gia; });
   return BUN.gia;
+}
+
+// ---------- bảng đơn đặt trước ----------
+// Mỗi ngày 3 đơn lớn, sinh theo hạt giống = ngày (cùng ngày mở lại game vẫn ra đúng 3 đơn đó).
+const ngayNay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export function donHomNay() {
+  const ngay = ngayNay();
+  if (nha().donDat.ngay !== ngay) {
+    const r = taoNgauNhien(Number(ngay.replace(/-/g, "")));
+    const con = [...THU_TU_THUOC], ds = [];
+    for (let k = 0; k < LUAT.don.so; k++) {
+      const thuoc = con.splice(Math.floor(r() * con.length), 1)[0];
+      const gia = THUOC[thuoc].gia;
+      const so = gia < 40 ? r.so(4, 6) : gia < 90 ? r.so(2, 4) : r.so(2, 3); // thuốc rẻ đặt nhiều lọ
+      ds.push({ thuoc, so, thuong: Math.round(gia * so * LUAT.don.nhanGia), xong: false });
+    }
+    sua((v) => { v.nha.donDat = { ngay, ds }; });
+  }
+  return nha().donDat.ds;
+}
+export function giaoDon(i) {
+  const d = donHomNay()[i], kho = nha().kho;
+  if (!d || d.xong || (kho.thuoc[d.thuoc] || 0) < d.so) return null;
+  sua((v) => {
+    v.nha.kho.thuoc[d.thuoc] -= d.so;
+    v.nha.donDat.ds[i].xong = true;
+    v.nha.xu += d.thuong;
+    v.nha.sao = Math.min(5, +(v.nha.sao + LUAT.don.sao).toFixed(1));
+  });
+  return d;
+}
+// giờ còn lại tới hết ngày (ms)
+export function conTrongNgay() {
+  const d = new Date(); const mai = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  return mai - d;
 }

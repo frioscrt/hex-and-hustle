@@ -44,7 +44,8 @@ BANG_TO = {
                         nhom=[["qua", "qua-chop", "qua-keu"], ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]]),
     # Đợt 1 (13/12): tờ C cây 6 × (mẫu + 4 giai đoạn), tờ D icon nguyên liệu/thuốc, tờ E khách 3 × (mặt + 3 dáng)
     # giu_lo: không xoá lỗ nền kín; lo_nho: chỉ xoá lỗ kín từ chừng này điểm ảnh trở lên (đốm sáng trên mũ nấm, lá sen gần màu nền xám)
-    "cay": dict(nguon="dot-1/to-c-cay.png", ra="cay", giu_lo=True, lo_nho=150,
+    # xoa_quang: bỏ quầng sáng ấm nhạt sau cành (vệt xám trong game) ở cây chín; không dùng cho nấm/sen vì ăn mất đốm trắng, cánh sen
+    "cay": dict(nguon="dot-1/to-c-cay.png", ra="cay", giu_lo=True, lo_nho=150, xoa_quang={"co-3", "gai-3"},
                 o=[f"{c}-{g}" for c in ["nam", "co", "rong", "gai", "ot", "sen"] for g in ["mau", "0", "1", "2", "3"]]),
     "icon": dict(nguon="dot-1/to-d-icon.png", ra="icon", gop_dong=True, giu_lo=True,
                  o=["nam", "co", "rong", "gai", "ot", "sen", "nuoc",
@@ -154,6 +155,19 @@ def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True, lo_nho
     return out
 
 
+def xoa_quang(img):
+    """Bỏ mảng sáng nhạt, ngả ấm, ít màu (quầng sáng vẽ sau cành cây chín) từ 25 điểm ảnh trở lên."""
+    rgb = img[..., :3].astype(int); op = img[..., 3] > 0
+    sat = rgb.max(2) - rgb.min(2); l = rgb.mean(2)
+    c = op & (sat < 55) & (l > 150) & (l < 240) & (rgb[..., 0] - rgb[..., 2] > 8)
+    lb, n = nd.label(c)
+    if n:
+        to = nd.sum(np.ones_like(lb), lb, range(1, n + 1)) >= 25
+        bo = np.isin(lb, np.where(to)[0] + 1)
+        img = img.copy(); img[bo, 3] = 0; img[bo, :3] = VIEN
+    return img
+
+
 def ngon_lua(a):
     """Chỉ ngọn lửa (bỏ vòng đá, củi, quầng sáng nhạt): điểm cam/vàng rực + viền tối sát nó, phía trên mép đá."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -248,6 +262,7 @@ def cat_to(ten, cfg):
         if k in cfg.get("chi_lua", ()): giu &= ngon_lua(a[y0:y1, x0:x1])
         mem = k in cfg.get("mem", ())
         img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=cfg.get("lo_nho", 0), nhe=nhe, bong=not mem)
+        if k in cfg.get("xoa_quang", ()): img = xoa_quang(img)
         bx0, by0, bx1, by1 = sat_hop(img)
         anh[k] = img[by0:by1, bx0:bx1]
     meta = {}

@@ -2,6 +2,7 @@
 // Đợt 1: bấm nồi = mở bảng chế thuốc. Nổ lò: nồi vỡ, phù thủy mặt đen, khói 3 giây. Nồi đất vỡ thì phải trả tiền sửa.
 import { veHinh } from "../hinh.js";
 import { van } from "../luu.js";
+import { NOI } from "../du-lieu.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { moLo } from "../bang.js";
 import { t as chu } from "../chu.js";
@@ -20,7 +21,7 @@ export function khungQua(t, cham) {
 function sauKhiNau(kq, c, v) {
   if (!kq) return;
   const ten = chu("thuoc." + kq.thuoc);
-  if (kq.kq === "dung") { bay = { id: kq.thuoc, tu: performance.now() }; c.bong(v, chu("bao.ra-thuoc").replace("{thuoc}", ten)); }
+  if (kq.kq === "dung") { bay = { id: kq.thuoc, tu: performance.now() }; c.bong(v, chu("bao.ra-thuoc").replace("{thuoc}", (kq.so > 1 ? kq.so + " " : "") + ten)); }
   else if (kq.kq === "hong") { bay = { id: "bun", tu: performance.now() }; c.bong(v, chu("bao.hong")); }
   else { c.no(); c.bong(v, chu(van().nha.lo.vo ? "bao.no-vo" : "bao.no")); }
   c.capNhat();
@@ -29,7 +30,7 @@ function sauKhiNau(kq, c, v) {
 export default {
   id: "lo",
   nen: "lo",
-  tai: [[NL, ["noi-dat-soi1", "noi-dat-soi2", "noi-dat-vo", "noi-sat", "lua2", "lua3", "hoi1", "hoi2", "hoi3", "no1", "no2", "no3", "khoi"]], [QB, ["qua", "qua-chop", "qua-keu"]], NHOM_ICON],
+  tai: [[NL, ["noi-dat-soi1", "noi-dat-soi2", "noi-dat-vo", "noi-sat", "vac-dong", "noi-da-den", "chao-hon", "lua2", "lua3", "hoi1", "hoi2", "hoi3", "no1", "no2", "no3", "khoi"]], [QB, ["qua", "qua-chop", "qua-keu"]], NHOM_ICON],
   phuThuy: { x: 548, y: 772, kieu: "khuay" },
   ve(g, t, cham, no) {
     // ánh lửa hắt lên sàn
@@ -45,7 +46,8 @@ export default {
     if (no.dang || lo.vo) {
       veHinh(g, NL, "noi-dat-vo", NX, NY + 8, 1.0);
     } else {
-      if (lo.loai === "sat") veHinh(g, NL, "noi-sat", NX, NY - 6, 0.95);
+      // nồi đời sau: hình tĩnh, sủi nhẹ bằng cách nhún 1–2 điểm ảnh
+      if (lo.loai !== "dat") veHinh(g, NL, NOI[lo.loai].hinh, NX, NY - 6 + (Math.floor(t / 420) % 2), lo.loai === "chao-hon" ? 0.85 : 0.95);
       else veHinh(g, NL, Math.floor(t / 420) % 2 ? "noi-dat-soi2" : "noi-dat-soi1", NX, NY - 10, 1.12);
       veHinh(g, NL, lua(1), NX + 6, NY + 22, 0.7);
       // hơi bốc lên, đổi 3 khung, mờ dần

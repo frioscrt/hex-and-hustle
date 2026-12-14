@@ -12,10 +12,13 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   5. ✅ `CLAUDE.md` repo đã sửa. **Còn:** sửa mục Đồ họa trong tài liệu thiết kế (Claude Doc) theo luật mới.
 - [ ] 13/12 · Clair xem bản ảnh mới (PR bước 2–3): vị trí phù thủy/nồi/quạ/bù nhìn, cỡ phù thủy, lửa hai bên nồi, nổ lò, ô lưới sân trận. Chưa kiểm trên iPhone thật.
 - [ ] 13/12 · Clair duyệt bản nháp Đợt 1: tên 6 cây, 8 thuốc (công thức %), giá, 3 kiểu khách và câu thoại (`js/du-lieu.js` + `js/chu.js`); nhịp chơi (tiền đầu 40, cây 2–30 phút).
-- [ ] 13/12 · Phần Đợt 1 chưa làm: minigame khuấy nồi (tuỳ chọn, có nút bỏ qua), bảng 3 đơn đặt trước, lái buôn hạt 3 loại/ngày, mua thêm đất (3×3 → 8×8), nồi đời 3+ (Vạc Đồng…).
+- [ ] 13/12 · Phần Đợt 1 còn lại: **lái buôn hạt** (chờ Clair chốt luật + gửi tờ F trong `thiet-ke/prompt-dot-1.md`; tớ đề xuất: 3 hạt cơ bản Nấm/Cỏ/Rong vẫn mua ở luống, 3 hạt hiếm Gai/Ớt/Sen chỉ mua được từ lái buôn, mỗi ngày bày 3 loại) và **mua thêm đất**: Clair chốt 13/12 thêm cảnh **Ruộng sau chòi** 16 luống (4×4), luống chưa mua phủ cỏ dại, mua từng luống để dọn, tổng 25 ô (bỏ mốc 8×8). Prompt ở `thiet-ke/prompt-canh.md` mục Cảnh 6; chờ Clair gửi ảnh rồi làm.
+- [ ] 13/12 · Clair duyệt số nháp mới: giá nồi (Vạc Đồng 700, Lò Đá Đen 1800, Chảo Linh Hồn 4500), đơn đặt trước (trả gấp rưỡi, +0.2 sao), minigame (3 lượt, tối đa +10%).
 - [ ] 12/12 · Clair xem bản Đợt 0: có giữ thanh chuyển nhanh 5 nút dưới màn hình không, hay chỉ bấm đồ vật trong cảnh.
 
 ## Bàn giao gần nhất
+
+- 13/12 tối muộn · Làm thêm phần Đợt 1 (nhánh `claude/project-thread-fzxdck`). Ván lên phiên bản 3 (thêm `donDat`). **Nồi đời 3+**: mua lần lượt Sắt → Vạc Đồng → Lò Đá Đen → Chảo Linh Hồn trong bảng Lò, điểm riêng cộng dồn (Vạc Đồng hiện số ô từng loại; Lò Đá Đen 20 ô, ra 2 lọ; Chảo Linh Hồn nổ giảm nửa, phần bớt sang hỏng); hình nồi vẽ trong cảnh Lò. **Minigame khuấy nồi**: bấm Nấu → que chạy qua lại, 3 lượt bấm trúng vùng vàng (giữa +4, vùng +2), kéo tốt tối đa 10%, nút Bỏ qua; đóng bảng giữa chừng thì không nấu, không mất nguyên liệu. **Bảng đơn đặt trước**: bấm tờ giấy trên tường Tiệm, 3 đơn/ngày theo hạt giống ngày, chấm vàng ghi số đơn chưa giao. Sửa vệt xám Cỏ Ngáp/Dây Gai chín (`xoa_quang` trong `cat.py`). Dấu giận đỏ của khách thực ra vẫn có trong hình và hiện trong game (đã kiểm), không cần sửa. Kiểm Playwright máy tính + iPhone ngang/dọc, ván cũ phiên bản 2 nâng cấp được, không lỗi. Chưa làm: lái buôn, mua đất (chờ Clair).
 
 - 13/12 tối · Clair gửi 3 tờ C/D/E, đạt, lưu `thiet-ke/tham-khao/dot-1/`. `cat.py` thêm tờ `cay`, `icon`, `khach` (nhãn hai dòng/gạch nối gộp được, chỉ xoá lỗ nền kín to để giữ đốm sáng trên nấm). Đã bỏ hết hình tạm (`js/hinh-tam.js` xoá, thay bằng `js/hinh-vat.js`). Vườn: 1 cây/luống theo 4 giai đoạn, chín thì nhún. Tiệm: khách thật, mỗi khách giữ chỗ đứng cố định (`cho` 0–2), giao xong cười rồi đi ra cửa, bị bắt/mời về thì giận. Bảng khách có mặt khách. Còn sót: vài vệt xám nhỏ giữa cành Cỏ Ngáp/Dây Gai chín; dáng "giận" có dấu giận bị bỏ (chi_than).
 
@@ -33,6 +36,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đã bác
 
+- 13/12 · Mua đất kiểu nhiều mảnh trên cùng nền Vườn, hoặc bỏ mua đất thay bằng nâng cấp luống · Clair chọn thêm cảnh Ruộng sau chòi.
 - 13/12 · Vẽ lại nhân vật bằng pixel code (khung 320×180, nhân vật 48 điểm ảnh) · Clair thấy xấu, chuyển sang dùng thẳng hình ChatGPT.
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 

@@ -3,7 +3,8 @@
 import { nen, veHinh } from "../hinh.js";
 import { van } from "../luu.js";
 import { NHOM_KHACH, NHOM_ICON } from "../hinh-vat.js";
-import { moKhach } from "../bang.js";
+import { moKhach, moDonDat } from "../bang.js";
+import { donHomNay } from "../the-gioi.js";
 import { KHACH } from "../du-lieu.js";
 import { t as chu } from "../chu.js";
 
@@ -18,6 +19,16 @@ export default {
   nen: "tiem",
   tai: [NHOM_KHACH, NHOM_ICON],
   phuThuy: { x: 760, y: 500, kieu: "dua" },
+  ve(g, t) {
+    // bảng đơn đặt trước: chấm vàng ghi số đơn chưa giao hôm nay
+    const con = donHomNay().filter((d) => !d.xong).length;
+    if (!con) return;
+    const x = 1246, y = 78 + Math.sin(t / 300) * 3;
+    g.fillStyle = "#1c1426"; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill();
+    g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill();
+    g.fillStyle = "#1c1426"; g.font = "26px Tiny5, monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(String(con), x, y + 1);
+  },
   truoc(g, t) {
     const im = nen("tiem");
     if (im.complete) g.drawImage(im, 280, QUAY_Y, 995, 250, 280, QUAY_Y, 995, 250);
@@ -51,6 +62,7 @@ export default {
     return van().nha.khach.map((k, i) => ({ khoa: "khach." + k.kieu, x: CHO[k.cho ?? i] - 110, y: CHAN - 390, w: 220, h: 390, khach: k.id, lam: true }));
   },
   lam(v, c) {
+    if (v.don) return moDonDat(c.capNhat);
     const ds = van().nha.khach, i = ds.findIndex((x) => x.id === v.khach);
     const k = ds[i];
     if (!k) return;
@@ -68,7 +80,7 @@ export default {
     { khoa: "vat.cua-vuon", x: 40, y: 30, w: 250, h: 550, toi: "vuon" },
     { khoa: "vat.vao-lo", x: 1300, y: 30, w: 225, h: 530, toi: "lo" },
     { khoa: "vat.ban-do-tuong", x: 870, y: 80, w: 255, h: 225, toi: "ban-do" },
-    { khoa: "vat.bang-don", x: 1140, y: 65, w: 118, h: 190, bao: "bao.dot-sau" },
+    { khoa: "vat.bang-don", x: 1140, y: 65, w: 118, h: 190, don: true, lam: true },
     { khoa: "vat.ke-thuoc", x: 420, y: 20, w: 420, h: 400, tui: true },
     { khoa: "vat.chuong", x: 480, y: 400, w: 75, h: 72, noi: "noi.chuong" },
   ],
