@@ -25,6 +25,11 @@ const CHU = {
     "chon.tieu-de": "Chọn ngôn ngữ / Choose language",
     xoay: "Xoay ngang để chơi đẹp hơn",
     "dang-tai": "Đang mở chòi…",
+    // ---- Âm thanh ----
+    "nut.am": "Tiếng", "bang.am": "Âm thanh", "am.nhac": "Nhạc nền", "am.hieu-ung": "Hiệu ứng",
+    "am.tat": "Tắt hết tiếng", "am.bat": "Bật tiếng", "am.thu": "Nghe thử",
+    "am.goi": "Nhạc tự chạy khi cậu chạm vào game lần đầu.",
+    "am.iphone": "iPhone/iPad không nghe gì? Gạt nút im lặng bên hông máy lên (tắt chế độ im lặng) rồi chạm lại vào game.",
     // ---- Đợt 1 ----
     "hud.xu": "Xu Vàng", "hud.sao": "Sao tiệm", "nut.tui": "Túi",
     "cay.nam": "Nấm Mốc Tím", "cay.co": "Cỏ Ngáp", "cay.rong": "Rong Đêm", "cay.gai": "Dây Gai", "cay.ot": "Ớt Than", "cay.sen": "Sen Băng",
@@ -96,6 +101,11 @@ const CHU = {
     "chon.tieu-de": "Chọn ngôn ngữ / Choose language",
     xoay: "Turn your phone sideways for a bigger view",
     "dang-tai": "Opening the hut…",
+    // ---- Sound ----
+    "nut.am": "Sound", "bang.am": "Sound", "am.nhac": "Music", "am.hieu-ung": "Effects",
+    "am.tat": "Mute all", "am.bat": "Unmute", "am.thu": "Test",
+    "am.goi": "Music starts after your first tap in the game.",
+    "am.iphone": "No sound on iPhone/iPad? Flip the silent switch on the side off, then tap the game again.",
     // ---- Phase 1 ----
     "hud.xu": "Gold", "hud.sao": "Shop stars", "nut.tui": "Bag",
     "cay.nam": "Violet Mold Cap", "cay.co": "Yawngrass", "cay.rong": "Nightweed", "cay.gai": "Thornvine", "cay.ot": "Coal Pepper", "cay.sen": "Frost Lotus",

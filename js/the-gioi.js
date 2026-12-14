@@ -2,6 +2,7 @@
 import { van, sua } from "./luu.js";
 import { CAY, THUOC, THU_TU_THUOC, BUN, BANG_LECH, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
+import { phat } from "./am-thanh.js";
 
 const PHUT = 60000;
 const nha = () => van().nha;
@@ -32,12 +33,14 @@ export function gieo(i, cay) {
     if (hiem) v.nha.kho.hat[cay]--; else v.nha.xu -= CAY[cay].gia;
     v.nha.vuon[i] = { cay, gieo: Date.now(), tienDo: 0, luc: Date.now(), uot: false };
   });
+  phat("gieo");
   return true;
 }
 export function tuoi(i) {
   const o = nha().vuon[i];
   if (!o || o.uot) return false;
   sua((v) => { const x = v.nha.vuon[i]; tinhLuong(x, Date.now()); x.uot = true; });
+  phat("tuoi");
   return true;
 }
 // Thu: 1–3 nguyên liệu, mỗi cái có tỉ lệ nhỏ ra bản Quý
@@ -52,6 +55,7 @@ export function thu(i) {
     const nl = (v.nha.kho.nl[tr.cay] ??= { t: 0, q: 0 });
     nl.t += so - quy; nl.q += quy;
   });
+  phat(quy ? "quy" : "thu");
   return { cay: tr.cay, so, quy };
 }
 
@@ -64,6 +68,7 @@ export function muaDat(j) {
   const n = nha(), gia = giaDat();
   if (n.datMua[j] || n.xu < gia) return false;
   sua((v) => { v.nha.xu -= gia; v.nha.datMua[j] = true; });
+  phat("don-dat");
   return true;
 }
 
@@ -84,6 +89,7 @@ export function muaHat(id) {
   const con = hangLaiBuon(), gia = CAY[id].gia;
   if (!(con[id] > 0) || nha().xu < gia) return false;
   sua((v) => { v.nha.xu -= gia; v.nha.laiBuon.con[id]--; v.nha.kho.hat[id] = (v.nha.kho.hat[id] || 0) + 1; });
+  phat("tra");
   return true;
 }
 
@@ -94,6 +100,7 @@ export function banNL(id, quy = false) {
   if (!x || !(quy ? x.q : x.t)) return 0;
   const gia = CAY[id].ban * (quy ? 3 : 1);
   sua((v) => { v.nha.kho.nl[id][quy ? "q" : "t"]--; v.nha.xu += gia; });
+  phat("xu");
   return gia;
 }
 
@@ -155,12 +162,14 @@ export function nau(chon, keo = 0) {
     else if (kq === "hong") k.bun += so;
     else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
   });
+  phat(kq === "dung" ? "nau-dung" : kq === "hong" ? "nau-hong" : "no");
   return { kq, thuoc: id, lech, ti, so };
 }
 export function suaLo() {
   const n = nha(), noi = noiDang();
   if (!n.lo.vo || n.xu < noi.sua) return false;
   sua((v) => { v.nha.xu -= noi.sua; v.nha.lo.vo = false; v.nha.lo.ben = noi.ben; });
+  phat("sua");
   return true;
 }
 // Nồi đời kế tiếp có thể mua (null = đã có đời cao nhất)
@@ -169,6 +178,7 @@ export function muaNoi(loai) {
   const n = nha(), noi = NOI[loai];
   if (loai !== noiKe() || n.xu < noi.gia) return false;
   sua((v) => { v.nha.xu -= noi.gia; v.nha.lo = { loai, ben: noi.ben, vo: false }; });
+  phat("mua");
   return true;
 }
 
@@ -201,6 +211,7 @@ export function nhipTiem(bay = Date.now()) {
       v.nha.khachSau = bay + ngau(...LUAT.khachCach) * 1000;
     }
   });
+  if (toi) phat("khach-toi"); else if (di.length) phat("khach-di");
   return { di, toi };
 }
 export const giaBan = (k) => Math.round(THUOC[k.muon].gia * KHACH[k.kieu].he);
@@ -221,14 +232,17 @@ export function giao(khachId, lua = false) {
     v.nha.sao = Math.min(5, Math.max(1, +(v.nha.sao + (bit ? -0.5 : lua ? 0 : 0.1)).toFixed(1)));
     if (v.nha.khachSau > Date.now() + 15000) v.nha.khachSau = Date.now() + 15000; // quầy trống thì khách sau tới sớm hơn
   });
+  phat(bit ? "bi-bat" : "xu-to");
   return { gia, bo, bit, lua };
 }
 export function duoi(khachId) {
   sua((v) => { v.nha.khach = v.nha.khach.filter((x) => x.id !== khachId); });
+  phat("khach-di");
 }
 export function banBun() {
   if (!nha().kho.bun) return 0;
   sua((v) => { v.nha.kho.bun--; v.nha.xu += BUN.gia; });
+  phat("xu");
   return BUN.gia;
 }
 
@@ -259,6 +273,7 @@ export function giaoDon(i) {
     v.nha.xu += d.thuong;
     v.nha.sao = Math.min(5, +(v.nha.sao + LUAT.don.sao).toFixed(1));
   });
+  phat("don-xong");
   return d;
 }
 // giờ còn lại tới hết ngày (ms)

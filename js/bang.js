@@ -5,6 +5,7 @@ import { CAY, THU_TU_CAY, THUOC, THU_TU_THUOC, NOI, KHACH, NUOC, BUN, LUAT } fro
 import { anhNL, anhThuoc, anhXu } from "./hinh-vat.js";
 import * as TG from "./the-gioi.js";
 import { PHU_THUY } from "./phu-thuy.js";
+import { phat } from "./am-thanh.js";
 
 const $ = (s) => document.querySelector(s);
 const nha = () => van().nha;
@@ -28,6 +29,7 @@ export const fmtPhut = (ms) => {
 export function moBang(tieu, noiDung, dong) {
   tieuDe.textContent = tieu;
   than.replaceChildren(...[].concat(noiDung));
+  if (bang.hidden) phat("mo");
   bang.hidden = false;
   khiDong = dong || null;
 }
@@ -37,8 +39,8 @@ export function dongBang() {
   const f = khiDong; khiDong = null; f?.();
 }
 export const dangMo = () => !bang.hidden;
-$("#bang-dong").addEventListener("click", dongBang);
-bang.addEventListener("pointerdown", (e) => { if (e.target === bang) dongBang(); });
+$("#bang-dong").addEventListener("click", () => { phat("dong"); dongBang(); });
+bang.addEventListener("pointerdown", (e) => { if (e.target === bang) { phat("dong"); dongBang(); } });
 
 // ---------- chọn hạt để gieo ----------
 export function chonHat(i, xong) {
@@ -255,6 +257,7 @@ function moKhuay(mau, xong) {
     keo += kq === "giua" ? L.giua : kq === "vung" ? L.vung : 0;
     bao.textContent = chu("khuay." + kq);
     bao.className = "khuay-bao " + kq;
+    phat("khuay-" + kq);
     noi.classList.remove("xoay"); void noi.offsetWidth; noi.classList.add("xoay");
     luot++;
     if (luot >= L.luot) {
@@ -333,6 +336,7 @@ export function moKhach(k, xong, capNhat) {
   if (!co) khoi.push(el("p", "goi-y", chu("goi.chua-co-thuoc")));
   if (n.kho.bun) khoi.push(el("p", "goi-y nho", chu("goi.lua").replace("{p}", Math.round(LUAT.bitLua * 100))));
   moBang(chu("khach." + k.kieu), khoi);
+  phat("khach", { "dan-lang": 1, linh: 0.8, "quy-toc": 1.3 }[k.kieu] || 1);
 }
 
 // ---------- chọn phù thủy + đặt tên (đầu game) ----------
