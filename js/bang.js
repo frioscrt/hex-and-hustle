@@ -44,13 +44,42 @@ bang.addEventListener("pointerdown", (e) => { if (e.target === bang) dongBang();
 export function chonHat(i, xong) {
   const ds = el("div", "luoi-chon");
   for (const id of THU_TU_CAY) {
-    const c = CAY[id], du = nha().xu >= c.gia;
-    const b = el("button", "o-chon" + (du ? "" : " het"), img(anhNL(id)), el("b", "", chu("cay." + id)), el("small", "", `${c.phut} ${chu("don.phut")}`), xu(c.gia));
+    // hạt hiếm: gieo bằng gói mua ở lái buôn (hiện số gói), hạt thường: trả xu ngay ở luống
+    const c = CAY[id], hiem = TG.laHatHiem(id), du = hiem ? TG.soHat(id) > 0 : nha().xu >= c.gia;
+    const b = el("button", "o-chon" + (du ? "" : " het"), img(anhNL(id)), el("b", "", chu("cay." + id)), el("small", "", `${c.phut} ${chu("don.phut")}`),
+      hiem ? el("span", "xu", (du ? chu("hat.goi") : chu("hat.lai-buon")) + (du ? " ×" + TG.soHat(id) : "")) : xu(c.gia));
     b.disabled = !du;
     b.addEventListener("click", () => { if (TG.gieo(i, id)) { dongBang(); xong?.(id); } });
     ds.append(b);
   }
   moBang(chu("bang.gieo"), [el("p", "goi-y", chu("goi.gieo")), ds]);
+}
+
+// ---------- mua luống cỏ dại ở Ruộng ----------
+export function muaDat(j, xong) {
+  const gia = TG.giaDat(), du = nha().xu >= gia;
+  moBang(chu("bang.dat"), [
+    el("div", "mua-noi", el("div", "dong", Object.assign(new Image(), { src: "hinh/do/ruong/co-dai.png", alt: "", className: "anh-noi" }),
+      el("span", "ten", chu("dat.mo-ta"), el("br"), el("small", "", chu("dat.da-mua").replace("{so}", TG.soDatDaMua()).replace("{tong}", LUAT.dat.so))),
+      nut([chu("nut.don") + " ", xu(gia)], () => { if (TG.muaDat(j)) { dongBang(); xong?.(); } }, du ? "" : "tat"))),
+    el("p", "goi-y", chu(du ? "goi.dat" : "goi.het-tien")),
+  ]);
+}
+
+// ---------- lái buôn hạt ----------
+export function moLaiBuon(capNhat, khiMua) {
+  const ve = () => {
+    const con = TG.hangLaiBuon(), n = nha(), ds = el("div", "danh-sach");
+    for (const id of LUAT.laiBuon.hiem) {
+      const gia = CAY[id].gia, so = con[id] || 0;
+      ds.append(el("div", "dong", img(anhNL(id)),
+        el("span", "ten", chu("cay." + id), el("br"), el("small", "", chu("lb.con").replace("{so}", so) + " · " + chu("hat.goi") + " ×" + TG.soHat(id))),
+        nut([chu("nut.mua") + " ", xu(gia)], () => { if (TG.muaHat(id)) { ve(); capNhat(); khiMua?.(); } }, "nho" + (so > 0 && n.xu >= gia ? "" : " tat"))));
+    }
+    than.replaceChildren(el("p", "goi-y", chu("lb.goi")), ds, el("p", "goi-y nho", chu("lb.mai")));
+  };
+  moBang(chu("bang.lai-buon"), []);
+  ve();
 }
 
 // ---------- túi đồ + chợ ----------

@@ -13,7 +13,7 @@ img{display:block} figcaption{margin-top:2px;color:#b8a8d0}
 <div id="o"></div>
 <script type="module">
 import { PHU_THUY } from "./js/phu-thuy.js";
-const nhom = [...PHU_THUY.map((t) => "phu-thuy/" + t), "do/noi-lua", "do/qua-bu-nhin", "cay", "icon", "khach"];
+const nhom = [...PHU_THUY.map((t) => "phu-thuy/" + t), "do/noi-lua", "do/qua-bu-nhin", "do/ruong", "cay", "icon", "khach"];
 const o = document.getElementById("o");
 for (const n of nhom) {
   const k = await (await fetch(`hinh/${n}/khung.json`)).json();

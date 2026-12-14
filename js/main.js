@@ -9,11 +9,12 @@ import lo from "./canh/lo.js";
 import tiem from "./canh/tiem.js";
 import banDo from "./canh/ban-do.js";
 import tran from "./canh/tran.js";
+import ruong from "./canh/ruong.js";
 import { moTui, chonPhuThuy } from "./bang.js";
 import { nhipTiem } from "./the-gioi.js";
 import { anhXu } from "./hinh-vat.js";
 
-const CANH = { vuon, lo, tiem, "ban-do": banDo, tran };
+const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong };
 const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
 
 const $ = (s) => document.querySelector(s);
