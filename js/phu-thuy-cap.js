@@ -2,7 +2,7 @@
 // Ván: nha.pt = { cap, kn, diemSk, sk: { "mua-lua": 1 }, do: { mu: 0 } } (do[id] = bậc nâng; chưa có thì không có khoá).
 import { van, sua } from "./luu.js";
 import { CAP, CHI_SO_DAU, NHIP_PHEP, moiCap, DO, THU_TU_DO, NANG_TOI_DA, giaNang, SK_CAP, SK_TOI_DA, SK_CHUA_MO, canCap, LC } from "./pt-du-lieu.js";
-import { QUAN, THU_TU_QUAN, DICH, SKILL } from "./tran-du-lieu.js";
+import { QUAN, QUAN_SAN, DICH, SKILL } from "./tran-du-lieu.js";
 import { phat } from "./am-thanh.js";
 
 const pt = () => van().nha.pt;
@@ -111,7 +111,10 @@ export function skTran(p = pt()) {
 const lcQuan = (m) => m.mau * LC.mau + (m.cong || m.hoi || 0) * LC.cong;
 export function lucChienTa(p = pt()) {
   const c = chiSo(p);
-  const tb = THU_TU_QUAN.reduce((a, l) => a + lcQuan(QUAN[l]), 0) / THU_TU_QUAN.length;
+  // trung bình các thuộc hạ trong đội hình đang mang (Đợt 3); ván chưa có đội hình thì lấy 3 quân có sẵn
+  const doi = (van().thanh?.doiHinh || []).filter((l) => QUAN[l]);
+  const ds = doi.length ? doi : QUAN_SAN;
+  const tb = ds.reduce((a, l) => a + lcQuan(QUAN[l]), 0) / ds.length;
   return Math.round(c.mau * LC.mau + c.phep * LC.phep + c.giap * LC.giap + c.toc * LC.toc + tb * CAP.quan(p.cap));
 }
 export function lucChienTran(tran) {

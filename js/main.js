@@ -16,6 +16,8 @@ import { anhXu } from "./hinh-vat.js";
 import { phat, nhacCanh } from "./am-thanh.js";
 import { moBangAm, veNutAm } from "./bang-am.js";
 import { moBangPT } from "./bang-pt.js";
+import { moBangTH } from "./bang-th.js";
+import { coQua } from "./trieu-hoi.js";
 import { capPT, diemSk, datKhiLenCap } from "./phu-thuy-cap.js";
 
 const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong };
@@ -210,6 +212,10 @@ function capNhatHud() {
   np.textContent = chu("nut.pt").replace("{n}", capPT());
   np.title = chu("hud.pt"); np.setAttribute("aria-label", chu("hud.pt"));
   np.dataset.diem = diemSk() || "";
+  // nút Thuộc hạ: chấm đỏ khi còn quà khai trương chưa nhận
+  const nt = $("#nut-th");
+  nt.textContent = chu("nut.th"); nt.title = chu("hud.th");
+  nt.dataset.diem = coQua() ? "!" : "";
   veNutAm();
   const b = nav.querySelector('[data-canh="tiem"]');
   b.dataset.khach = n.khach.length || "";
@@ -217,6 +223,7 @@ function capNhatHud() {
 $("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
 $("#nut-am").addEventListener("click", () => moBangAm());
 $("#nut-pt").addEventListener("click", () => moBangPT(capNhatHud));
+$("#nut-th").addEventListener("click", () => moBangTH(capNhatHud));
 // lên cấp: dải chữ vàng giữa màn hình vài giây
 let henCap = 0;
 datKhiLenCap(({ cap, len }) => {

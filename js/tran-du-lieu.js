@@ -11,13 +11,45 @@ export function heSo(heDanh, heBi) {
   return 1;
 }
 
-// Thuộc hạ có sẵn. gia = điểm triệu hồi để đặt; cao = chiều cao vẽ trên sân (điểm ảnh khung 1536×864).
+// Thuộc hạ. gia = điểm triệu hồi để đặt; cao = chiều cao vẽ trên sân (điểm ảnh khung 1536×864).
+// bac: "san" (có sẵn) | "R" | "SR" | "SSR" (gọi ở banner, Đợt 3). vai: chan · xa · ho-tro · vung (đánh vùng: trúng mọi địch
+// trong `tam` ô trước mặt, ở hàng mình và hai hàng kề).
+// hinhTam: loại chưa có tờ hình thì mượn hình loại khác, nhuộm theo hệ bằng LOC_HE. Có tờ rồi thì xoá hinhTam.
+// Hình 14 thuộc hạ mới: tờ N/O/P (15/12). Số của 14 thuộc hạ mới là BẢN NHÁP (Đợt 3 phiên 1).
 export const QUAN = {
-  bu: { he: "moc", vai: "chan", mau: 320, cong: 14, nhip: 1.2, gia: 2, cao: 128 },
-  nhay: { he: "lua", vai: "xa", mau: 90, cong: 22, nhip: 1.6, gia: 3, cao: 96 },
-  qua: { he: "toi", vai: "ho-tro", mau: 110, hoi: 20, nhip: 2.0, gia: 3, cao: 104 },
+  bu: { bac: "san", he: "moc", vai: "chan", mau: 320, cong: 14, nhip: 1.2, gia: 2, cao: 128 },
+  nhay: { bac: "san", he: "lua", vai: "xa", mau: 90, cong: 22, nhip: 1.6, gia: 3, cao: 96 },
+  qua: { bac: "san", he: "toi", vai: "ho-tro", mau: 110, hoi: 20, nhip: 2.0, gia: 3, cao: 104 },
+  // R
+  "ma-choi": { bac: "R", he: "sang", vai: "ho-tro", mau: 100, hoi: 18, nhip: 1.8, gia: 3, cao: 100 },
+  "nam-lun": { bac: "R", he: "moc", vai: "vung", mau: 120, cong: 11, nhip: 1.8, tam: 1.6, gia: 3, cao: 96 },
+  "ech-suong": { bac: "R", he: "nuoc", vai: "chan", mau: 340, cong: 10, nhip: 1.4, gia: 2, cao: 112 },
+  "doi-no": { bac: "R", he: "toi", vai: "xa", mau: 80, cong: 20, nhip: 1.5, gia: 3, cao: 96 },
+  // SR
+  "khong-dau": { bac: "SR", he: "lua", vai: "chan", mau: 460, cong: 18, nhip: 1.3, gia: 3, cao: 132 },
+  "buon-ran": { bac: "SR", he: "moc", vai: "ho-tro", mau: 140, hoi: 26, nhip: 1.8, gia: 3, cao: 116 },
+  "co-bang": { bac: "SR", he: "nuoc", vai: "xa", mau: 110, cong: 30, nhip: 1.6, gia: 4, cao: 120 },
+  "chuong-gio": { bac: "SR", he: "nuoc", vai: "ho-tro", mau: 120, hoi: 30, nhip: 2.0, gia: 3, cao: 100 },
+  "nen-thanh": { bac: "SR", he: "sang", vai: "vung", mau: 150, cong: 17, nhip: 1.8, tam: 1.6, gia: 4, cao: 120 },
+  // SSR
+  "hoang-hau-tro": { bac: "SSR", he: "lua", vai: "vung", mau: 220, cong: 30, nhip: 1.7, tam: 2.1, gia: 5, cao: 140 },
+  "re-co-thu": { bac: "SSR", he: "moc", vai: "chan", mau: 800, cong: 22, nhip: 1.4, gia: 5, cao: 150 },
+  "thuy-than": { bac: "SSR", he: "nuoc", vai: "ho-tro", mau: 200, hoi: 40, nhip: 2.0, gia: 5, cao: 130 },
+  "thien-su": { bac: "SSR", he: "sang", vai: "ho-tro", mau: 180, hoi: 36, nhip: 1.8, gia: 5, cao: 136 },
+  "bong-khong-ten": { bac: "SSR", he: "toi", vai: "xa", mau: 150, cong: 42, nhip: 1.5, gia: 5, cao: 130 },
 };
-export const THU_TU_QUAN = ["bu", "nhay", "qua"];
+export const THU_TU_QUAN = Object.keys(QUAN);
+export const QUAN_SAN = THU_TU_QUAN.filter((l) => QUAN[l].bac === "san");
+export const hinhQuan = (l) => QUAN[l].hinhTam || l;
+// nhuộm hình tạm của thuộc hạ theo hệ (bộ lọc canvas / CSS)
+export const LOC_HE = {
+  lua: "saturate(1.4) hue-rotate(-20deg) brightness(1.05)",
+  moc: "hue-rotate(75deg) saturate(1.1)",
+  nuoc: "hue-rotate(185deg) saturate(1.1)",
+  sang: "sepia(0.7) saturate(1.6) brightness(1.35)",
+  toi: "brightness(0.6) saturate(1.5) hue-rotate(240deg)",
+};
+export const locQuan = (l) => (QUAN[l].hinhTam ? LOC_HE[QUAN[l].he] : "none");
 
 // Quân Hội Pháp Sư. he: null = mỗi con bốc ngẫu nhiên Lửa/Mộc/Nước (vùng 1 "trộn").
 export const DICH = {
@@ -41,6 +73,8 @@ export const PT_TRAN = { mau: 300, cong: 18, nhip: 1.8 };
 
 // Điểm triệu hồi: có sẵn lúc xếp quân, hồi dần trong trận. Thẻ quân đặt giữa trận thì chờ hồi.
 export const DIEM = { dau: 8, hoi: 2.5, toiDa: 12, choThe: 4, toiDaQuan: 6 };
+// Đội hình: số loại thuộc hạ mang vào trận (thẻ trên dải trời).
+export const DOI_HINH = 5;
 
 // Vùng 1, Làng Rêm Mốc: 4 trận nhỏ + 1 trận trùm, mở lần lượt.
 // dot = các đợt địch: sau = giây chờ từ khi đợt trước bắt đầu ra; ds = [loại, số con]; cach = giây giữa hai con.

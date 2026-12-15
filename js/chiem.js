@@ -29,12 +29,15 @@ export function hatMoi() {
   return h;
 }
 
+// Đá khi đánh lại (Đợt 3, để có Đá gọi thuộc hạ): một phần năm Đá lần đầu, ít nhất 2. Số nháp.
+export const daLai = (t) => Math.max(2, Math.round(t.thuong.da * 0.2));
+
 // Thắng trận: ghi sao (giữ sao cao nhất), phát thưởng. Lần thắng đầu: đủ xu + Đá + nguyên liệu Quý; đánh lại: nửa xu.
 // KN phù thủy = số xu thưởng của lần thắng đó. Trả về { xu, da, quy: [id...], dau, chiemVung, kn, lenCap }
 export function thang(vung, i, sao, r) {
   const t = dsTran(vung)[i];
   const dau = !saoCua(vung, t.id);
-  const kq = { xu: dau ? t.thuong.xu : Math.ceil(t.thuong.xu / 2), da: dau ? t.thuong.da : 0, quy: [], dau, chiemVung: false };
+  const kq = { xu: dau ? t.thuong.xu : Math.ceil(t.thuong.xu / 2), da: dau ? t.thuong.da : daLai(t), quy: [], dau, chiemVung: false };
   kq.kn = kq.xu;
   const kho = VUNG_TRAN[vung].quy || ["nam", "co", "rong"];
   if (dau) for (let k = 0; k < t.thuong.quy; k++) kq.quy.push(r.chon(kho));
