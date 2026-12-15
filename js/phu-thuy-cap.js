@@ -121,5 +121,5 @@ export function lucChienTa(p = pt()) {
 export function lucChienTran(tran) {
   let s = 0;
   for (const d of tran.dot) for (const [loai, so] of d.ds) s += lcQuan(DICH[loai]) * so;
-  return Math.round(s * LC.dich);
+  return Math.round(s * LC.dich * (tran.manh || 1)); // Tháp Vô Tận: địch mạnh theo tầng
 }

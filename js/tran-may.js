@@ -38,6 +38,8 @@ export function taoTran(tran, hat, tui = {}, nv = {}) {
   const ptc = { ...PT_TRAN, giap: 0, ...nv.pt };
   return {
     ptc, quanToiDa: nv.quanToiDa || DIEM.toiDaQuan, skc: nv.sk || { ...SKILL }, hs: nv.hs || {},
+    // Tháp Vô Tận: địch máu x manh, đánh x manhCong (tăng chậm hơn máu)
+    manh: tran.manh || 1, manhCong: 1 + ((tran.manh || 1) - 1) * 0.5,
     tran, hat, r, t: 0, pha: "xep", gio: tran.trum ? GIO_TRAN.trum : GIO_TRAN.thuong, hetGio: false, lich: lapLich(tran, r), iLich: 0, soDot: tran.dot.length,
     diem: DIEM.dau, hoiDiem: 0, the: {}, // the[loai] = lúc thẻ dùng lại được
     quan: [], dich: [], dan: [], hieu: [], soId: 0, soChet: 0,
@@ -97,10 +99,13 @@ export function batDau(s) { if (s.pha === "xep") s.pha = "danh"; }
 
 function trung(s, bi, cong, he, laQuan) {
   if (bi.chet) return;
+  if (!laQuan && s.t < bi.quyDen) return; // trùm cuối đang quỳ đổi giai đoạn: không ăn đòn
   let sat = Math.round(cong * heSo(he, bi.he));
-  // khiên thuốc chặn trước
-  if (laQuan && bi.khien > 0 && s.t < bi.khienDen) { const c = Math.min(bi.khien, sat); bi.khien -= c; sat -= c; if (!sat) { s.hieu.push({ loai: "chan", hang: bi.hang, x: bi.cot + 0.5, luc: s.t }); return; } }
+  // khiên chặn trước (khiên thuốc của quân ta, khiên Hiệp Sĩ Mặt Trời phủ cho địch)
+  if (bi.khien > 0 && s.t < bi.khienDen) { const c = Math.min(bi.khien, sat); bi.khien -= c; sat -= c; if (!sat) { s.hieu.push({ loai: "chan", hang: bi.hang, x: laQuan ? bi.cot + 0.5 : bi.x, luc: s.t }); return; } }
   bi.mau -= sat; bi.dau = s.t;
+  // trùm cuối: máu tụt qua mốc thì quỳ rồi sang giai đoạn 2 (đòn to cũng không đánh lọt qua mốc)
+  if (!laQuan && !bi.gd2) { const gd = DICH[bi.loai].giaiDoan; if (gd && bi.mau < bi.mauMax * gd.duoi) { bi.mau = Math.max(bi.mau, Math.round(bi.mauMax * gd.duoi) - 1); doiGiaiDoan(s, bi, gd); } }
   // Lính Lò Rèn: máu xuống thấp thì nổi điên
   if (!laQuan && !bi.dien && bi.mau > 0) { const nd = DICH[bi.loai].noiDien; if (nd && bi.mau < bi.mauMax * nd.duoi) { bi.dien = true; s.hieu.push({ loai: "noi-dien", hang: bi.hang, x: bi.x, luc: s.t }); } }
   s.hieu.push({ loai: "trung", hang: bi.hang, x: laQuan ? bi.cot + 0.5 : bi.x, luc: s.t, so: sat, khac: heSo(he, bi.he) });
@@ -129,6 +134,21 @@ function hoiSinh(s, bi) {
   bi.mau = Math.round(bi.mauMax * CHIEU["thien-su"].hoiSinh);
   s.hieu.push({ loai: "hoi-sinh", hang: bi.hang, x: bi.cot + 0.5, luc: s.t });
   return true;
+}
+// trùm cuối sang giai đoạn 2: quỳ `quy` giây, gỡ hiệu ứng xấu, đổi hệ
+function doiGiaiDoan(s, d, gd) {
+  d.gd2 = true; d.quyDen = s.t + gd.quy; d.he = gd.he2; d.di = false;
+  d.nguDen = d.quenDen = d.tocDen = d.troiDen = d.docDen = d.chayDen = d.bangDen = d.yeuDen = -9;
+  d.hoi = Math.max(d.hoi, gd.quy); d.nhCho = Math.max(d.nhCho, gd.quy + 1);
+  s.hieu.push({ loai: "giai-doan", hang: d.hang, x: d.x, luc: s.t });
+}
+// địch mới ra sân (theo lịch, hay do Trưởng Lão gọi)
+function themDich(s, loai, hang, x, he) {
+  const m = DICH[loai], mau = Math.round(m.mau * s.manh);
+  const d = { id: ++s.soId, loai, hang, x, he, mau, mauMax: mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true, nguDen: -9, quenDen: -9, tocDen: -9, troiDen: -9, docDen: -9, docSau: 0, doc: 0, hoiCho: 1, chay: 0, chayDen: -9, chaySau: 0, bangDen: -9, yeu: 1, yeuDen: -9, gaiCho: m.gaiDam ? m.gaiDam.nhip * 0.6 : 0, nhamCho: m.dungNham ? m.dungNham.nhip * 0.6 : 0, dongCho: m.dongHang ? m.dongHang.nhip * 0.6 : 0, dien: false,
+    khien: 0, khienDen: -9, khienCho: m.khienBan ? m.khienBan.nhip * 0.3 : 0, goiCho: m.goiTapSu ? m.goiTapSu.nhip * 0.5 : 0, goiSo: 0, heI: 0, nhCho: m.nguHanh ? m.nguHanh.nhip * 0.6 : 0, nhI: 0, gd2: false, quyDen: -9 };
+  s.dich.push(d);
+  return d;
 }
 // địch dính chiêu thuộc hạ (Nấm Lùn độc, Nến Thánh ăn năn, Hoàng Hậu Tro cháy)
 function dinhChieu(s, d, loai) {
@@ -308,8 +328,8 @@ function buoc(s) {
   s.nhai = s.nhai.filter((n) => !n.xong);
   // địch ra sân
   while (s.iLich < s.lich.length && s.lich[s.iLich].t <= s.t) {
-    const l = s.lich[s.iLich++], m = DICH[l.loai];
-    s.dich.push({ id: ++s.soId, loai: l.loai, hang: l.hang, x: X_RA, he: l.he, mau: m.mau, mauMax: m.mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true, nguDen: -9, quenDen: -9, tocDen: -9, troiDen: -9, docDen: -9, docSau: 0, doc: 0, hoiCho: 1, chay: 0, chayDen: -9, chaySau: 0, bangDen: -9, yeu: 1, yeuDen: -9, gaiCho: m.gaiDam ? m.gaiDam.nhip * 0.6 : 0, nhamCho: m.dungNham ? m.dungNham.nhip * 0.6 : 0, dongCho: m.dongHang ? m.dongHang.nhip * 0.6 : 0, dien: false });
+    const l = s.lich[s.iLich++];
+    themDich(s, l.loai, l.hang, X_RA, l.he);
   }
   // quân ta
   for (const q of s.quan) {
@@ -368,6 +388,7 @@ function buoc(s) {
   for (const d of s.dich) {
     if (d.chet) continue;
     const m = DICH[d.loai];
+    if (s.t < d.quyDen) { d.di = false; continue; } // trùm cuối đang quỳ đổi giai đoạn
     // độc: mất máu mỗi giây
     if (s.t < d.docDen && s.t >= d.docSau) { d.docSau += 1; trung(s, d, d.doc, null, false); if (d.chet) continue; }
     // cháy (Hoàng Hậu Tro): mất máu mỗi giây, hệ Lửa
@@ -383,7 +404,7 @@ function buoc(s) {
       if (d.gaiCho <= 0) {
         d.gaiCho = m.gaiDam.nhip;
         const cot = cotDong(s);
-        if (cot >= 0) { s.gaiDam.push({ cot, den: s.t + m.gaiDam.bao, cong: m.gaiDam.cong, he: d.he, tu: d.id }); d.danh = s.t; }
+        if (cot >= 0) { s.gaiDam.push({ cot, den: s.t + m.gaiDam.bao, cong: m.gaiDam.cong * s.manhCong, he: d.he, tu: d.id }); d.danh = s.t; }
       }
     }
     // trùm Mỏ Than: hẹn dung nham đổ lên hàng quân ta đông nhất
@@ -392,7 +413,7 @@ function buoc(s) {
       if (d.nhamCho <= 0) {
         const dn = m.dungNham, hang = hangDong(s);
         d.nhamCho = dn.nhip;
-        if (hang >= 0) { s.dungNham.push({ hang, den: s.t + dn.bao, het: s.t + dn.bao + dn.giay, cong: dn.cong, he: d.he, tu: d.id }); d.danh = s.t; }
+        if (hang >= 0) { s.dungNham.push({ hang, den: s.t + dn.bao, het: s.t + dn.bao + dn.giay, cong: dn.cong * s.manhCong, he: d.he, tu: d.id }); d.danh = s.t; }
       }
     }
     // trùm Cảng Băng: hẹn đóng băng hàng quân ta đông nhất
@@ -401,7 +422,43 @@ function buoc(s) {
       if (d.dongCho <= 0) {
         const dh = m.dongHang, hang = hangDong(s);
         d.dongCho = dh.nhip;
-        if (hang >= 0) { s.dongHang.push({ hang, den: s.t + dh.bao, giay: dh.giay, cong: dh.cong, he: d.he, tu: d.id }); d.danh = s.t; }
+        if (hang >= 0) { s.dongHang.push({ hang, den: s.t + dh.bao, giay: dh.giay, cong: dh.cong * s.manhCong, he: d.he, tu: d.id }); d.danh = s.t; }
+      }
+    }
+    // trùm cuối Solenne: thi phép ngũ hành theo vòng Lửa → Mộc → Nước
+    if (m.nguHanh) {
+      const nh = m.nguHanh;
+      d.nhCho -= dt * bang;
+      if (d.nhCho <= 0) {
+        d.nhCho = d.gd2 ? nh.nhip2 : nh.nhip;
+        const he = ["lua", "moc", "nuoc"][d.nhI % 3];
+        let co = false;
+        if (he === "lua") { const hang = hangDong(s); if (hang >= 0) { s.dungNham.push({ hang, den: s.t + nh.bao, het: s.t + nh.bao + nh.lua.giay, cong: nh.lua.cong * s.manhCong, he, tu: d.id }); co = true; } }
+        else if (he === "moc") { const cot = cotDong(s); if (cot >= 0) { s.gaiDam.push({ cot, den: s.t + nh.bao, cong: nh.moc.cong * s.manhCong, he, tu: d.id }); co = true; } }
+        else { const hang = hangDong(s); if (hang >= 0) { s.dongHang.push({ hang, den: s.t + nh.bao, giay: nh.nuoc.giay, cong: nh.nuoc.cong * s.manhCong, he, tu: d.id }); co = true; } }
+        if (co) { d.nhI++; d.danh = s.t; s.hieu.push({ loai: "ngu-hanh", he, hang: d.hang, x: d.x, luc: s.t }); }
+      }
+    }
+    // Hiệp Sĩ Mặt Trời: phủ khiên lên mình và đồng bọn quanh
+    if (m.khienBan) {
+      const kb = m.khienBan;
+      d.khienCho -= dt;
+      if (d.khienCho <= 0) {
+        d.khienCho = kb.nhip;
+        for (const b of s.dich) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && Math.abs(b.x - d.x) <= kb.tam) { b.khien = Math.round(kb.khien * s.manh); b.khienDen = s.t + kb.giay; }
+        s.hieu.push({ loai: "khien-ban", hang: d.hang, x: d.x, tam: kb.tam, luc: s.t });
+      }
+    }
+    // Trưởng Lão: gọi Tập Sự ra trước mặt (chỉ khi đã vào sân)
+    if (m.goiTapSu && d.x < COT && d.goiSo < m.goiTapSu.toiDa) {
+      const gt = m.goiTapSu;
+      d.goiCho -= dt * bang;
+      if (d.goiCho <= 0) {
+        d.goiCho = gt.nhip;
+        const hangs = [d.hang - 1, d.hang + 1, d.hang].filter((h) => h >= 0 && h < HANG).slice(0, gt.so);
+        for (const h of hangs) if (d.goiSo < gt.toiDa) { themDich(s, "tap-su", h, d.x - 0.4, s.r.chon(["lua", "moc", "nuoc"])); d.goiSo++; }
+        d.danh = s.t;
+        s.hieu.push({ loai: "goi-tap-su", hang: d.hang, x: d.x, luc: s.t });
       }
     }
     // y sĩ: tự hồi máu cho đồng đội gần nhất đang mất máu, không cần đứng lại
@@ -423,11 +480,11 @@ function buoc(s) {
     d.di = !q && !toiPT && !troi;
     if (d.di) { d.x -= m.toc * dt * bang; continue; }
     if (troi && !q && !toiPT) continue;
-    if (m.bom) { noBom(s, d, q, m.bom); continue; } // Thợ Mỏ Bom: chạm là nổ
+    if (m.bom) { noBom(s, d, q, { ...m.bom, cong: m.bom.cong * s.manhCong }); continue; } // Thợ Mỏ Bom: chạm là nổ
     if (d.hoi > 0) continue;
     const dien = d.dien && m.noiDien; // Lính Lò Rèn nổi điên: đánh mạnh và nhanh hơn
-    d.hoi = m.nhip * (dien ? dien.nhip : 1); d.danh = s.t;
-    const cong = m.cong * (s.t < d.yeuDen ? d.yeu : 1) * (dien ? dien.cong : 1); // ăn năn (Nến Thánh): đánh yếu đi
+    d.hoi = m.nhip * (dien ? dien.nhip : 1) * (d.gd2 ? m.giaiDoan.nhip2 : 1); d.danh = s.t;
+    const cong = m.cong * s.manhCong * (s.t < d.yeuDen ? d.yeu : 1) * (dien ? dien.cong : 1); // ăn năn (Nến Thánh): đánh yếu đi
     // mọc tóc che mắt: có thể đánh trượt
     if (s.t < d.tocDen && s.r() < THUOC_TRAN["moc-toc"].truot) { s.hieu.push({ loai: "truot", hang: d.hang, x: d.x, luc: s.t }); continue; }
     if (m.baoTuyet) {
@@ -440,7 +497,9 @@ function buoc(s) {
       if (toiPT) trungPT(s, cong);
       s.hieu.push({ loai: "bao-tuyet", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, luc: s.t });
     } else if (m.tam) {
-      s.dan.push({ loai: m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}) });
+      s.dan.push({ loai: m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : m.hutDan ? "nguyen" : m.doiHe ? "cau-vong" : "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}), ...(m.hutDan ? { hut: m.hutDan, tu: d.id } : {}) });
+      // Pháp Sư Lăng Kính: bắn xong đổi hệ
+      if (m.doiHe) { d.heI = (d.heI + 1) % m.doiHe.length; d.he = m.doiHe[d.heI]; }
     } else if (q) {
       trung(s, q, cong, d.he, true);
       // Không Đầu phản đòn lịch sự
@@ -475,7 +534,10 @@ function buoc(s) {
     } else {
       const q = s.quan.filter((q) => !q.chet && q.hang === b.hang && q.cot + 0.5 >= b.x - 0.2 && q.cot + 0.5 < b.x + 0.6 && !(b.trungId && b.trungId.includes(q.id))).sort((a, c) => c.cot - a.cot)[0];
       if (q) {
+        const truoc = q.mau;
         trung(s, q, b.cong, b.he, true);
+        // đạn nguyền (Tín Đồ Bóng Đêm): người bắn hồi lại một phần sát thương
+        if (b.hut) { const d = s.dich.find((d) => d.id === b.tu && !d.chet), mat = Math.max(0, truoc - q.mau); if (d && mat) { d.mau = Math.min(d.mauMax, d.mau + mat * b.hut); s.hieu.push({ loai: "hut-dich", hang: d.hang, x: d.x, tu: q.cot + 0.5, hangTu: q.hang, luc: s.t }); } }
         // lao xuyên (Lính Lao Móc): bay tiếp, trúng người sau yếu hơn
         if (b.xuyen > 1) { b.xuyen--; b.trungId.push(q.id); b.cong *= b.sau; } else b.het = true;
         if (b.cham && !q.chet) { q.cham = b.cham; q.chamDen = s.t + b.chamGiay; }

@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 11;
+export const PHIEN_BAN = 12;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0 },
   };
 }
@@ -94,6 +94,13 @@ function nhaDot3() {
   return { th: Object.fromEntries(QUAN_SAN.map((l) => [l, thMoi()])), goi: { luot: 0, bh: 0, qua: false, nb: false, xem: null } };
 }
 
+// Phần thêm ở phiên bản 12 (Đợt 4 phiên 4): cốt truyện và Tháp Vô Tận.
+// truyen = { xem: { "mo-vung-1": true, "ket-vung-1": true } (đoạn thoại đã xem), het (đã xem màn kết truyện) }
+// voTan = { tang (tầng đánh tiếp), cao (tầng cao nhất đã thắng) }
+function nhaDot4() {
+  return { truyen: { xem: {}, het: false }, voTan: { tang: 1, cao: 0 } };
+}
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
@@ -130,6 +137,15 @@ const NANG_CAP = {
   10: (v) => {
     v.nha.goi = { nb: false, xem: null, ...v.nha.goi };
     v.phienBan = 11; return v;
+  },
+  11: (v) => {
+    Object.assign(v.nha, nhaDot4());
+    // ván đã đánh: vùng đã chiếm coi như đã xem thoại mở + kết; vùng đang đánh dở (đã thắng trận nào) coi như đã xem thoại mở
+    for (const [vung, g] of Object.entries(v.nha.chiem || {})) {
+      if (g.xong) v.nha.truyen.xem["ket-" + vung] = true;
+      if (g.xong || Object.keys(g.sao || {}).length) v.nha.truyen.xem["mo-" + vung] = true;
+    }
+    v.phienBan = 12; return v;
   },
 };
 function nangCap(v) {
