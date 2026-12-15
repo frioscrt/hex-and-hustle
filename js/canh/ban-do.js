@@ -1,7 +1,8 @@
 // Cảnh Bản đồ: tấm bản đồ trọn vẹn (lâu đài sát mép trên), 6 vòng tròn = chỗ cắm cờ / ổ khoá của 6 vùng.
 // Vùng có trận (vùng 1, 2) bấm được khi vùng trước đã chiếm: mở bảng chọn trận. Vùng đã chiếm cắm cờ tím. Vùng 3–6: Đợt sau.
 import { font } from "../phong-chu.js";
-import { oKhoa } from "../hinh.js";
+import { oKhoa, veHinh } from "../hinh.js";
+import { vungNoiLoan } from "../noi-loan.js";
 import { t as chu } from "../chu.js";
 import { daChiem, dsTran, moVung, THU_TU_VUNG, moVoTan, tangVoTan, tranVoTan } from "../chiem.js";
 import { moThoai } from "../truyen.js";
@@ -47,7 +48,7 @@ export const VUNG = [
 export default {
   id: "ban-do",
   nen: "ban-do",
-  tai: [],
+  tai: [["icon", ["noi-loan"]]],
   phuThuy: null,
   ve(g, t) {
     // vùng đang đánh: vòng sáng nhấp nháy mời bấm; đã chiếm: cờ tím; chưa mở: ổ khoá
@@ -55,7 +56,14 @@ export default {
     const vong = (v) => { g.strokeStyle = `rgba(242,201,76,${1 - p})`; g.lineWidth = 6; g.beginPath(); g.arc(v.x, v.y, 22 + p * 26, 0, Math.PI * 2); g.stroke(); };
     let dang = null; // vùng đang đánh = vùng mở đầu tiên chưa chiếm
     for (const v of VUNG) {
-      if (daChiem(v.id)) co(g, v.x, v.y, t);
+      if (daChiem(v.id)) {
+        co(g, v.x, v.y, t);
+        // vùng đang nổi loạn: vòng đỏ nháy + biển đuốc chĩa lên cạnh cờ
+        if (vungNoiLoan() === v.id) {
+          g.strokeStyle = `rgba(224,80,58,${1 - p})`; g.lineWidth = 7; g.beginPath(); g.arc(v.x, v.y, 26 + p * 34, 0, Math.PI * 2); g.stroke();
+          veHinh(g, "icon", "noi-loan", v.x + 6, v.y - 70 + Math.sin(t / 160) * 4, 0.42);
+        }
+      }
       else if (THU_TU_VUNG.includes(v.id) && moVung(v.id)) { vong(v); dang ||= v; }
       else oKhoa(g, v.x, v.y - 4);
     }

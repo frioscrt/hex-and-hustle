@@ -1,7 +1,7 @@
 // Các bảng bật lên (HTML đè lên cảnh): chọn hạt, nồi chế thuốc, túi đồ + chợ, khách ở quầy, chọn phù thủy.
 import { van } from "./luu.js";
 import { t as chu } from "./chu.js";
-import { CAY, THU_TU_CAY, THUOC, THU_TU_THUOC, NOI, KHACH, NUOC, BUN, LUAT } from "./du-lieu.js";
+import { CAY, THU_TU_CAY, THUOC, THU_TU_THUOC, THU_TU_BI_MAT, THU_TU_MOI_THUOC, NOI, KHACH, NUOC, BUN, LUAT } from "./du-lieu.js";
 import { anhNL, anhThuoc, anhXu } from "./hinh-vat.js";
 import * as TG from "./the-gioi.js";
 import { PHU_THUY } from "./phu-thuy.js";
@@ -106,11 +106,13 @@ export function moTui(capNhat) {
     khoi.push(el("h3", "", chu("tui.nl")), coNL ? nl : el("p", "goi-y", chu("tui.nl-trong")));
     const th = el("div", "danh-sach");
     let coTh = false;
-    for (const id of THU_TU_THUOC) {
+    for (const id of THU_TU_MOI_THUOC) {
       const so = k.thuoc[id] || 0;
       if (!so) continue;
       coTh = true;
-      th.append(el("div", "dong", img(anhThuoc(id)), el("span", "ten", chu("thuoc." + id)), el("b", "", "×" + so)));
+      // Vàng Lỏng (công thức bí mật): bán thẳng cho chợ
+      th.append(el("div", "dong", img(anhThuoc(id)), el("span", "ten", chu("thuoc." + id)), el("b", "", "×" + so),
+        THUOC[id].ban ? nut([chu("nut.ban") + " ", xu(THUOC[id].gia)], () => { TG.banThuoc(id); ve(); capNhat(); }, "nho") : null));
     }
     if (k.bun) {
       coTh = true;
@@ -169,12 +171,13 @@ export function moLo(xong, capNhat) {
     const them = (id, quy) => { if (chon.length < noi.o) { chon.push({ id, quy }); ve(); } };
     const conLai = (id, quy) => {
       if (id === "nuoc") return Infinity;
+      if (id === "bun") return n.kho.bun - chon.filter((c) => c.id === "bun").length;
       const x = n.kho.nl[id]; const co = x ? (quy ? x.q : x.t) : 0;
       return co - chon.filter((c) => c.id === id && !!c.quy === quy).length;
     };
     const nutNL = (id, quy) => {
       const so = conLai(id, quy);
-      const b = el("button", "o-chon nho" + (so > 0 ? "" : " het"), img(anhNL(id, quy)), el("b", "", chu(id === "nuoc" ? "nl.nuoc" : "cay." + id) + (quy ? " ★" : "")), el("small", "", so === Infinity ? "∞" : "×" + so));
+      const b = el("button", "o-chon nho" + (so > 0 ? "" : " het"), img(anhNL(id, quy)), el("b", "", tenNL(id) + (quy ? " ★" : "")), el("small", "", so === Infinity ? "∞" : "×" + so));
       b.disabled = so <= 0;
       b.addEventListener("click", () => them(id, quy));
       return b;
@@ -185,6 +188,8 @@ export function moLo(xong, capNhat) {
       if (x?.t) ke.append(nutNL(id, false));
       if (x?.q) ke.append(nutNL(id, true));
     }
+    // Bùn Thất Bại bỏ vào nồi được (vài công thức bí mật cần)
+    if (n.kho.bun) ke.append(nutNL("bun", false));
     khoi.push(ke);
     if (ke.children.length === 1) khoi.push(el("p", "goi-y", chu("goi.chua-co-nl")));
     khoi.push(el("div", "hang",
@@ -209,7 +214,19 @@ export function moLo(xong, capNhat) {
       so.append(b);
     }
     khoi.push(el("h3", "", chu("lo.so")), so);
-    if (xemCT) khoi.push(el("p", "the-ct", moCT(xemCT)));
+    if (xemCT && !THUOC[xemCT].biMat) khoi.push(el("p", "the-ct", moCT(xemCT)));
+    // công thức bí mật: chưa phát minh thì "???" + lời đồn; đã phát minh thì có dấu "Tình cờ phát minh"
+    const soBM = THU_TU_BI_MAT.filter(TG.daPhatMinh).length;
+    const bm = el("div", "so-ct bi-mat");
+    for (const id of THU_TU_BI_MAT) {
+      const co = TG.daPhatMinh(id);
+      const b = el("button", "ct" + (co ? "" : " chua") + (xemCT === id ? " dang" : ""), co ? img(anhThuoc(id)) : el("i", "hoi", "?"), el("span", "", co ? chu("thuoc." + id) : "???"),
+        co ? Object.assign(img(anhThuoc("dau-phat-minh")), { className: "icon dau-pm" }) : null);
+      b.addEventListener("click", () => { xemCT = xemCT === id ? null : id; ve(); });
+      bm.append(b);
+    }
+    khoi.push(el("h3", "", chu("lo.bi-mat").replace("{n}", soBM).replace("{tong}", THU_TU_BI_MAT.length)), bm);
+    if (xemCT && THUOC[xemCT].biMat) khoi.push(el("p", "the-ct", TG.daPhatMinh(xemCT) ? [chu("ct.phat-minh") + " · ", moCT(xemCT), " " + chu("dung." + xemCT)] : chu("ct.don") + " “" + chu("don-bm." + xemCT) + "”"));
     khoi.push(el("p", "goi-y nho", chu("lo.ben") + `: ${n.lo.ben}/${noi.ben} · ` + chu("loai-noi." + n.lo.loai)));
     khoi.push(muaNoiKhoi());
     than.replaceChildren(...khoi);
@@ -228,6 +245,18 @@ export function moLo(xong, capNhat) {
   moBang(chu("bang.lo"), []);
   ve();
 }
+// ---------- Tình cờ phát minh: công thức bí mật chế trúng lần đầu ----------
+export function moPhatMinh(id, xong) {
+  phat("quy");
+  moBang(chu("pm.tieu"), [
+    el("div", "phat-minh", Object.assign(img(anhThuoc(id)), { className: "pm-lo" }), Object.assign(img(anhThuoc("dau-phat-minh")), { className: "pm-dau" })),
+    el("p", "pm-ten", chu("thuoc." + id)),
+    el("p", "pm-chu", chu("pm.noi").replace("{thuoc}", chu("thuoc." + id))),
+    el("p", "goi-y pm-chu", chu("dung." + id)),
+    el("div", "hang", nut(chu("pm.ok"), () => dongBang(), "chinh")),
+  ], xong);
+}
+
 // ---------- minigame khuấy nồi ----------
 // Kim chạy qua lại trên thanh, bấm "Khuấy!" khi kim nằm trong vùng vàng. 3 lượt, vùng hẹp dần.
 // Trúng giữa +4, trúng vùng +2, trượt 0 (không phạt). Bỏ qua = nấu bình thường.
@@ -303,7 +332,7 @@ export function moDonDat(capNhat) {
 function moCT(id) {
   const { muc, lan, cong } = TG.moTaCongThuc(id);
   const ds = Object.entries(cong).sort((a, b) => b[1] - a[1]);
-  const ten = (k) => chu(k === "nuoc" ? "nl.nuoc" : "cay." + k);
+  const ten = tenNL;
   let s;
   if (muc === 0) {
     s = ds.map(([k, p]) => chu(p >= 45 ? "ct.nhieu" : p >= 25 ? "ct.vua" : "ct.chut") + " " + ten(k)).join(", ");
@@ -312,11 +341,12 @@ function moCT(id) {
   } else s = ds.map(([k, p]) => `${ten(k)} ${p}%`).join(", ");
   return `${chu("thuoc." + id)}: ${s}. (${chu("ct.lan")} ${lan})`;
 }
+const tenNL = (id) => chu(id === "nuoc" ? "nl.nuoc" : id === "bun" ? "thuoc.bun" : "cay." + id);
 function tronMau(chon) {
   if (!chon.length) return "#2a2236";
   let r = 0, g = 0, b = 0;
   for (const c of chon) {
-    const h = (c.id === "nuoc" ? NUOC : CAY[c.id]).mau;
+    const h = (c.id === "nuoc" ? NUOC : c.id === "bun" ? BUN : CAY[c.id]).mau;
     r += parseInt(h.slice(1, 3), 16); g += parseInt(h.slice(3, 5), 16); b += parseInt(h.slice(5, 7), 16);
   }
   const n = chon.length;

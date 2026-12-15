@@ -12,6 +12,7 @@ import tran from "./canh/tran.js";
 import ruong from "./canh/ruong.js";
 import { moTui, chonPhuThuy } from "./bang.js";
 import { nhipTiem } from "./the-gioi.js";
+import { nhipNoiLoan, vungNoiLoan } from "./noi-loan.js";
 import { anhXu } from "./hinh-vat.js";
 import { phat, nhacCanh } from "./am-thanh.js";
 import { moBangAm, veNutAm } from "./bang-am.js";
@@ -220,6 +221,8 @@ function capNhatHud() {
   veNutAm();
   const b = nav.querySelector('[data-canh="tiem"]');
   b.dataset.khach = n.khach.length || "";
+  // nút Bản đồ: đuốc nhỏ khi có vùng nổi loạn
+  nav.querySelector('[data-canh="ban-do"]').dataset.loan = vungNoiLoan() ? "1" : "";
 }
 $("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
 $("#nut-am").addEventListener("click", () => moBangAm());
@@ -227,16 +230,24 @@ $("#nut-pt").addEventListener("click", () => moBangPT(capNhatHud));
 $("#nut-th").addEventListener("click", () => moBangTH(capNhatHud));
 // lên cấp: dải chữ vàng giữa màn hình vài giây
 let henCap = 0;
-datKhiLenCap(({ cap, len }) => {
+function baoGiua(chuBao) {
   const b = $("#bao-cap");
-  b.textContent = chu("bao.len-cap").replace("{n}", cap).replace("{d}", len);
+  b.textContent = chuBao;
   b.hidden = false; b.classList.remove("hien"); void b.offsetWidth; b.classList.add("hien");
   clearTimeout(henCap); henCap = setTimeout(() => (b.hidden = true), 3800);
+}
+datKhiLenCap(({ cap, len }) => {
+  baoGiua(chu("bao.len-cap").replace("{n}", cap).replace("{d}", len));
   capNhatHud();
 });
 setInterval(() => {
   const { di, toi } = nhipTiem();
   if (di.length || toi) capNhatHud();
+  // vùng đã chiếm nổi loạn (không báo giữa trận, để báo lúc ra khỏi trận)
+  if (canh?.id !== "tran") {
+    const vung = nhipNoiLoan();
+    if (vung) { baoGiua(chu("nl.bao").replace("{vung}", chu("vat." + vung))); phat("khach-di"); capNhatHud(); }
+  }
 }, 1000);
 
 function doiNgonNgu(n) {

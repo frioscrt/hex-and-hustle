@@ -1,7 +1,7 @@
 // Luật phù thủy (Đợt 2 phiên 3): kinh nghiệm, lên cấp, chỉ số, trang bị, cây skill, lực chiến.
 // Ván: nha.pt = { cap, kn, diemSk, sk: { "mua-lua": 1 }, do: { mu: 0 } } (do[id] = bậc nâng; chưa có thì không có khoá).
 import { van, sua } from "./luu.js";
-import { CAP, CHI_SO_DAU, NHIP_PHEP, moiCap, DO, THU_TU_DO, NANG_TOI_DA, giaNang, SK_CAP, SK_TOI_DA, SK_CHUA_MO, canCap, LC } from "./pt-du-lieu.js";
+import { CAP, CHI_SO_DAU, NHIP_PHEP, moiCap, DO, THU_TU_DO, NANG_TOI_DA, giaNang, SK_CAP, SK_TOI_DA, SK_CHUA_MO, SK_MO_SAN, canCap, LC } from "./pt-du-lieu.js";
 import { QUAN, QUAN_SAN, DICH, SKILL } from "./tran-du-lieu.js";
 import { phat } from "./am-thanh.js";
 import { heSoQuan } from "./trieu-hoi.js";
@@ -90,6 +90,19 @@ export function hocSk(id) {
   sua((v) => { const p = v.nha.pt; p.sk[id] = (p.sk[id] || 0) + 1; p.diemSk--; });
   phat("mua");
   return true;
+}
+// Thuốc Hối Hận (công thức bí mật, Đợt 4 phiên 5): uống một lọ thì trả lại mọi điểm skill đã dùng, skill về cấp ban đầu.
+export function diemDaDung(p = pt()) {
+  let n = 0;
+  for (const id in p.sk) n += Math.max(0, (p.sk[id] || 0) - (SK_MO_SAN[id] || 0));
+  return n;
+}
+export function uongHoiHan() {
+  const n = diemDaDung();
+  if (!n || !(van().nha.kho.thuoc["hoi-han"] > 0)) return 0;
+  sua((v) => { const p = v.nha.pt; v.nha.kho.thuoc["hoi-han"]--; p.sk = { ...SK_MO_SAN }; p.diemSk += n; });
+  phat("nau-hong");
+  return n;
 }
 // số của skill ở cấp hiện tại (cấp 0 = null)
 export function soSk(id, k = capSk(id)) {

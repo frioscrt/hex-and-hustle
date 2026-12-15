@@ -53,6 +53,11 @@ export function moBangPT(capNhat) {
   };
   const theSk = (lai) => {
     const khoi = [el("p", "goi-y", chu("pt.goi-sk").replace("{d}", P.diemSk()))];
+    // Thuốc Hối Hận (công thức bí mật): có lọ trong túi và đã tiêu điểm thì hiện nút uống để tẩy điểm
+    const hh = van().nha.kho.thuoc["hoi-han"] || 0, dd = P.diemDaDung();
+    if (hh) khoi.push(el("div", "dong hoi-han", img("hinh/icon/hoi-han.png"),
+      el("span", "ten", chu("thuoc.hoi-han") + " ×" + hh, el("br"), el("small", "", chu(dd ? "hh.goi" : "hh.chua").replace("{n}", dd))),
+      nut(chu("hh.uong"), () => { if (P.uongHoiHan()) { capNhat?.(); lai(); } }, "nho" + (dd ? " chinh" : " tat"))));
     for (const nh of THU_TU_NHANH) {
       const ds = el("div", "danh-sach");
       for (const id of NHANH[nh]) {

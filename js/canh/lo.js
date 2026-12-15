@@ -4,7 +4,7 @@ import { veHinh } from "../hinh.js";
 import { van } from "../luu.js";
 import { NOI } from "../du-lieu.js";
 import { NHOM_ICON } from "../hinh-vat.js";
-import { moLo } from "../bang.js";
+import { moLo, moPhatMinh } from "../bang.js";
 import { t as chu } from "../chu.js";
 
 let bay = null; // lọ thuốc / bùn bay lên khỏi nồi: { id, tu }
@@ -25,6 +25,7 @@ function sauKhiNau(kq, c, v) {
   else if (kq.kq === "hong") { bay = { id: "bun", tu: performance.now() }; c.bong(v, chu("bao.hong")); }
   else { c.no(); c.bong(v, chu(van().nha.lo.vo ? "bao.no-vo" : "bao.no")); }
   c.capNhat();
+  if (kq.phatMinh) setTimeout(() => moPhatMinh(kq.thuoc), 900); // để lọ bay lên khỏi nồi trước
 }
 
 export default {

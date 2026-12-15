@@ -117,6 +117,10 @@ BANG_TO = {
                          "cau-lua", "sach-bay", "lap-lanh", "trung-don", "bo-vo-lo", "may-doc", "khien-bong", "ngu-zzz"]),
     # tờ R (Đợt 3 phiên 3): lọ Thuốc Kinh Nghiệm, vẽ to gấp ~4.7 lọ tờ D nên thu cho cùng cỡ
     "thuoc-kn": dict(nguon="dot-3/to-r-thuoc-kn.png", ra="icon", thu=0.215, giu_lo=True, lo_nho=150, o=["kinh-nghiem"]),
+    # tờ AA (Đợt 4 phiên 5): 4 lọ công thức bí mật (vẽ to gấp ~1.8 lọ tờ D nên thu), icon nổi loạn to/nhỏ, dấu "Tình cờ phát minh"
+    "bi-mat": dict(nguon="dot-4/to-aa-bi-mat.png", ra="icon", thu=0.55, giu_lo=True, lo_nho=150,
+                   giu_xam={"hoi-han"}, khong_bong={"hoi-han"},  # thuỷ tinh xám nứt gần màu nền: không xoá lỗ kín, đáy lọ không coi là bóng
+                   o=["hon-loan", "sam-set", "vang-long", "hoi-han", "noi-loan", "noi-loan-nho", "dau-phat-minh"]),
     # tờ M: 3 icon skill còn thiếu, vẽ to gấp ~3 tờ L nên thu 0.35 cho cùng cỡ
     "sk-them": dict(nguon="dot-2/to-m-skill.png", ra="sk-them", thu=0.35, giu_lo=True, lo_nho=150,
                     o=["sk-che-doi", "sk-phan-bon", "sk-giam-gia"]),
@@ -371,7 +375,7 @@ def cat_to(ten, cfg):
         nhe = k in cfg.get("nhe", ())
         if k in cfg.get("chi_lua", ()): giu &= ngon_lua(a[y0:y1, x0:x1])
         mem = k in cfg.get("mem", ())
-        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=0 if k in cfg.get("giu_xam", ()) or vuong else cfg.get("lo_nho", 0), nhe=nhe, bong=not mem, lo_xam=cfg.get("lo_xam", 70))
+        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=0 if k in cfg.get("giu_xam", ()) or vuong else cfg.get("lo_nho", 0), nhe=nhe, bong=not (mem or k in cfg.get("khong_bong", ())), lo_xam=cfg.get("lo_xam", 70))
         if k in cfg.get("xoa_quang", ()): img = xoa_quang(img)
         if k.endswith("-the") and cfg.get("khung_vuong"):
             # chân dung khung vuông: chỉ giữ các hàng/cột phủ kín phần lớn bề ngang (bỏ mẩu chữ nhãn sót dưới khung)

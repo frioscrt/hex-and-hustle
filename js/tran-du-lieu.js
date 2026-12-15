@@ -252,6 +252,11 @@ export const THUOC_TRAN = {
   ngu: { phe: "dich", ngu: 4 },
   quen: { phe: "dich", quen: 2.5 },
   "moc-toc": { phe: "dich", toc: 6, truot: 0.5 },
+  // Đợt 4 phiên 5, công thức bí mật (BẢN NHÁP):
+  //   hon-loan: mỗi địch trúng bốc thăm một thứ trong `bon` (ngủ / quên đường / độc / mọc tóc), số lấy từ các thuốc trên
+  //   sam-set: sét đánh `set` sát thương (không hệ) + choáng `choang` giây (đứng im, không đánh)
+  "hon-loan": { phe: "dich", bon: ["ngu", "quen", "doc", "moc-toc"] },
+  "sam-set": { phe: "dich", set: 70, choang: 1.5 },
 };
 
 // Skill phù thủy nhánh Chiến, dùng trong trận: bấm skill rồi bấm ô, trúng ô đó và 8 ô quanh. cho = giây hồi chiêu.

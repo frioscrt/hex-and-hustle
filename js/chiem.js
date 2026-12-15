@@ -1,7 +1,7 @@
 // Luật đánh chiếm ngoài trận: trận nào đã mở, ghi sao, phát thưởng, cắm cờ vùng. Mọi thay đổi ván đi qua sua().
 import { van, sua } from "./luu.js";
 import { VUNG_TRAN, NEM, THUOC_TRAN } from "./tran-du-lieu.js";
-import { THU_TU_THUOC } from "./du-lieu.js";
+import { THU_TU_MOI_THUOC } from "./du-lieu.js";
 import { themKN } from "./phu-thuy-cap.js";
 import { CAP } from "./pt-du-lieu.js";
 import { DICH } from "./tran-du-lieu.js";
@@ -67,7 +67,7 @@ export function thua(no = 0) {
 const coTrongKho = (id) => nha().kho.thuoc[id] || 0;
 let chonThuoc = null; // loại thuốc người chơi đã chọn mang (nhớ trong lúc chơi); null = tự chọn
 // chỉ thuốc ném được (Thuốc Kinh Nghiệm thì không)
-export const dsCoThuoc = () => THU_TU_THUOC.filter((id) => THUOC_TRAN[id] && coTrongKho(id) > 0);
+export const dsCoThuoc = () => THU_TU_MOI_THUOC.filter((id) => THUOC_TRAN[id] && coTrongKho(id) > 0);
 export function loaiMang() {
   const co = dsCoThuoc();
   const ds = chonThuoc ? chonThuoc.filter((id) => co.includes(id)) : co.slice(0, NEM.toiDaLoai);
