@@ -2,7 +2,8 @@
 // Vùng 1 bấm được: mở bảng chọn trận (Đợt 2). Vùng đã chiếm cắm cờ tím. Vùng 2 mở ở phiên sau của Đợt 2.
 import { oKhoa } from "../hinh.js";
 import { t as chu } from "../chu.js";
-import { daChiem } from "../chiem.js";
+import { daChiem, dsTran } from "../chiem.js";
+import { lucChienTa, lucChienTran } from "../phu-thuy-cap.js";
 import { moChonTran } from "../bang-tran.js";
 import { chonTran } from "./tran.js";
 
@@ -17,6 +18,18 @@ function co(g, x, y, t) {
   g.beginPath(); g.moveTo(x - 10, y - 60); g.quadraticCurveTo(x + 18, y - 66 + v, x + 44, y - 56); g.lineTo(x + 34, y - 42); g.lineTo(x + 44, y - 28);
   g.quadraticCurveTo(x + 18, y - 38 + v, x - 10, y - 32); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(x + 14, y - 46, 6, 0, Math.PI * 2); g.fill();
+}
+
+// biển nhỏ ghi lực chiến: nhãn trên, số dưới
+function bien(g, x, y, nhan, so, mau) {
+  g.font = "24px Tiny5, monospace";
+  const w = Math.max(g.measureText(nhan).width, g.measureText("⚔ " + so).width * 1.35) + 28;
+  g.fillStyle = "rgba(43,29,58,0.92)"; g.strokeStyle = "#1c1426"; g.lineWidth = 5;
+  g.beginPath(); g.roundRect(x, y, w, 82, 8); g.fill(); g.stroke();
+  g.textAlign = "left"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+  g.fillStyle = "#b8a8d0"; g.fillText(nhan, x + 14, y + 30);
+  g.font = "34px Tiny5, monospace"; g.lineWidth = 6; g.strokeText("⚔ " + so, x + 14, y + 70);
+  g.fillStyle = mau; g.fillText("⚔ " + so, x + 14, y + 70);
 }
 
 // tâm vòng tròn trên ảnh nền 1536×864, thứ tự theo bảng vùng trong tài liệu thiết kế
@@ -42,6 +55,13 @@ export default {
     if (c1) co(g, VUNG[0].x, VUNG[0].y, t); else vong(VUNG[0]);
     if (c1) vong(VUNG[1]); else oKhoa(g, VUNG[1].x, VUNG[1].y - 4);
     for (const k of VUNG.slice(2)) oKhoa(g, k.x, k.y - 4);
+    // lực chiến: của ta ở góc trên trái, của vùng (trận mạnh nhất) cạnh vòng tròn vùng đang đánh
+    const ta = lucChienTa();
+    bien(g, 24, 24, chu("lc.ta"), String(ta), "#f2c94c");
+    if (!c1) {
+      const dich = Math.max(...dsTran("vung-1").map(lucChienTran));
+      bien(g, VUNG[0].x + 40, VUNG[0].y - 96, chu("lc.vung"), String(dich), dich > ta ? "#ff8a7a" : "#9be08a");
+    }
   },
   lam(v, c) {
     if (v.vung === "vung-1") moChonTran("vung-1", (i) => { chonTran("vung-1", i); c.sang("tran"); });

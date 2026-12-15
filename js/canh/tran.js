@@ -3,10 +3,11 @@
 import { veHinh } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
-import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, SKILL, THUOC_TRAN } from "../tran-du-lieu.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN } from "../tran-du-lieu.js";
 import * as TM from "../tran-may.js";
-import { dsTran, tranKe, hatMoi, thang, tuiMang, loaiMang, truThuoc } from "../chiem.js";
+import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc } from "../chiem.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
+import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
 
 export const LUOI = { x: 250, y: 222, cot: 9, hang: 5, ow: 133, oh: 120 };
 const { x: LX, y: LY, ow: OW, oh: OH, cot: C, hang: R } = LUOI;
@@ -34,7 +35,7 @@ let ptPhep = -9, ptDau = -9, ptNem = -9;
 // bảng chọn trận gọi: nạp trận mới ngay (kể cả khi đang đứng ở Sân trận)
 export function chonTran(vung, i) { nap(vung, i); }
 function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
-  cur = { vung, i, s: TM.taoTran(dsTran(vung)[i], hatMoi(), tuiMang()) };
+  cur = { vung, i, s: TM.taoTran(dsTran(vung)[i], hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran() }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1;
 }
 export const tranDang = () => cur;
@@ -176,7 +177,7 @@ function veTren(g, t) {
   chu1(g, chu("tran." + s.tran.id), 1010, 60, 28, "#f2e6c8");
   const dot = s.pha === "xep" ? chu("tran.xep") : `${chu("tran.dot")} ${Math.max(1, TM.dotHien(s))}/${s.soDot}`;
   chu1(g, dot, 1010, 100, 26, "#b8a8d0");
-  chu1(g, `${chu("tran.quan")} ${TM.soQuanSong(s)}/${DIEM.toiDaQuan}`, 1010, 136, 24, "#b8a8d0");
+  chu1(g, `${chu("tran.quan")} ${TM.soQuanSong(s)}/${s.quanToiDa}`, 1010, 136, 24, "#b8a8d0");
   // nút
   if (s.pha === "xep" || s.pha === "danh") {
     const n = NUT, xep = s.pha === "xep";
@@ -209,7 +210,7 @@ function veDuoi(g, t) {
     chu1(g, "×" + so, o.x + o.w - 6, o.y + o.h - 6, 22, VANG, "right");
   }
   for (const o of O_SK) {
-    const con = danh ? Math.max(0, (s.sk[o.id] || 0) - s.t) / SKILL[o.id].cho : 0;
+    const con = danh ? Math.max(0, (s.sk[o.id] || 0) - s.t) / (s.skc[o.id]?.cho || 1) : 0;
     g.save(); if (!danh) g.globalAlpha = 0.6;
     veHinh(g, IC, "sk-" + o.id, o.x + o.w / 2, o.y + o.h - 1, 0.38);
     g.restore();
@@ -268,6 +269,12 @@ export default {
   vao(c) {
     ctx = c;
     if (!cur?.s || cur.s.pha !== "xep") nap(cur?.vung, cur?.i);
+    else {
+      // đang xếp quân dở: cập nhật phù thủy (có thể vừa nâng đồ / lên cấp)
+      const s = cur.s, p = ptTran();
+      Object.assign(s, { ptc: { ...s.ptc, ...p }, quanToiDa: quanToiDa(), skc: skTran() });
+      s.pt.mau = s.pt.mauMax = p.mau;
+    }
     lucTruoc = 0;
   },
   ve(g, t) {
@@ -315,8 +322,8 @@ export default {
       if (s.pha !== "xep" && s.pha !== "danh") return;
       if (chon === v.the) { chon = null; return; }
       if (TM.coTheDat(s, v.the)) { chon = v.the; chonX = null; return; }
-      const ly = s.diem < QUAN[v.the].gia ? "tran.thieu-diem" : TM.soQuanSong(s) >= DIEM.toiDaQuan ? "tran.du-quan" : "tran.cho-the";
-      return c.bong(v, chu(ly));
+      const ly = s.diem < QUAN[v.the].gia ? "tran.thieu-diem" : TM.soQuanSong(s) >= s.quanToiDa ? "tran.du-quan" : "tran.cho-the";
+      return c.bong(v, chu(ly).replace("{n}", s.quanToiDa));
     }
     if (v.nut) {
       if (s.pha === "xep") {
@@ -369,7 +376,10 @@ function ketThuc() {
     const kq = thang(vung, i, sao, s.r);
     ctx?.capNhat();
     moKetQua({ thang: true, sao, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
-  } else moKetQua({ thang: false, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
+  } else {
+    const kq = thua();
+    moKetQua({ thang: false, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
+  }
 }
 // chọn ở bảng kết quả: "lai" đánh lại, "tiep" trận kế, "ve" về bản đồ
 function sauKetQua(lam) {

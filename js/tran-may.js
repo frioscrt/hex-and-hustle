@@ -31,13 +31,16 @@ function lapLich(tran, r) {
 }
 
 // tui = { "hoi-mau": 3, ... }: thuốc mang vào trận (đã giới hạn ở ngoài)
-export function taoTran(tran, hat, tui = {}) {
+// nv = phù thủy mang vào trận: { pt: { mau, cong, nhip, giap }, quanToiDa, sk: { "mua-lua": { cong, cho, he } } } (thiếu thì lấy số gốc)
+export function taoTran(tran, hat, tui = {}, nv = {}) {
   const r = taoNgauNhien(hat);
+  const ptc = { ...PT_TRAN, giap: 0, ...nv.pt };
   return {
+    ptc, quanToiDa: nv.quanToiDa || DIEM.toiDaQuan, skc: nv.sk || { ...SKILL },
     tran, hat, r, t: 0, pha: "xep", lich: lapLich(tran, r), iLich: 0, soDot: tran.dot.length,
     diem: DIEM.dau, hoiDiem: 0, the: {}, // the[loai] = lúc thẻ dùng lại được
     quan: [], dich: [], dan: [], hieu: [], soId: 0, soChet: 0,
-    pt: { mau: PT_TRAN.mau, mauMax: PT_TRAN.mau, hoi: 1.2, phep: -9, dau: -9, nem: -9 },
+    pt: { mau: ptc.mau, mauMax: ptc.mau, hoi: 1.2, phep: -9, dau: -9, nem: -9 },
     tui: { ...tui }, daNem: {}, choNem: 0, sk: {}, // sk[id] = lúc dùng lại được
     bayLo: [], // lọ đang bay: { loai, hang, cot, den }
   };
@@ -50,7 +53,7 @@ export const soQuanSong = (s) => s.quan.filter((q) => !q.chet).length;
 // Đặt / gỡ quân. Trả về true nếu được.
 export function coTheDat(s, loai) {
   if (s.pha !== "xep" && s.pha !== "danh") return false;
-  return s.diem >= QUAN[loai].gia && soQuanSong(s) < DIEM.toiDaQuan && !(s.pha === "danh" && s.t < (s.the[loai] || 0));
+  return s.diem >= QUAN[loai].gia && soQuanSong(s) < s.quanToiDa && !(s.pha === "danh" && s.t < (s.the[loai] || 0));
 }
 export function datQuan(s, loai, hang, cot) {
   if (cot < 0 || cot >= COT_TA || hang < 0 || hang >= HANG || quanTai(s, hang, cot) || !coTheDat(s, loai)) return false;
@@ -83,6 +86,7 @@ function trung(s, bi, cong, he, laQuan) {
   }
 }
 function trungPT(s, cong) {
+  cong = Math.max(1, Math.round(cong * 100 / (100 + s.ptc.giap))); // giáp phù thủy
   s.pt.mau = Math.max(0, s.pt.mau - cong); s.pt.dau = s.t;
   s.hieu.push({ loai: "trung", hang: 2, x: -0.8, luc: s.t, so: cong, khac: 1 });
 }
@@ -143,7 +147,7 @@ function buoc(s) {
   s.pt.hoi -= dt;
   if (s.pt.hoi <= 0) {
     const d = s.dich.filter((d) => !d.chet && d.x < COT).sort((a, b) => a.x - b.x)[0];
-    if (d) { s.dan.push({ loai: "phep", phe: "pt", hang: 2, y: 2, x: -0.6, toc: 8, cong: PT_TRAN.cong, he: null, dich: d.id }); s.pt.hoi = PT_TRAN.nhip; s.pt.phep = s.t; }
+    if (d) { s.dan.push({ loai: "phep", phe: "pt", hang: 2, y: 2, x: -0.6, toc: 8, cong: s.ptc.cong, he: null, dich: d.id }); s.pt.hoi = s.ptc.nhip; s.pt.phep = s.t; }
   }
   // địch
   for (const d of s.dich) {
@@ -238,10 +242,10 @@ function voLo(s, l) {
   }
 }
 
-export const coTheSkill = (s, id) => s.pha === "danh" && s.t >= (s.sk[id] || 0);
+export const coTheSkill = (s, id) => s.pha === "danh" && !!s.skc[id] && s.t >= (s.sk[id] || 0);
 export function dungSkill(s, id, hang, cot) {
   if (!coTheSkill(s, id)) return false;
-  const m = SKILL[id];
+  const m = s.skc[id];
   s.sk[id] = s.t + m.cho; s.pt.phep = s.t;
   s.hieu.push({ loai: "sk-" + id, hang, x: cot + 0.5, luc: s.t });
   for (const d of s.dich) {

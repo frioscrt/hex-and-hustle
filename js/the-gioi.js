@@ -3,24 +3,29 @@ import { van, sua } from "./luu.js";
 import { CAY, THUOC, THU_TU_THUOC, BUN, BANG_LECH, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
+import { themKN, soSk } from "./phu-thuy-cap.js";
+import { CAP } from "./pt-du-lieu.js";
 
 const PHUT = 60000;
 const nha = () => van().nha;
 
 // ---------- vườn ----------
 // Cây lớn theo thời gian thật, kể cả lúc tắt game. Chưa tưới thì lớn bằng nửa tốc độ.
+// skill Phân Bón Đen: cây lớn nhanh hơn
+const heSoBon = () => 1 + (soSk("phan-bon")?.nhanh || 0) / 100;
 function tinhLuong(o, bay) {
-  const da = bay - o.luc;
+  const da = (bay - o.luc) * heSoBon();
   if (da > 0) { o.tienDo += o.uot ? da : da / 2; o.luc = bay; }
 }
 export function trangLuong(i, bay = Date.now()) {
   const o = nha().vuon[i];
   if (!o) return null;
   const tong = CAY[o.cay].phut * PHUT;
-  const da = Math.max(0, bay - o.luc);
+  const hs = heSoBon();
+  const da = Math.max(0, bay - o.luc) * hs;
   const tienDo = Math.min(tong, o.tienDo + (o.uot ? da : da / 2));
   const p = tienDo / tong;
-  const conLai = (tong - tienDo) / (o.uot ? 1 : 0.5);
+  const conLai = (tong - tienDo) / (o.uot ? 1 : 0.5) / hs;
   return { ...o, p, giai: p >= 1 ? 3 : p >= 0.5 ? 2 : p >= 0.15 ? 1 : 0, chin: p >= 1, conLai };
 }
 // Hạt hiếm (lái buôn) gieo bằng hạt trong kho; hạt thường mua thẳng ở luống bằng xu.
@@ -141,6 +146,9 @@ export function tiLe(lech, coQuy, keo = 0, noi = noiDang()) {
   const b = Math.min(k, ti[1]); ti[1] -= b;
   ti[0] += a + b;
   if (noi.noNua) { const n = Math.floor(ti[2] / 2); ti[2] -= n; ti[1] += n; }
+  // skill Bàn Tay Vàng: bớt tỉ lệ nổ, phần bớt thành hỏng
+  const tv = soSk("tay-vang");
+  if (tv) { const n = Math.round((ti[2] * tv.bot) / 100); ti[2] -= n; ti[1] += n; }
   return ti;
 }
 // Nấu. chon = [{ id, quy }] từng ô đã bỏ. Trả về { kq: "dung"|"hong"|"no", thuoc, lech, ti }
@@ -152,9 +160,13 @@ export function nau(chon, keo = 0) {
   for (const c of chon) { dem[c.id] = (dem[c.id] || 0) + 1; if (c.quy) coQuy = true; }
   const { id, lech } = ganNhat(dem);
   const ti = tiLe(lech, coQuy, keo);
-  const so = noiDang().doi ? 2 : 1;
+  let so = noiDang().doi ? 2 : 1;
   const r = Math.random() * 100;
   const kq = r < ti[0] ? "dung" : r < ti[0] + ti[1] ? "hong" : "no";
+  // skill Chế Đôi: chế đúng thì có tỉ lệ ra gấp đôi
+  const cd = soSk("che-doi");
+  const doi = kq === "dung" && cd && Math.random() * 100 < cd.ti;
+  if (doi) so *= 2;
   sua((v) => {
     const k = v.nha.kho;
     for (const c of chon) if (c.id !== "nuoc") k.nl[c.id][c.quy ? "q" : "t"]--;
@@ -163,7 +175,8 @@ export function nau(chon, keo = 0) {
     else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
   });
   phat(kq === "dung" ? "nau-dung" : kq === "hong" ? "nau-hong" : "no");
-  return { kq, thuoc: id, lech, ti, so };
+  if (kq === "dung") themKN(CAP.kn.cheDung);
+  return { kq, thuoc: id, lech, ti, so, cheDoi: !!doi };
 }
 export function suaLo() {
   const n = nha(), noi = noiDang();
@@ -214,7 +227,8 @@ export function nhipTiem(bay = Date.now()) {
   if (toi) phat("khach-toi"); else if (di.length) phat("khach-di");
   return { di, toi };
 }
-export const giaBan = (k) => Math.round(THUOC[k.muon].gia * KHACH[k.kieu].he);
+// skill Miệng Ngọt: khách trả thêm phần trăm
+export const giaBan = (k) => Math.round(THUOC[k.muon].gia * KHACH[k.kieu].he * (1 + (soSk("mieng-ngot")?.them || 0) / 100));
 // Giao thuốc. lua = đưa Bùn Thất Bại thay thuốc thật.
 export function giao(khachId, lua = false) {
   const n = nha(), k = n.khach.find((x) => x.id === khachId);
@@ -233,6 +247,7 @@ export function giao(khachId, lua = false) {
     if (v.nha.khachSau > Date.now() + 15000) v.nha.khachSau = Date.now() + 15000; // quầy trống thì khách sau tới sớm hơn
   });
   phat(bit ? "bi-bat" : "xu-to");
+  if (!lua) themKN(CAP.kn.ban);
   return { gia, bo, bit, lua };
 }
 export function duoi(khachId) {
@@ -274,6 +289,7 @@ export function giaoDon(i) {
     v.nha.sao = Math.min(5, +(v.nha.sao + LUAT.don.sao).toFixed(1));
   });
   phat("don-xong");
+  themKN(CAP.kn.don);
   return d;
 }
 // giờ còn lại tới hết ngày (ms)
