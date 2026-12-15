@@ -6,6 +6,7 @@ import { anhNL, anhThuoc, anhXu } from "./hinh-vat.js";
 import * as TG from "./the-gioi.js";
 import { PHU_THUY } from "./phu-thuy.js";
 import { phat } from "./am-thanh.js";
+import { soSk } from "./phu-thuy-cap.js";
 
 const $ = (s) => document.querySelector(s);
 const nha = () => van().nha;
@@ -160,6 +161,9 @@ export function moLo(xong, capNhat) {
       khoi.push(el("div", "dem-o", ...Object.entries(dem2).map(([k, so]) => el("span", "", img(anhNL(k.replace("*", ""), k.endsWith("*"))), "×" + so))));
     }
     khoi.push(el("p", "goi-y", chu(chon.length ? "goi.bo-ra" : "goi.bo-vao") + ` (${chon.length}/${noi.o})`));
+    // skill Mũi Thính: nồi báo khi lệch quá ngưỡng
+    const mt = soSk("mui-thinh");
+    if (mt && chon.length && TG.ganNhat(dem).lech > mt.nguong) khoi.push(el("p", "canh-bao mui-thinh", chu("lo.mui-thinh").replace("{p}", mt.nguong)));
     // nguyên liệu đang có
     const ke = el("div", "ke-nl");
     const them = (id, quy) => { if (chon.length < noi.o) { chon.push({ id, quy }); ve(); } };

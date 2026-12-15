@@ -5,7 +5,10 @@
 // Ván lưu có số phiên bản và chia hai phần:
 //   nha   : thứ chỉ mình mình thấy (cảnh đang đứng, ngôn ngữ, sau này: vườn, lò, kho, tiền)
 //   thanh : "thành của tớ" (đội hình thủ, lực chiến) — phần bạn bè sẽ đánh vào ở bản online
-export const PHIEN_BAN = 7;
+import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
+import { VUNG_TRAN } from "./tran-du-lieu.js";
+
+export const PHIEN_BAN = 8;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -14,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT() },
     thanh: { doiHinh: [], lucChien: 0 },
   };
 }
@@ -74,6 +77,12 @@ function nhaDot2() {
   return { da: 0, chiem: {}, soTran: 0 };
 }
 
+// Phần thêm ở phiên bản 8 (Đợt 2 phiên 3): phù thủy lên cấp, trang bị, cây skill.
+// pt = { cap, kn (KN đang có trong cấp này), diemSk (điểm skill chưa dùng), sk: { "mua-lua": 1 } (cấp skill), do: { mu: 0 } (bậc nâng đồ đã mua) }
+function nhaPT() {
+  return { pt: { cap: 1, kn: 0, diemSk: 0, sk: { ...SK_MO_SAN }, do: {} } };
+}
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
@@ -87,6 +96,16 @@ const NANG_CAP = {
   4: (v) => { Object.assign(v.nha, nhaDot1d()); v.nha.kho.hat = {}; v.phienBan = 5; return v; },
   5: (v) => { Object.assign(v.nha, nhaAm()); v.phienBan = 6; return v; },
   6: (v) => { Object.assign(v.nha, nhaDot2()); v.phienBan = 7; return v; },
+  7: (v) => {
+    Object.assign(v.nha, nhaPT());
+    // ván đã đánh trận trước khi có cấp: bù KN bằng xu thưởng các trận đã thắng (như thắng lần đầu)
+    let kn = 0;
+    for (const [vung, g] of Object.entries(v.nha.chiem || {})) for (const t of VUNG_TRAN[vung]?.tran || []) if (g.sao?.[t.id]) kn += t.thuong.xu;
+    const p = v.nha.pt;
+    p.kn = kn;
+    while (p.cap < CAP.toiDa && p.kn >= CAP.canKN(p.cap)) { p.kn -= CAP.canKN(p.cap); p.cap++; p.diemSk++; }
+    v.phienBan = 8; return v;
+  },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

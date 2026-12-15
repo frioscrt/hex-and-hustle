@@ -5,6 +5,7 @@ import { dsTran, saoCua, moTran, daChiem, dsCoThuoc, loaiMang, datLoaiMang } fro
 import { anhNL, anhXu, anhThuoc } from "./hinh-vat.js";
 import { NEM } from "./tran-du-lieu.js";
 import { van } from "./luu.js";
+import { lucChienTa, lucChienTran, capPT } from "./phu-thuy-cap.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
@@ -12,19 +13,25 @@ const sao = (n, tong = 3) => el("span", "sao-tran", "★".repeat(n), el("i", "",
 const da = (n) => el("span", "xu da", img("hinh/tran-icon/da-hon.png"), String(n));
 const xu = (n) => el("span", "xu", img(anhXu()), String(n));
 
+// lực chiến trận, đỏ khi mạnh hơn mình
+const lcNho = (lc, ta) => el("small", "lc" + (lc > ta ? " manh" : ""), "⚔ " + lc);
+// dòng KN nhận được + lên cấp
+const dongKN = (k) => el("p", "kn-nhan", `+${k.kn} ${chu("pt.kn")}`, k.lenCap ? el("b", "", " · " + chu("pt.len-cap").replace("{n}", capPT())) : null);
+
 // chon(i) khi bấm Đánh
 export function moChonTran(vung, chon) {
-  const ds = el("div", "danh-sach");
+  const ds = el("div", "danh-sach"), ta = lucChienTa();
   dsTran(vung).forEach((t, i) => {
-    const mo = moTran(vung, i), s = saoCua(vung, t.id);
+    const mo = moTran(vung, i), s = saoCua(vung, t.id), lc = lucChienTran(t);
     const thuong = el("small", "", s ? [chu("tran.danh-lai") + " ", xu(Math.ceil(t.thuong.xu / 2))] : [xu(t.thuong.xu), " ", da(t.thuong.da), " + " + t.thuong.quy + " " + chu("quy")]);
     ds.append(el("div", "dong" + (mo ? "" : " khoa"),
-      el("span", "ten", (t.trum ? "👑 " : `${i + 1}. `) + chu("tran." + t.id), el("br"), thuong),
+      el("span", "ten", (t.trum ? "👑 " : `${i + 1}. `) + chu("tran." + t.id), " ", lcNho(lc, ta), el("br"), thuong),
       s ? sao(s) : null,
       nut(chu(mo ? "tran.danh" : "tran.khoa"), () => { if (mo) { dongBang(); chon(i); } }, mo ? "nho chinh" : "nho tat")));
   });
   moBang(chu("vat." + vung), [
     el("p", "goi-y", chu(daChiem(vung) ? "tran.da-chiem" : "tran.goi-vung")),
+    el("p", "lc-ta", chu("lc.ta") + " ", el("b", "", String(ta)), " · " + chu("pt.cap") + " " + capPT()),
     ds,
     el("p", "goi-y nho", chu("tran.luat")),
   ]);
@@ -40,9 +47,10 @@ export function moKetQua(info, sau) {
     khoi.push(el("p", "ket-sao", sao(info.sao)),
       el("p", "", chu(info.sao === 3 ? "tran.sao-3" : info.sao === 2 ? "tran.sao-2" : "tran.sao-1")),
       el("div", "hang thuong", xu(k.xu), k.da ? da(k.da) : null, ...k.quy.map((id) => el("span", "xu", img(anhNL(id, true)), "★"))));
+    khoi.push(dongKN(k));
     if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-vung")));
     else if (!k.dau) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
-  } else khoi.push(el("p", "", chu("tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi")));
+  } else khoi.push(el("p", "", chu("tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi")), info.kq ? dongKN(info.kq) : null);
   const dung = Object.entries(info.daNem || {}).filter(([, n]) => n);
   if (dung.length) khoi.push(el("p", "goi-y", chu("tran.da-dung") + " ", ...dung.map(([id, n]) => el("span", "xu", img(anhThuoc(id)), "×" + n))));
   const coTiep = info.thang && info.i + 1 < dsTran(info.vung).length;

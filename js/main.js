@@ -15,6 +15,8 @@ import { nhipTiem } from "./the-gioi.js";
 import { anhXu } from "./hinh-vat.js";
 import { phat, nhacCanh } from "./am-thanh.js";
 import { moBangAm, veNutAm } from "./bang-am.js";
+import { moBangPT } from "./bang-pt.js";
+import { capPT, diemSk, datKhiLenCap } from "./phu-thuy-cap.js";
 
 const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong };
 const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
@@ -203,12 +205,27 @@ function capNhatHud() {
   $("#da").replaceChildren(Object.assign(new Image(), { src: "hinh/tran-icon/da-hon.png", alt: "", className: "icon" }), String(n.da || 0));
   $("#da").title = chu("hud.da");
   $("#nut-tui").textContent = chu("nut.tui");
+  // nút Phù thủy: cấp + chấm đỏ khi còn điểm skill chưa dùng
+  const np = $("#nut-pt");
+  np.textContent = chu("nut.pt").replace("{n}", capPT());
+  np.title = chu("hud.pt"); np.setAttribute("aria-label", chu("hud.pt"));
+  np.dataset.diem = diemSk() || "";
   veNutAm();
   const b = nav.querySelector('[data-canh="tiem"]');
   b.dataset.khach = n.khach.length || "";
 }
 $("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
 $("#nut-am").addEventListener("click", () => moBangAm());
+$("#nut-pt").addEventListener("click", () => moBangPT(capNhatHud));
+// lên cấp: dải chữ vàng giữa màn hình vài giây
+let henCap = 0;
+datKhiLenCap(({ cap, len }) => {
+  const b = $("#bao-cap");
+  b.textContent = chu("bao.len-cap").replace("{n}", cap).replace("{d}", len);
+  b.hidden = false; b.classList.remove("hien"); void b.offsetWidth; b.classList.add("hien");
+  clearTimeout(henCap); henCap = setTimeout(() => (b.hidden = true), 3800);
+  capNhatHud();
+});
 setInterval(() => {
   const { di, toi } = nhipTiem();
   if (di.length || toi) capNhatHud();

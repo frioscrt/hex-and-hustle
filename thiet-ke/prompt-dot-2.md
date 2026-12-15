@@ -80,3 +80,12 @@ No people, no monsters, no units.
 - Hình phù thủy trong trận: dùng dáng sẵn có (`idle`, `cast`, `throw`, `hurt`), không cần xin.
 - Trang bị bậc cao (đồ đổi hình phù thủy): Đợt sau, khi chốt nâng cấp đồ.
 - Thuộc hạ summon (17 nhân vật): Đợt 3.
+
+## Tờ M. Icon 3 skill còn thiếu (phiên 2.3 chưa làm vì thiếu hình)
+
+Dán khối STYLE TỜ RỜI rồi dán tờ. Cùng khung icon vuông như hàng 3 của tờ L.
+
+```
+SHEET: 3 witch skill icons in square icon frames, SAME style, frame and size as the skill icons of sheet L (row 3). One row, label under each.
+"double brew" (two small bubbling potion bottles side by side over one pot) · "black fertilizer" (a sack of black glowing dirt with a sprout bursting out) · "summon discount" (a violet soul-stone crystal with a red price tag slashed in half).
+```

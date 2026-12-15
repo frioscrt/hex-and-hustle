@@ -2,6 +2,8 @@
 import { van, sua } from "./luu.js";
 import { VUNG_TRAN, NEM } from "./tran-du-lieu.js";
 import { THU_TU_THUOC } from "./du-lieu.js";
+import { themKN } from "./phu-thuy-cap.js";
+import { CAP } from "./pt-du-lieu.js";
 
 const nha = () => van().nha;
 const ghi = (vung) => nha().chiem?.[vung] || { sao: {}, xong: false };
@@ -25,11 +27,12 @@ export function hatMoi() {
 }
 
 // Thắng trận: ghi sao (giữ sao cao nhất), phát thưởng. Lần thắng đầu: đủ xu + Đá + nguyên liệu Quý; đánh lại: nửa xu.
-// Trả về { xu, da, quy: [id...], dau, chiemVung }
+// KN phù thủy = số xu thưởng của lần thắng đó. Trả về { xu, da, quy: [id...], dau, chiemVung, kn, lenCap }
 export function thang(vung, i, sao, r) {
   const t = dsTran(vung)[i];
   const dau = !saoCua(vung, t.id);
   const kq = { xu: dau ? t.thuong.xu : Math.ceil(t.thuong.xu / 2), da: dau ? t.thuong.da : 0, quy: [], dau, chiemVung: false };
+  kq.kn = kq.xu;
   if (dau) for (let k = 0; k < t.thuong.quy; k++) kq.quy.push(r.chon(["nam", "co", "rong"]));
   sua((v) => {
     const n = v.nha;
@@ -40,7 +43,13 @@ export function thang(vung, i, sao, r) {
     for (const id of kq.quy) { const x = (n.kho.nl[id] ||= { t: 0, q: 0 }); x.q++; }
     if (t.trum && !g.xong) { g.xong = true; kq.chiemVung = true; }
   });
+  kq.lenCap = themKN(kq.kn);
   return kq;
+}
+// Thua: vẫn được chút KN cho đỡ buồn
+export function thua() {
+  const kn = CAP.kn.thua;
+  return { kn, lenCap: themKN(kn) };
 }
 
 // ---------- thuốc mang vào trận ----------

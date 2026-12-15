@@ -3,6 +3,8 @@ import { van, sua } from "./luu.js";
 import { CAY, THUOC, THU_TU_THUOC, BUN, BANG_LECH, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
+import { themKN, soSk } from "./phu-thuy-cap.js";
+import { CAP } from "./pt-du-lieu.js";
 
 const PHUT = 60000;
 const nha = () => van().nha;
@@ -141,6 +143,9 @@ export function tiLe(lech, coQuy, keo = 0, noi = noiDang()) {
   const b = Math.min(k, ti[1]); ti[1] -= b;
   ti[0] += a + b;
   if (noi.noNua) { const n = Math.floor(ti[2] / 2); ti[2] -= n; ti[1] += n; }
+  // skill Bàn Tay Vàng: bớt tỉ lệ nổ, phần bớt thành hỏng
+  const tv = soSk("tay-vang");
+  if (tv) { const n = Math.round((ti[2] * tv.bot) / 100); ti[2] -= n; ti[1] += n; }
   return ti;
 }
 // Nấu. chon = [{ id, quy }] từng ô đã bỏ. Trả về { kq: "dung"|"hong"|"no", thuoc, lech, ti }
@@ -163,6 +168,7 @@ export function nau(chon, keo = 0) {
     else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
   });
   phat(kq === "dung" ? "nau-dung" : kq === "hong" ? "nau-hong" : "no");
+  if (kq === "dung") themKN(CAP.kn.cheDung);
   return { kq, thuoc: id, lech, ti, so };
 }
 export function suaLo() {
@@ -214,7 +220,8 @@ export function nhipTiem(bay = Date.now()) {
   if (toi) phat("khach-toi"); else if (di.length) phat("khach-di");
   return { di, toi };
 }
-export const giaBan = (k) => Math.round(THUOC[k.muon].gia * KHACH[k.kieu].he);
+// skill Miệng Ngọt: khách trả thêm phần trăm
+export const giaBan = (k) => Math.round(THUOC[k.muon].gia * KHACH[k.kieu].he * (1 + (soSk("mieng-ngot")?.them || 0) / 100));
 // Giao thuốc. lua = đưa Bùn Thất Bại thay thuốc thật.
 export function giao(khachId, lua = false) {
   const n = nha(), k = n.khach.find((x) => x.id === khachId);
@@ -233,6 +240,7 @@ export function giao(khachId, lua = false) {
     if (v.nha.khachSau > Date.now() + 15000) v.nha.khachSau = Date.now() + 15000; // quầy trống thì khách sau tới sớm hơn
   });
   phat(bit ? "bi-bat" : "xu-to");
+  if (!lua) themKN(CAP.kn.ban);
   return { gia, bo, bit, lua };
 }
 export function duoi(khachId) {
@@ -274,6 +282,7 @@ export function giaoDon(i) {
     v.nha.sao = Math.min(5, +(v.nha.sao + LUAT.don.sao).toFixed(1));
   });
   phat("don-xong");
+  themKN(CAP.kn.don);
   return d;
 }
 // giờ còn lại tới hết ngày (ms)
