@@ -48,3 +48,28 @@ export const VUNG_TRAN = {
     ],
   },
 };
+
+// Thuốc ném trong trận (Đợt 2 phiên 2). Mang tối đa 3 loại, mỗi loại tối đa `moiLoai` lọ; ném lọ nào thì trừ lọ đó trong túi
+// (thua cũng mất lọ đã ném). Lọ vỡ trúng ô bấm và 8 ô quanh nó. ta = hiệu ứng cho quân ta, dich = cho địch.
+//   hoi: hồi máu · luc: nhân công trong `giay` · khien: chặn sát thương trong `giay` · doc: mất máu mỗi giây trong `giay`
+//   ngu: đứng ngủ, không đánh · quen: quên đường, đi lùi · toc: mọc tóc che mắt, đánh trượt `truot`
+export const NEM = { toiDaLoai: 3, moiLoai: 3, cho: 1.5, bay: 0.55 };
+export const THUOC_TRAN = {
+  "hoi-mau": { phe: "ta", hoi: 80 },
+  cam: { phe: "ta", hoi: 30 },
+  "tang-luc": { phe: "ta", luc: 1.5, giay: 10 },
+  khien: { phe: "ta", khien: 60, giay: 15 },
+  doc: { phe: "dich", doc: 8, giay: 6 },
+  ngu: { phe: "dich", ngu: 4 },
+  quen: { phe: "dich", quen: 2.5 },
+  "moc-toc": { phe: "dich", toc: 6, truot: 0.5 },
+};
+
+// Skill phù thủy nhánh Chiến, dùng trong trận: bấm skill rồi bấm ô, trúng ô đó và 8 ô quanh. cho = giây hồi chiêu.
+//   mua-lua: sát thương hệ Lửa · xieng-gai: trói chân (đứng yên, vẫn đánh) · hut-mau: rút máu địch, hồi cho phù thủy
+export const SKILL = {
+  "mua-lua": { cong: 45, he: "lua", cho: 20 },
+  "xieng-gai": { giay: 3.5, cho: 25 },
+  "hut-mau": { cong: 25, cho: 30 },
+};
+export const THU_TU_SKILL = ["mua-lua", "xieng-gai", "hut-mau"];

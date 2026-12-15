@@ -1,8 +1,10 @@
 // Bảng của phần đánh chiếm: chọn trận trong vùng, kết quả trận.
 import { t as chu } from "./chu.js";
 import { el, moBang, dongBang } from "./bang.js";
-import { dsTran, saoCua, moTran, daChiem } from "./chiem.js";
-import { anhNL, anhXu } from "./hinh-vat.js";
+import { dsTran, saoCua, moTran, daChiem, dsCoThuoc, loaiMang, datLoaiMang } from "./chiem.js";
+import { anhNL, anhXu, anhThuoc } from "./hinh-vat.js";
+import { NEM } from "./tran-du-lieu.js";
+import { van } from "./luu.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
@@ -41,10 +43,37 @@ export function moKetQua(info, sau) {
     if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-vung")));
     else if (!k.dau) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
   } else khoi.push(el("p", "", chu("tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi")));
+  const dung = Object.entries(info.daNem || {}).filter(([, n]) => n);
+  if (dung.length) khoi.push(el("p", "goi-y", chu("tran.da-dung") + " ", ...dung.map(([id, n]) => el("span", "xu", img(anhThuoc(id)), "×" + n))));
   const coTiep = info.thang && info.i + 1 < dsTran(info.vung).length;
   khoi.push(el("div", "hang",
     coTiep ? nut(chu("tran.tiep"), () => xong("tiep"), "chinh") : null,
     nut(chu("tran.lai"), () => xong("lai")),
     nut(chu("tran.ve"), () => xong("ve"))));
   moBang(info.ten + " · " + chu(info.thang ? "tran.thang" : "tran.thua"), khoi, () => sau(chon));
+}
+
+// Chọn thuốc mang vào trận (tối đa 3 loại). xong() sau khi đổi.
+export function moChonThuoc(xong) {
+  let chon = loaiMang();
+  const ve = () => {
+    const co = dsCoThuoc(), ds = el("div", "luoi-chon");
+    for (const id of co) {
+      const dang = chon.includes(id), so = van().nha.kho.thuoc[id] || 0;
+      const b = el("button", "o-chon nho" + (dang ? " dang" : ""), img(anhThuoc(id)), el("b", "", chu("thuoc." + id)),
+        el("small", "", `×${Math.min(so, NEM.moiLoai)} · ` + chu("nem." + id)));
+      b.addEventListener("click", () => {
+        if (dang) chon = chon.filter((x) => x !== id);
+        else if (chon.length < NEM.toiDaLoai) chon = [...chon, id];
+        datLoaiMang(chon); xong?.(); ve();
+      });
+      ds.append(b);
+    }
+    moBang(chu("tran.mang-thuoc"), [
+      el("p", "goi-y", chu(co.length ? "tran.goi-thuoc" : "tran.chua-co-thuoc")),
+      ds,
+      el("p", "goi-y nho", chu("tran.luat-nem")),
+    ]);
+  };
+  ve();
 }
