@@ -1,10 +1,10 @@
 // Cảnh Sân trận (Đợt 2): lưới 5 hàng × 9 cột vẽ đè lên bãi cỏ. Quân ta xếp ở 3 cột trái, địch đi từ phải sang theo đợt.
 // Luật trận nằm ở tran-may.js; cảnh này chỉ vẽ và nhận bấm. Thẻ quân, điểm triệu hồi, nút Bắt đầu vẽ trên dải trời phía trên.
 import { font } from "../phong-chu.js";
-import { veHinh, boHinh } from "../hinh.js";
+import { veHinh, boHinh, nen as anhNen } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
-import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM, DOI_HINH, CHIEU, hinhQuan, locQuan } from "../tran-du-lieu.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, locDich, DOI_HINH, CHIEU, hinhQuan, locQuan } from "../tran-du-lieu.js";
 import { doiHinh, heSoQuan } from "../trieu-hoi.js";
 import { themKNTH } from "../th-cap.js";
 import { CAP_TH } from "../th-du-lieu.js";
@@ -19,13 +19,14 @@ const Q = "quan", D = "dich", IC = "tran-icon";
 const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
 
 // cỡ vẽ: mỗi loại một hệ số, tính từ chiều cao dáng đứng trên tờ gốc
-const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268,
+const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 179, "dan-quan": 161, "truong-lang": 226, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268,
+  "linh-gai": 167, "cung-doc": 179, "thay-bao-tu": 157, "lam-chu": 267,
   // Đợt 3: tờ N/O/P
   "ma-choi": 132, "nam-lun": 139, "ech-suong": 143, "doi-no": 166, "khong-dau": 169, "buon-ran": 182, "co-bang": 182, "chuong-gio": 196, "nen-thanh": 203,
   "hoang-hau-tro": 210, "re-co-thu": 195, "thuy-than": 185, "thien-su": 195, "bong-khong-ten": 210 };
 const coQuan = (l) => QUAN[l].cao / CAO_GOC[hinhQuan(l)];
 const HINH_QUAN = [...new Set(THU_TU_QUAN.map(hinhQuan))];
-// hình địch: loại chưa có tờ thì mượn hình loại khác (hinhTam), nhuộm bằng LOC_TAM
+// hình địch: loại chưa có tờ thì mượn hình loại khác (hinhTam), nhuộm bằng locDich
 const hinhDich = (l) => DICH[l].hinhTam || l;
 const coDich = (l) => DICH[l].cao / CAO_GOC[hinhDich(l)];
 const HINH_DICH = [...new Set(Object.keys(DICH).map(hinhDich))];
@@ -89,7 +90,7 @@ function veLinh(g, s, u, laQuan) {
   const x = laQuan ? xO(u.cot + 0.5) : xO(u.x), y = chanY(u.hang);
   const loai = u.loai, co = laQuan ? coQuan(loai) : coDich(loai), nhom = laQuan ? Q : D;
   const ten = laQuan ? hinhQuan(loai) : hinhDich(loai);
-  const loc = laQuan ? locQuan(loai) : DICH[loai].hinhTam ? LOC_TAM : "none", tam = loc !== "none";
+  const loc = laQuan ? locQuan(loai) : locDich(loai), tam = loc !== "none";
   let dang;
   if (u.chet) {
     const p = (st - u.chetLuc) / 1.2;
@@ -133,6 +134,16 @@ function veDan(g, b) {
     g.fillStyle = "#4a2a6e"; g.strokeStyle = VIEN; g.lineWidth = 4;
     g.beginPath(); g.arc(x, y + 4, 26, -1.25, 1.25); g.arc(x - 14, y + 4, 22, 1.05, -1.05, true); g.closePath(); g.fill(); g.stroke();
     g.strokeStyle = "rgba(190,140,255,0.8)"; g.lineWidth = 2; g.beginPath(); g.arc(x, y + 4, 21, -0.9, 0.9); g.stroke();
+  }
+  else if (b.loai === "ten-doc") {
+    // Cung Thủ Dây Leo: mũi tên gỗ, đầu nhỏ giọt độc xanh
+    const x = xO(b.x);
+    g.strokeStyle = VIEN; g.lineWidth = 8; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x - 4, y + 6); g.lineTo(x + 46, y + 6); g.stroke();
+    g.strokeStyle = "#8a6a3a"; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 4, y + 6); g.lineTo(x + 46, y + 6); g.stroke();
+    g.fillStyle = "#7ad04a"; g.strokeStyle = VIEN; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x - 16, y + 6); g.lineTo(x, y - 4); g.lineTo(x, y + 16); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#5a8a2a"; g.beginPath(); g.moveTo(x + 40, y + 6); g.lineTo(x + 54, y - 4); g.lineTo(x + 50, y + 6); g.lineTo(x + 54, y + 16); g.closePath(); g.fill();
   }
   else if (b.loai === "suong") {
     // đạn sương: xoáy xanh nhạt
@@ -257,12 +268,54 @@ function veHieu1(g, s, h, p, x, y) {
     } else if (h.loai === "hut" && p < 0.8) {
       // giọt máu tím bay về phù thủy
       const q = p / 0.8; veHinh(g, IC, "lap-lanh", x + (150 - x) * q, y - 50 + (480 - y) * q, 0.4);
+    } else if (h.loai === "gai" && p < 0.5) {
+      // gai đâm ngược lại quân đánh gần
+      g.save(); g.globalAlpha = 1 - p / 0.5; g.fillStyle = "#6a8a2a"; g.strokeStyle = VIEN; g.lineWidth = 3;
+      for (let k = -1; k <= 1; k++) { const yy = y - 50 + k * 22, d = 26 * Math.min(1, p * 8); g.beginPath(); g.moveTo(x + 10, yy - 7); g.lineTo(x - d, yy); g.lineTo(x + 10, yy + 7); g.closePath(); g.fill(); g.stroke(); }
+      g.restore();
+    } else if (h.loai === "gai-dam" && p < 1) {
+      // gai trồi lên khắp cột
+      const len = p < 0.25 ? p / 0.25 : 1;
+      g.save(); g.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4;
+      for (let r = 0; r < R; r++) gaiMoc(g, x, chanY(r), len);
+      g.restore();
     } else if (h.loai === "bao-tu" && p < 0.9) {
       g.save(); g.globalAlpha = 1 - p / 0.9;
       veHinh(g, IC, "may-doc", x, y - 10, 0.6 + p * 0.3);
       g.restore();
     }
   }
+}
+
+// một bụi gai nhọn trồi lên từ đất (len 0–1)
+function gaiMoc(g, x, y, len) {
+  g.fillStyle = "#4a6a22"; g.strokeStyle = VIEN; g.lineWidth = 4; g.lineJoin = "round";
+  for (const [dx, h] of [[-34, 60], [-12, 92], [12, 78], [34, 56]]) {
+    const hh = h * len;
+    g.beginPath(); g.moveTo(x + dx - 12, y); g.lineTo(x + dx, y - hh); g.lineTo(x + dx + 12, y); g.closePath(); g.fill(); g.stroke();
+  }
+}
+// báo trước gai trồi: cột nhấp nháy đỏ + mũi gai nhú
+function veBaoGai(g, s) {
+  for (const k of s.gaiDam) {
+    const con = k.den - s.t, a = 0.18 + 0.14 * Math.abs(Math.sin(s.t * 10));
+    g.fillStyle = `rgba(200,40,40,${a})`; g.fillRect(xO(k.cot) + 4, LY + 4, OW - 8, OH * R - 8);
+    for (let r = 0; r < R; r++) gaiMoc(g, xO(k.cot + 0.5), chanY(r) + 4, 0.18 + 0.1 * (1 - con));
+  }
+}
+// nền tạm của vùng chưa có cảnh riêng: cảnh khác nhuộm màu (locNen), nhuộm một lần rồi giữ
+const NEN_LOC = new Map();
+function veNenLoc(g, vt) {
+  const k = vt.nen + "|" + vt.locNen;
+  if (!NEN_LOC.has(k)) {
+    const im = anhNen(vt.nen);
+    if (!im.complete || !im.naturalWidth) return;
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext("2d"); x.filter = vt.locNen; x.drawImage(im, 0, 0);
+    NEN_LOC.set(k, c);
+  }
+  g.drawImage(NEN_LOC.get(k), 0, 0);
 }
 
 function veTren(g, t) {
@@ -368,6 +421,7 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
       g.save(); g.globalAlpha = 0.6; g.strokeStyle = "#bfe8ee"; g.lineWidth = 5;
       g.beginPath(); g.ellipse(x, y - 6, 44, 13, 0, t * 3, t * 3 + 4.5); g.stroke(); g.restore();
     }
+    if (t < (u.docDen || -9)) { g.save(); g.globalAlpha = 0.7; veHinh(g, IC, "may-doc", x, y - cao * 0.3, 0.3); g.restore(); } // dính độc
     if (t < (u.nguDen || -9)) veHinh(g, IC, "ngu-zzz", x + 30, y - cao + 10 - (t % 1) * 10, 0.34); // Ếch Sương ngủ bù
     if (u.khien > 0 && t < u.khienDen) { g.save(); g.globalAlpha = 0.55; veHinh(g, IC, "khien-bong", x, y + 8, cao / 150); g.restore(); }
     if (t < u.lucDen) chu1(g, "▲", x + 40, y - cao + 30 + Math.sin(t * 6) * 4, 26, "#f2a030", "center");
@@ -432,7 +486,10 @@ export default {
     if (s.pt.nem !== ptNem && s.pt.nem > 0) { ptNem = s.pt.nem; ctx?.kieuPT("nem", 450); }
     if (s.pha !== "danh") chonX = null;
     if ((s.pha === "thang" || s.pha === "thua") && !cur.daKet) { cur.daKet = true; ketThuc(); }
+    const vt = VUNG_TRAN[cur.vung];
+    if (vt?.locNen) veNenLoc(g, vt);
     veO(g, t);
+    veBaoGai(g, s);
     veTren(g, t);
     veDuoi(g, t);
   },

@@ -70,8 +70,10 @@ BANG_TO = {
                  o=[f"{q}-{d}" for q in ["qua", "bu", "nhay"] for d in ["dung1", "dung2", "danh", "dau", "nga"]],
                  chi_than={f"{q}-{d}" for q in ["qua", "bu"] for d in ["dung1", "dung2"]},
                  nhom=[[f"{q}-dung1", f"{q}-dung2"] for q in ["qua", "bu", "nhay"]]),
-    "dich-1": dict(nguon="dot-2/to-i-dich-vung-1.png", ra="dich", giu_lo=True, lo_nho=150, lat=True,
-                   the={"tap-su-the": (10, 0, 230, 224), "nem-sach-the": (10, 224, 236, 452), "dan-quan-the": (10, 452, 226, 674), "truong-lang-the": (0, 678, 229, 988)},
+    # tờ I bản 2 (Clair vẽ lại 15/12, chốt thay bản cũ `dot-2/to-i-dich-vung-1.png`): nhìn sang trái nên không lật; nhãn tên dưới chân dung xoá bằng tach
+    "dich-1": dict(nguon="dot-4/to-i-ban-2.png", ra="dich", giu_lo=True, lo_nho=150, sat_chu=55,
+                   tach=[(0, 223, 240, 253), (0, 460, 240, 486), (0, 679, 240, 706), (0, 959, 240, 991)],
+                   the={"tap-su-the": (8, 8, 236, 222), "nem-sach-the": (8, 262, 236, 458), "dan-quan-the": (8, 495, 236, 677), "truong-lang-the": (8, 720, 236, 957)},
                    o=[f"{q}-{d}" for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"] for d in ["di1", "di2", "danh", "dau", "nga"]],
                    nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"]]),
     # tờ J (15/12): địch hệ Nước vùng 2, cũng vẽ nhìn sang phải nên lật; cắt chung thư mục với tờ I
@@ -79,6 +81,13 @@ BANG_TO = {
                    the={"khien-sen-the": (0, 0, 225, 222), "phap-su-suong-the": (0, 226, 225, 445), "y-si-dia-the": (0, 448, 225, 668), "dam-truong-the": (0, 672, 225, 1010)},
                    o=[f"{q}-{d}" for q in ["khien-sen", "phap-su-suong", "y-si-dia", "dam-truong"] for d in ["di1", "di2", "danh", "dau", "nga"]],
                    nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["khien-sen", "phap-su-suong", "y-si-dia", "dam-truong"]]),
+    # tờ S (Đợt 4 phiên 1): địch hệ Mộc vùng 3, vẽ đúng nhìn sang trái nên không lật
+    # chân dung có nhãn tên bên dưới: xoá hẳn 4 nhãn đó (tach); chữ tờ này tím đậm hơn nên nới sat_chu
+    "dich-3": dict(nguon="dot-4/to-s-dich-vung-3.png", ra="dich", giu_lo=True, lo_nho=150, sat_chu=55,
+                   tach=[(0, 203, 236, 232), (0, 418, 236, 447), (0, 626, 236, 660), (0, 932, 236, 966)],
+                   the={"linh-gai-the": (8, 8, 232, 202), "cung-doc-the": (8, 240, 232, 417), "thay-bao-tu-the": (8, 455, 232, 625), "lam-chu-the": (8, 668, 232, 931)},
+                   o=[f"{q}-{d}" for q in ["linh-gai", "cung-doc", "thay-bao-tu", "lam-chu"] for d in ["di1", "di2", "danh", "dau", "nga"]],
+                   nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["linh-gai", "cung-doc", "thay-bao-tu", "lam-chu"]]),
     "tran-icon": dict(nguon="dot-2/to-l-icon.png", ra="tran-icon", gop_dong=True, giu_lo=True, lo_nho=150,
                       the={"vo-lo1": (612, 790, 754, 914, True), "vo-lo2": (783, 795, 926, 914, True), "bo-mui-ten": (755, 835, 782, 890, True)},
                       bo={"bo-vo-lo", "bo-mui-ten"}, chi_than={"trung-don"}, bo_nhan=[(201, 876)],  # vệt bay của sách
@@ -111,7 +120,7 @@ def nen_cua(a):
     return np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]), axis=0)
 
 
-def tim_nhan(a, m, gop_dong=False, khe=28):
+def tim_nhan(a, m, gop_dong=False, khe=28, sat_chu=45):
     """Trả về danh sách hộp nhãn (x0,y0,x1,y1) và mặt nạ nét chữ."""
     lab, n = nd.label(m)
     sls = nd.find_objects(lab)
@@ -122,7 +131,7 @@ def tim_nhan(a, m, gop_dong=False, khe=28):
         if h > 40 or w > 110: continue
         px = lab[sl] == i + 1
         if px.sum() > 1500 or px.sum() < 4: continue
-        if lum[sl][px].mean() > 120 or sat[sl][px].mean() > 45: continue
+        if lum[sl][px].mean() > 120 or sat[sl][px].mean() > sat_chu: continue
         chu.append((sl[1].start, sl[0].start, sl[1].stop, sl[0].stop, i + 1))
     # gom chữ thành dòng: cùng đáy (±8), cách nhau < 28
     chu.sort(key=lambda c: (c[3], c[0]))
@@ -295,7 +304,7 @@ def cat_to(ten, cfg):
         bx0, by0, bx1, by1 = sat_hop(img)
         the[k] = img[by0:by1, bx0:bx1]
         a[giu] = bg; m[giu] = False
-    dong, bo = tim_nhan(a, m, cfg.get("gop_dong", False), cfg.get("khe_chu", 28))
+    dong, bo = tim_nhan(a, m, cfg.get("gop_dong", False), cfg.get("khe_chu", 28), cfg.get("sat_chu", 45))
     # bo_nhan: (x, y) góc trái trên của "nhãn" nhận nhầm (nét vẽ tối quanh hình), bỏ đi và trả nét về hình
     for x, y in cfg.get("bo_nhan", ()):
         sai = [d for d in dong if abs(d["x0"] - x) < 6 and abs(d["y0"] - y) < 6]
@@ -392,7 +401,8 @@ def _dat_theo_neo(img, mt, R=200):
 # Vườn giữ trọn trăng (y0=0), Sân trận bỏ 100 để mất hẳn mép trăng; Bản đồ giữ nguyên tấm, thu cho vừa cao, hai bên viền tối.
 CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png", 82),
         "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100),
-        "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua")}
+        "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua"),
+        "tran-rung": ("8-san-tran-rung.png", "vua")}
 
 
 def cat_canh(ten):
