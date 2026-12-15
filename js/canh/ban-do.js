@@ -9,6 +9,23 @@ import { moThoai } from "../truyen.js";
 import { lucChienTa, lucChienTran } from "../phu-thuy-cap.js";
 import { moChonTran } from "../bang-tran.js";
 import { chonTran } from "./tran.js";
+import { moThanhBan, datThanhDanh } from "../thanh-ban.js";
+import { moBangThanh } from "../bang-thanh.js";
+
+// biển "Thành bạn bè" góc dưới phải (mở sau khi chiếm vùng 1)
+const BIEN_BAN = { x: 1290, y: 754, w: 230, h: 92 };
+function bienBan(g, t) {
+  const b = BIEN_BAN;
+  g.fillStyle = "rgba(43,29,58,0.94)"; g.strokeStyle = "#1c1426"; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 10); g.fill(); g.stroke();
+  g.strokeStyle = `rgba(242,201,76,${0.45 + 0.35 * Math.sin(t / 400)})`; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(b.x + 6, b.y + 6, b.w - 12, b.h - 12, 7); g.stroke();
+  g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+  g.font = font(34); g.lineWidth = 6; g.strokeStyle = "#1c1426"; g.fillStyle = "#f2c94c";
+  g.strokeText("⚔ " + chu("ban.bien"), b.x + b.w / 2, b.y + 46); g.fillText("⚔ " + chu("ban.bien"), b.x + b.w / 2, b.y + 46);
+  g.font = font(20); g.fillStyle = "#b8a8d0"; g.fillText(chu("ban.bien-nho"), b.x + b.w / 2, b.y + 76);
+  g.textAlign = "left";
+}
 
 // cờ tím của phù thủy cắm trên vùng đã chiếm
 function co(g, x, y, t) {
@@ -79,8 +96,10 @@ export default {
       vong(v6);
       bien(g, v6.x - 330, v6.y + 40, chu("vt.ten") + " · " + chu("vt.tang").replace("{n}", n), String(lc), lc > ta ? "#ff8a7a" : "#9be08a");
     }
+    if (moThanhBan()) bienBan(g, t);
   },
   lam(v, c) {
+    if (v.thanhBan) return moBangThanh((th) => { datThanhDanh(th); chonTran("ban", 0); c.sang("tran"); });
     const vung = v.vung;
     // lần đầu bấm vào vùng: thoại mở chương trước, rồi mới mở bảng chọn trận. Bảng vùng 6 có thêm nút Tháp Vô Tận ("vo-tan").
     if (THU_TU_VUNG.includes(vung) && moVung(vung)) moThoai("mo-" + vung, () => moChonTran(vung, (i) => {
@@ -94,6 +113,7 @@ export default {
       c.bong(v, chu("vat." + vung) + " · " + chu(sap ? "tran.vung-sap" : "bao.khoa"));
     }
   },
+  diemDong: () => (moThanhBan() ? [{ khoa: "ban.ten", ...BIEN_BAN, thanhBan: true, lam: true }] : []),
   diem: [
     { khoa: "vat.nha", x: 135, y: 640, w: 180, h: 190, toi: "vuon" },
     { khoa: "vat.vung-1", x: 300, y: 505, w: 320, h: 205, vung: "vung-1", lam: true },

@@ -12,6 +12,8 @@ import * as TM from "../tran-may.js";
 import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc, tranVoTan, thangVoTan, tangVoTan } from "../chiem.js";
 import { tranNoiLoan, depLoan, dangNoiLoan } from "../noi-loan.js";
 import { moThoai, moKetTruyen } from "../truyen.js";
+import { tranBan, thangBan, thanhDanh } from "../thanh-ban.js";
+import { taiPhuThuy } from "../phu-thuy.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
 import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
 
@@ -57,13 +59,15 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   // Tháp Vô Tận: i = số tầng, trận dựng theo tầng
   // Tháp Vô Tận: i = số tầng, trận dựng theo tầng; i = "noi-loan": trận dẹp loạn của vùng (vùng đã hết loạn thì về trận thường)
   if (i === "noi-loan" && !dangNoiLoan(vung)) i = tranKe(vung);
-  const tran = vung === "vo-tan" ? tranVoTan(i) : i === "noi-loan" ? tranNoiLoan(vung) : dsTran(vung)[i];
+  if (vung === "ban" && !thanhDanh()) vung = "vung-1", i = tranKe(vung);
+  const tran = vung === "ban" ? tranBan(thanhDanh()) : vung === "vo-tan" ? tranVoTan(i) : i === "noi-loan" ? tranNoiLoan(vung) : dsTran(vung)[i];
+  if (vung === "ban") taiPhuThuy(thanhDanh().hinh);
   cur = { vung, i, doi, s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1;
 }
 export const tranDang = () => cur;
 // tên trận: Tháp Vô Tận ghi số tầng
-const tenTran = (t) => (t.id === "vo-tan" ? chu("tran.vo-tan").replace("{n}", t.tang) : t.id === "noi-loan" ? chu("nl.tran").replace("{vung}", chu("vat." + t.vung)) : chu("tran." + t.id));
+const tenTran = (t) => (t.id === "ban" ? chu(t.cuaTa ? "ban.tran-ta" : "ban.tran").replace("{ten}", t.ten || chu("ban.vo-danh")) : t.id === "vo-tan" ? chu("tran.vo-tan").replace("{n}", t.tang) : t.id === "noi-loan" ? chu("nl.tran").replace("{vung}", chu("vat." + t.vung)) : chu("tran." + t.id));
 
 const xO = (cot) => LX + cot * OW;
 const chanY = (hang) => LY + hang * OH + OH - 12;
@@ -96,18 +100,24 @@ function chu1(g, s, x, y, co = 30, mau = "#f2e6c8", canh = "left") {
   g.fillStyle = mau; g.fillText(s, x, y);
 }
 
+// địch của thành bạn: thuộc hạ (md.quan) hay phù thủy (md.pt) vẽ bằng hình phe ta, lật sang trái
+const KHUNG_PT = { danh: "cast", dau: "hurt", nga: "hurt", di1: "idle1", di2: "idle2" };
 function veLinh(g, s, u, laQuan) {
   const st = s.t;
   const x = laQuan ? xO(u.cot + 0.5) : xO(u.x), y = chanY(u.hang);
-  const loai = u.loai, co = laQuan ? coQuan(loai) : coDich(loai), nhom = laQuan ? Q : D;
-  const ten = laQuan ? hinhQuan(loai) : hinhDich(loai);
-  const loc = laQuan ? locQuan(loai) : locDich(loai), tam = loc !== "none";
+  const loai = u.loai, md = laQuan ? null : DICH[loai];
+  const lq = laQuan ? loai : md.quan; // loại thuộc hạ để lấy hình (phe ta, hoặc thuộc hạ thành bạn)
+  const lat = !laQuan && !!(md.quan || md.pt);
+  const co = md?.pt ? 1 : lq ? coQuan(lq) : coDich(loai), nhom = md?.pt ? "phu-thuy/" + md.pt : lq ? Q : D;
+  const ten = lq ? hinhQuan(lq) : hinhDich(loai);
+  const loc = lq ? locQuan(lq) : locDich(loai), tam = loc !== "none";
+  const khung = (d) => (md?.pt ? KHUNG_PT[d] : lq && !laQuan && (d === "di1" || d === "di2") ? `${ten}-${d === "di1" ? "dung1" : "dung2"}` : `${ten}-${d}`);
   let dang;
   if (u.chet) {
     const p = (st - u.chetLuc) / 1.2;
     if (p >= 1) return;
     g.save(); g.globalAlpha = 1 - p; if (tam) g.filter = loc;
-    veHinh(g, nhom, `${ten}-nga`, x, y, co);
+    veHinh(g, nhom, khung("nga"), x, y, co, lat);
     g.restore(); return;
   }
   if (st - u.danh < 0.3) dang = "danh";
@@ -132,7 +142,12 @@ function veLinh(g, s, u, laQuan) {
     g.beginPath(); g.ellipse(x, y - 6, 52, 16, 0, 0, Math.PI * 2); g.fill(); g.restore();
   }
   if (tam || dien || loeDau) { g.save(); g.filter = loeDau ? "brightness(1.8)" : dien ? "sepia(0.4) saturate(2) hue-rotate(-20deg) brightness(1.1)" : loc; }
-  veHinh(g, nhom, `${ten}-${dang}`, x + lech, y, co);
+  if (lat && md.quan) {
+    // thuộc hạ thành bạn: vòng đỏ dưới chân cho dễ nhận là phe địch
+    g.save(); g.globalAlpha = 0.5; g.strokeStyle = "#e0503a"; g.lineWidth = 5;
+    g.beginPath(); g.ellipse(x, y - 4, 40, 11, 0, 0, Math.PI * 2); g.stroke(); g.restore();
+  }
+  veHinh(g, nhom, laQuan ? `${ten}-${dang}` : khung(dang), x + lech, y, co, lat);
   if (tam || dien || loeDau) g.restore();
   const cao = laQuan ? QUAN[loai].cao : DICH[loai].cao;
   if (u.mau < u.mauMax) thanhMau(g, x, y - cao - 10, laQuan ? 70 : DICH[loai].trum ? 140 : 70, u.mau / u.mauMax, laQuan ? "#5ad06a" : "#e0503a");
@@ -142,6 +157,9 @@ function veLinh(g, s, u, laQuan) {
 
 function veDan(g, b) {
   if (b.phe === "pt") return veHinh(g, IC, "lap-lanh", xO(b.x), LY + b.y * OH + OH - 70, 0.5);
+  if (b.loai === "phep-dich") return veHinh(g, IC, "lap-lanh", xO(b.x), chanY(b.hang) - 35, 0.5);
+  // đạn thuộc hạ thành bạn bay sang trái: lật hình quanh chỗ đạn
+  if (b.lat) { const x = xO(b.x); g.save(); g.translate(2 * x, 0); g.scale(-1, 1); veDan(g, { ...b, lat: false }); g.restore(); return; }
   const y = chanY(b.hang) - 55;
   if (b.loai === "cau-lua") veHinh(g, IC, "cau-lua", xO(b.x), y + 20, 0.45);
   else if (b.loai === "xu") {
@@ -548,7 +566,7 @@ function veTren(g, t) {
   chu1(g, `${s.diem}/${DIEM.toiDa}`, 868, 98, 40, VANG);
   if (s.pha === "danh") thanhMau(g, 920, 114, 80, s.hoiDiem / DIEM.hoi, "#b080f0");
   // tên trận + đợt
-  chu1(g, tenTran(s.tran), 1010, 60, s.tran.id === "vo-tan" || s.tran.id === "noi-loan" ? 24 : 28, "#f2e6c8");
+  chu1(g, tenTran(s.tran), 1010, 60, s.tran.id === "vo-tan" || s.tran.id === "noi-loan" || s.tran.id === "ban" ? 24 : 28, "#f2e6c8");
   const dot = s.pha === "xep" ? chu("tran.xep") : `${chu("tran.dot")} ${Math.max(1, TM.dotHien(s))}/${s.soDot}`;
   chu1(g, dot, 1010, 100, 26, "#b8a8d0");
   // đồng hồ: giờ còn lại, đỏ khi dưới 30 giây
@@ -789,7 +807,7 @@ function ketThuc() {
   toc = 1;
   if (s.pha === "thang") {
     const sao = TM.saoTran(s);
-    const kq = vung === "vo-tan" ? thangVoTan(i, s.r, s.no) : i === "noi-loan" ? depLoan(vung, s.r, s.no) : thang(vung, i, sao, s.r, s.no);
+    const kq = vung === "ban" ? thangBan(s.tran, s.r, s.no) : vung === "vo-tan" ? thangVoTan(i, s.r, s.no) : i === "noi-loan" ? depLoan(vung, s.r, s.no) : thang(vung, i, sao, s.r, s.no);
     kq.th = knQuan(s, kq.kn);
     cur.chiem = kq.chiemVung; // chiếm vùng: sau bảng kết quả là thoại kết chương
     ctx?.capNhat();
@@ -809,7 +827,8 @@ function knQuan(s, so) {
 // chọn ở bảng kết quả: "lai" đánh lại, "tiep" trận kế, "ve" về bản đồ
 function sauKetQua(lam) {
   const vung = cur.vung, chiem = cur.chiem, ds = dsTran(vung);
-  if (vung === "vo-tan") nap(vung, tangVoTan()); // thắng thì đã lên tầng kế, thua thì đánh lại tầng đó
+  if (vung === "ban") nap(vung, 0); // thành bạn: đánh lại cùng thành
+  else if (vung === "vo-tan") nap(vung, tangVoTan()); // thắng thì đã lên tầng kế, thua thì đánh lại tầng đó
   else if (cur.i === "noi-loan") nap(vung, "noi-loan"); // dẹp xong thì nap tự về trận thường; thua thì đánh lại
   else nap(vung, lam === "tiep" && cur.i + 1 < ds.length ? cur.i + 1 : cur.i);
   if (lam === "ve") ctx?.sang("ban-do");

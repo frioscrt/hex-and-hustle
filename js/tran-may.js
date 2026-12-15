@@ -496,8 +496,13 @@ function buoc(s) {
       }
       if (toiPT) trungPT(s, cong);
       s.hieu.push({ loai: "bao-tuyet", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, luc: s.t });
+    } else if (m.vungQ) {
+      // thuộc hạ đánh vùng của thành bạn: trúng mọi quân ta trước mặt trong `tam` ô, ở hàng mình và hai hàng kề
+      for (const b of s.quan) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && d.x - (b.cot + 0.5) <= m.tam && d.x > b.cot + 0.5) trung(s, b, cong, d.he, true);
+      if (toiPT) trungPT(s, cong);
+      s.hieu.push({ loai: "vung", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, he: d.he, luc: s.t });
     } else if (m.tam) {
-      s.dan.push({ loai: m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : m.hutDan ? "nguyen" : m.doiHe ? "cau-vong" : "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}), ...(m.hutDan ? { hut: m.hutDan, tu: d.id } : {}) });
+      s.dan.push({ loai: m.dan || (m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : m.hutDan ? "nguyen" : m.doiHe ? "cau-vong" : "sach-bay"), phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}), ...(m.hutDan ? { hut: m.hutDan, tu: d.id } : {}), ...(m.quan || m.pt ? { lat: true } : {}) });
       // Pháp Sư Lăng Kính: bắn xong đổi hệ
       if (m.doiHe) { d.heI = (d.heI + 1) % m.doiHe.length; d.he = m.doiHe[d.heI]; }
     } else if (q) {
