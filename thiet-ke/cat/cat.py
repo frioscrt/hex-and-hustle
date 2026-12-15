@@ -70,8 +70,10 @@ BANG_TO = {
                  o=[f"{q}-{d}" for q in ["qua", "bu", "nhay"] for d in ["dung1", "dung2", "danh", "dau", "nga"]],
                  chi_than={f"{q}-{d}" for q in ["qua", "bu"] for d in ["dung1", "dung2"]},
                  nhom=[[f"{q}-dung1", f"{q}-dung2"] for q in ["qua", "bu", "nhay"]]),
-    "dich-1": dict(nguon="dot-2/to-i-dich-vung-1.png", ra="dich", giu_lo=True, lo_nho=150, lat=True,
-                   the={"tap-su-the": (10, 0, 230, 224), "nem-sach-the": (10, 224, 236, 452), "dan-quan-the": (10, 452, 226, 674), "truong-lang-the": (0, 678, 229, 988)},
+    # tờ I bản 2 (Clair vẽ lại 15/12, chốt thay bản cũ `dot-2/to-i-dich-vung-1.png`): nhìn sang trái nên không lật; nhãn tên dưới chân dung xoá bằng tach
+    "dich-1": dict(nguon="dot-4/to-i-ban-2.png", ra="dich", giu_lo=True, lo_nho=150, sat_chu=55,
+                   tach=[(0, 223, 240, 253), (0, 460, 240, 486), (0, 679, 240, 706), (0, 959, 240, 991)],
+                   the={"tap-su-the": (8, 8, 236, 222), "nem-sach-the": (8, 262, 236, 458), "dan-quan-the": (8, 495, 236, 677), "truong-lang-the": (8, 720, 236, 957)},
                    o=[f"{q}-{d}" for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"] for d in ["di1", "di2", "danh", "dau", "nga"]],
                    nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"]]),
     # tờ J (15/12): địch hệ Nước vùng 2, cũng vẽ nhìn sang phải nên lật; cắt chung thư mục với tờ I
