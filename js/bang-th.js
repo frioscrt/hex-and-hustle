@@ -3,7 +3,10 @@
 import { t as chu } from "./chu.js";
 import { el, moBang } from "./bang.js";
 import { van } from "./luu.js";
-import { QUAN, THU_TU_QUAN, DOI_HINH, hinhQuan, locQuan } from "./tran-du-lieu.js";
+import { QUAN, THU_TU_QUAN, DOI_HINH, CHIEU, hinhQuan, locQuan } from "./tran-du-lieu.js";
+
+// mô tả chiêu riêng: {ten} lấy số trong CHIEU, {ten%} đổi ra phần trăm
+export const moChieu = (id) => chu("chieu-mo." + id).replace(/\{(\w+)(%?)\}/g, (_, k, pt) => { const v = CHIEU[id][k]; return pt ? Math.round(v * 100) : v; });
 import * as TH from "./trieu-hoi.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
@@ -78,6 +81,8 @@ export function moBangTH(capNhat) {
         el("b", "", chu("quan." + id)),
         el("small", "", he(q.he), " " + chu("vai." + q.vai)),
         el("small", "", `${chu("cs.mau")} ${q.mau} · ${so} · ${chu("th.diem")} ${q.gia}`),
+        CHIEU[id] ? el("small", "chieu", "✦ " + chu("chieu." + id)) : null,
+        CHIEU[id] ? el("small", "chieu-mo", moChieu(id)) : null,
         el("small", "", coRoi ? (dang ? "✓ " + chu("th.trong-doi") : m ? [img(`hinh/trieu-hoi/manh-${q.bac}.png`, "icon manh"), chu("th.manh-co").replace("{n}", m)] : "") : chu("th.chua-co")),
         el("i", "bac", q.bac === "san" ? chu("bac.san") : q.bac));
       b.title = chu("thn." + id);

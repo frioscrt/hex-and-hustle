@@ -3,7 +3,7 @@
 import { veHinh, boHinh } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
-import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM, DOI_HINH, hinhQuan, locQuan } from "../tran-du-lieu.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM, DOI_HINH, CHIEU, hinhQuan, locQuan } from "../tran-du-lieu.js";
 import { doiHinh } from "../trieu-hoi.js";
 import * as TM from "../tran-may.js";
 import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc } from "../chiem.js";
@@ -111,6 +111,25 @@ function veDan(g, b) {
   if (b.phe === "pt") return veHinh(g, IC, "lap-lanh", xO(b.x), LY + b.y * OH + OH - 70, 0.5);
   const y = chanY(b.hang) - 55;
   if (b.loai === "cau-lua") veHinh(g, IC, "cau-lua", xO(b.x), y + 20, 0.45);
+  else if (b.loai === "xu") {
+    // Dơi Nợ ném đồng xu vàng xoay
+    const x = xO(b.x), w = Math.abs(Math.cos(b.x * 5)) * 14 + 3;
+    g.fillStyle = VANG; g.strokeStyle = VIEN; g.lineWidth = 4;
+    g.beginPath(); g.ellipse(x, y + 4, w, 15, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = "#b8862a"; g.fillRect(x - 1.5, y - 4, 3, 16);
+  } else if (b.loai === "bang") {
+    // Cô Băng: mảnh băng nhọn
+    const x = xO(b.x);
+    g.fillStyle = "#cfefff"; g.strokeStyle = VIEN; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(x + 30, y + 4); g.lineTo(x - 6, y - 8); g.lineTo(x - 22, y + 4); g.lineTo(x - 6, y + 16); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#ffffff"; g.fillRect(x - 6, y, 18, 3);
+  } else if (b.loai === "trang-khuyet") {
+    // Bóng Không Tên: trăng khuyết tím đen
+    const x = xO(b.x);
+    g.fillStyle = "#4a2a6e"; g.strokeStyle = VIEN; g.lineWidth = 4;
+    g.beginPath(); g.arc(x, y + 4, 26, -1.25, 1.25); g.arc(x - 14, y + 4, 22, 1.05, -1.05, true); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(190,140,255,0.8)"; g.lineWidth = 2; g.beginPath(); g.arc(x, y + 4, 21, -0.9, 0.9); g.stroke();
+  }
   else if (b.loai === "suong") {
     // đạn sương: xoáy xanh nhạt
     const x = xO(b.x), a = b.x * 4;
@@ -123,6 +142,12 @@ function veDan(g, b) {
 function veHieu(g, s) {
   for (const h of s.hieu) {
     const p = (s.t - h.luc), x = xO(h.x), y = h.x < 0 ? 560 : chanY(h.hang);
+    if (h.nhai) { g.save(); g.filter = "brightness(0.55) saturate(1.6) hue-rotate(230deg)"; veHieu1(g, s, h, p, x, y); g.restore(); continue; }
+    veHieu1(g, s, h, p, x, y);
+  }
+}
+function veHieu1(g, s, h, p, x, y) {
+  {
     if (h.loai === "trung") {
       if (p < 0.2) veHinh(g, IC, "trung-don", x, y - 40, 0.42);
       if (p < 0.9) {
@@ -152,6 +177,55 @@ function veHieu(g, s) {
       g.fillStyle = `rgb(${mau})`;
       g.beginPath(); g.ellipse(x, y - OH * 0.4, (h.tam / 2) * OW * (0.6 + q * 0.5), OH * 1.3 * (0.6 + q * 0.5), 0, 0, Math.PI * 2); g.fill();
       g.restore();
+    } else if (h.loai === "no" && p < 0.9) {
+      // Dơi Nợ đòi được nợ: +xu vàng bay lên
+      g.save(); g.globalAlpha = 1 - p / 0.9; chu1(g, chu("tran.no-xu").replace("{n}", CHIEU["doi-no"].xu), x, y - 130 - p * 40, 24, VANG, "center"); g.restore();
+    } else if (h.loai === "ngu-bu" && p < 1) {
+      g.save(); g.globalAlpha = 1 - p; chu1(g, chu("tran.ngu-bu"), x, y - 140 - p * 20, 22, "#bfe8ee", "center"); g.restore();
+    } else if (h.loai === "hoi-sinh" && p < 1.2) {
+      // Thiên Sứ kéo dậy: cột sáng vàng
+      const q = p / 1.2;
+      g.save(); g.globalAlpha = 0.7 * (1 - q);
+      const gr = g.createLinearGradient(0, y - 260, 0, y);
+      gr.addColorStop(0, "rgba(255,240,170,0)"); gr.addColorStop(1, "rgba(255,230,140,1)");
+      g.fillStyle = gr; g.fillRect(x - 40, y - 260, 80, 260);
+      g.restore();
+      g.save(); g.globalAlpha = 1 - q; chu1(g, chu("tran.hoi-sinh"), x, y - 170 - p * 20, 24, VANG, "center"); g.restore();
+    } else if (h.loai === "re" && p < 0.6) {
+      // Rễ Cổ Thụ: rễ trồi lên ở 3 hàng trước mặt
+      g.save(); g.globalAlpha = 1 - p / 0.6; g.strokeStyle = "#6b4a24"; g.lineWidth = 9; g.lineCap = "round";
+      for (let k = -1; k <= 1; k++) {
+        if (h.hang + k < 0 || h.hang + k >= R) continue;
+        const yy = chanY(h.hang + k) - 4;
+        g.beginPath(); g.moveTo(x - 50, yy); g.quadraticCurveTo(x - 10, yy - 50 * (1 - p), x + 30, yy - 10); g.stroke();
+        g.beginPath(); g.moveTo(x - 10, yy); g.quadraticCurveTo(x + 20, yy - 40 * (1 - p), x + 50, yy - 4); g.stroke();
+      }
+      g.restore();
+    } else if (h.loai === "phan" && p < 0.5) {
+      // Không Đầu phản đòn: tia lửa cam
+      g.save(); g.globalAlpha = 1 - p / 0.5; g.strokeStyle = "#f09040"; g.lineWidth = 5;
+      for (let k = 0; k < 5; k++) { const a = -0.8 + k * 0.4; g.beginPath(); g.moveTo(x + Math.cos(a) * 12, y - 70 + Math.sin(a) * 12); g.lineTo(x + Math.cos(a) * (30 + p * 60), y - 70 + Math.sin(a) * (30 + p * 60)); g.stroke(); }
+      g.restore();
+    } else if (h.loai === "ht-ma-choi" && p < 0.5) {
+      // Ma Chổi quét: vệt cong vàng quanh 3×3
+      g.save(); g.globalAlpha = 1 - p / 0.5; g.strokeStyle = "#ffe9a0"; g.lineWidth = 7;
+      g.beginPath(); g.arc(x, y - 60, OW * 0.9, Math.PI * (0.9 + p * 2), Math.PI * (1.6 + p * 2)); g.stroke(); g.restore();
+    } else if (h.loai === "ht-chuong-gio" && p < 0.8) {
+      // Chuông Gió hát: vòng âm thanh + nốt nhạc
+      g.save(); g.globalAlpha = 1 - p / 0.8; g.strokeStyle = "#cfe8ff"; g.lineWidth = 4;
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x, y - 60, 30 + k * 40 + p * 60, 0, Math.PI * 2); g.stroke(); }
+      chu1(g, "♪", x + 40 + p * 30, y - 120 - p * 40, 30, "#cfe8ff", "center"); chu1(g, "♫", x - 50, y - 100 - p * 50, 26, "#cfe8ff", "center");
+      g.restore();
+    } else if ((h.loai === "ht-thuy-than" || h.loai === "ht-thien-su") && p < 0.9) {
+      // hồi cả đội: Thủy Thần mưa giọt nước, Thiên Sứ ánh vàng phủ 3 cột quân ta
+      const nuoc = h.loai === "ht-thuy-than", q = p / 0.9;
+      g.save(); g.globalAlpha = 0.35 * (1 - q); g.fillStyle = nuoc ? "#7fd8f0" : "#ffe9a0";
+      g.fillRect(LX, LY, 3 * OW, R * OH); g.restore();
+      g.save(); g.globalAlpha = 1 - q; g.fillStyle = nuoc ? "#a8ecff" : "#fff2c0"; g.strokeStyle = VIEN; g.lineWidth = 2;
+      for (let k = 0; k < 12; k++) { const xx = LX + ((k * 97) % (3 * OW)), yy = LY + ((k * 61) % (R * OH)) + q * 60; g.beginPath(); g.arc(xx, yy, nuoc ? 6 : 4, 0, Math.PI * 2); g.fill(); g.stroke(); }
+      g.restore();
+    } else if (h.loai === "nhai" && p < 0.6) {
+      g.save(); g.globalAlpha = 1 - p / 0.6; chu1(g, chu("tran.nhai"), x, y - 150 - p * 20, 22, "#c8a0ff", "center"); g.restore();
     } else if (h.loai === "hoi" && p < 0.7) {
       g.save(); g.globalAlpha = 1 - p / 0.7;
       veHinh(g, IC, "lap-lanh", x, y - 50 - p * 40, 0.55);
@@ -206,7 +280,8 @@ function veTren(g, t) {
     chu1(g, ten, th.x + th.w / 2, th.y + 146, ten.length > 9 ? 16 : 20, duoc ? "#f2e6c8" : "#8a8098", "center");
     if (q.bac !== "san") chu1(g, q.bac, th.x + 6, th.y + 26, 18, q.bac === "SSR" ? VANG : q.bac === "SR" ? "#d8a0ff" : "#a0c8ff");
     veHinh(g, IC, "diem-goi", th.x + 24, th.y + th.h - 8, 0.18);
-    chu1(g, String(q.gia), th.x + 44, th.y + th.h - 14, 28, VANG);
+    const gia = TM.giaQuan(s, th.loai);
+    chu1(g, String(gia), th.x + 44, th.y + th.h - 14, 28, gia < q.gia ? "#7fe08a" : VANG); // xanh = Buôn Rắn giảm giá
     huy(g, q.he, th.x + th.w - 24, th.y + th.h - 8, 0.17);
     // chờ hồi thẻ giữa trận
     const con = (s.the[th.loai] || 0) - s.t;
@@ -286,11 +361,19 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
       g.save(); g.globalAlpha = 0.6; g.strokeStyle = "#bfe8ee"; g.lineWidth = 5;
       g.beginPath(); g.ellipse(x, y - 6, 44, 13, 0, t * 3, t * 3 + 4.5); g.stroke(); g.restore();
     }
+    if (t < (u.nguDen || -9)) veHinh(g, IC, "ngu-zzz", x + 30, y - cao + 10 - (t % 1) * 10, 0.34); // Ếch Sương ngủ bù
     if (u.khien > 0 && t < u.khienDen) { g.save(); g.globalAlpha = 0.55; veHinh(g, IC, "khien-bong", x, y + 8, cao / 150); g.restore(); }
     if (t < u.lucDen) chu1(g, "▲", x + 40, y - cao + 30 + Math.sin(t * 6) * 4, 26, "#f2a030", "center");
     return;
   }
   if (t < u.nguDen) veHinh(g, IC, "ngu-zzz", x + 20, y - cao + 10 - (t % 1) * 10, 0.34);
+  if (t < u.chayDen) { g.save(); g.globalAlpha = 0.8; veHinh(g, IC, "cau-lua", x - 18 + Math.sin(t * 9) * 3, y - 10, 0.3); g.restore(); } // cháy
+  if (t < u.bangDen) {
+    // dính băng: vòng băng xanh nhạt quanh chân
+    g.save(); g.globalAlpha = 0.7; g.fillStyle = "rgba(190,235,255,0.35)"; g.strokeStyle = "#dff6ff"; g.lineWidth = 4;
+    g.beginPath(); g.ellipse(x, y - 6, 42, 13, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore();
+  }
+  if (t < u.yeuDen) chu1(g, "▼", x - 34, y - cao + 20 + Math.sin(t * 6) * 3, 24, "#f2e6a0", "center"); // ăn năn: đánh yếu
   if (t < u.docDen) { g.save(); g.globalAlpha = 0.7; veHinh(g, IC, "may-doc", x, y - cao * 0.3, 0.32); g.restore(); }
   if (t < u.quenDen) chu1(g, "?", x, y - cao - 4 + Math.sin(t * 8) * 5, 40, "#d080d8", "center");
   if (t < u.tocDen) {
@@ -376,7 +459,7 @@ export default {
       if (s.pha !== "xep" && s.pha !== "danh") return;
       if (chon === v.the) { chon = null; return; }
       if (TM.coTheDat(s, v.the)) { chon = v.the; chonX = null; return; }
-      const ly = s.diem < QUAN[v.the].gia ? "tran.thieu-diem" : TM.soQuanSong(s) >= s.quanToiDa ? "tran.du-quan" : "tran.cho-the";
+      const ly = s.diem < TM.giaQuan(s, v.the) ? "tran.thieu-diem" : TM.soQuanSong(s) >= s.quanToiDa ? "tran.du-quan" : "tran.cho-the";
       return c.bong(v, chu(ly).replace("{n}", s.quanToiDa));
     }
     if (v.nut) {
@@ -396,9 +479,9 @@ export default {
       }
       if (chon) {
         if (TM.datQuan(s, chon, hang, cot)) { if (!TM.coTheDat(s, chon) || s.pha === "danh") chon = null; }
-        else if (TM.quanTai(s, hang, cot) && s.pha === "xep") TM.goQuan(s, hang, cot);
+        else if (TM.quanTai(s, hang, cot) && s.pha === "xep" && !TM.goQuan(s, hang, cot)) c.bong(v, chu("tran.go-buon-ran"));
       } else if (s.pha === "xep") {
-        if (!TM.goQuan(s, hang, cot)) c.bong(v, chu("tran.goi-y"));
+        if (!TM.goQuan(s, hang, cot)) c.bong(v, chu(TM.quanTai(s, hang, cot) ? "tran.go-buon-ran" : "tran.goi-y"));
       }
     }
   },
@@ -426,11 +509,11 @@ function ketThuc() {
   toc = 1;
   if (s.pha === "thang") {
     const sao = TM.saoTran(s);
-    const kq = thang(vung, i, sao, s.r);
+    const kq = thang(vung, i, sao, s.r, s.no);
     ctx?.capNhat();
     moKetQua({ thang: true, sao, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
   } else {
-    const kq = thua();
+    const kq = thua(s.no);
     ctx?.capNhat();
     moKetQua({ thang: false, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
   }

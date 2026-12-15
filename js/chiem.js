@@ -33,12 +33,13 @@ export function hatMoi() {
 export const daLai = (t) => Math.max(2, Math.round(t.thuong.da * 0.2));
 
 // Thắng trận: ghi sao (giữ sao cao nhất), phát thưởng. Lần thắng đầu: đủ xu + Đá + nguyên liệu Quý; đánh lại: nửa xu.
-// KN phù thủy = số xu thưởng của lần thắng đó. Trả về { xu, da, quy: [id...], dau, chiemVung, kn, lenCap }
-export function thang(vung, i, sao, r) {
+// KN phù thủy = số xu thưởng của lần thắng đó. no = xu Dơi Nợ đòi được trong trận (cộng riêng, không tính KN).
+// Trả về { xu, da, quy: [id...], dau, chiemVung, kn, lenCap, no }
+export function thang(vung, i, sao, r, no = 0) {
   const t = dsTran(vung)[i];
   const dau = !saoCua(vung, t.id);
   const kq = { xu: dau ? t.thuong.xu : Math.ceil(t.thuong.xu / 2), da: dau ? t.thuong.da : daLai(t), quy: [], dau, chiemVung: false };
-  kq.kn = kq.xu;
+  kq.kn = kq.xu; kq.no = no;
   const kho = VUNG_TRAN[vung].quy || ["nam", "co", "rong"];
   if (dau) for (let k = 0; k < t.thuong.quy; k++) kq.quy.push(r.chon(kho));
   sua((v) => {
@@ -46,7 +47,7 @@ export function thang(vung, i, sao, r) {
     n.chiem ||= {};
     const g = (n.chiem[vung] ||= { sao: {}, xong: false });
     g.sao[t.id] = Math.max(g.sao[t.id] || 0, sao);
-    n.xu += kq.xu; n.da = (n.da || 0) + kq.da;
+    n.xu += kq.xu + no; n.da = (n.da || 0) + kq.da;
     for (const id of kq.quy) { const x = (n.kho.nl[id] ||= { t: 0, q: 0 }); x.q++; }
     if (t.trum && !g.xong) { g.xong = true; kq.chiemVung = true; }
   });
@@ -54,9 +55,10 @@ export function thang(vung, i, sao, r) {
   return kq;
 }
 // Thua: vẫn được chút KN cho đỡ buồn
-export function thua() {
+export function thua(no = 0) {
   const kn = CAP.kn.thua;
-  return { kn, lenCap: themKN(kn) };
+  if (no) sua((v) => { v.nha.xu += no; });
+  return { kn, no, lenCap: themKN(kn) };
 }
 
 // ---------- thuốc mang vào trận ----------
