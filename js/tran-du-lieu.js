@@ -25,13 +25,13 @@ export const DICH = {
   "nem-sach": { he: "nuoc", mau: 50, cong: 11, nhip: 2.0, toc: 0.35, tam: 3, cao: 108 },
   "dan-quan": { he: "lua", mau: 170, cong: 12, nhip: 1.4, toc: 0.28, cao: 112 },
   "truong-lang": { he: "moc", mau: 1600, cong: 40, nhip: 2.2, toc: 0.16, cao: 190, trum: true },
-  // Vùng 2, Đầm Sương Mù (hệ Nước). Chưa có tờ J: tạm mượn hình địch vùng 1 (hinhTam) nhuộm xanh đầm; có tờ J thì xoá hinhTam.
+  // Vùng 2, Đầm Sương Mù (hệ Nước), hình ở tờ J. Loại nào chưa có tờ thì thêm hinhTam: "<loại có hình>" để mượn hình, nhuộm bằng LOC_TAM.
   //   cham: đạn sương làm quân ta đánh chậm (nhip x cham trong chamGiay giây) · hoi: hồi máu cho địch gần nhất đang mất máu (tam ô)
   //   song: trùm dâng sóng, đánh cả hàng quân trước mặt (nửa sát thương cho quân đứng sau)
-  "khien-sen": { he: "nuoc", mau: 300, cong: 13, nhip: 1.5, toc: 0.24, cao: 116, hinhTam: "dan-quan" },
-  "phap-su-suong": { he: "nuoc", mau: 70, cong: 12, nhip: 2.2, toc: 0.32, tam: 3, cham: 1.6, chamGiay: 3, cao: 112, hinhTam: "nem-sach" },
-  "y-si-dia": { he: "nuoc", mau: 110, cong: 6, nhip: 1.4, toc: 0.3, hoi: 28, hoiNhip: 3, hoiTam: 2, cao: 108, hinhTam: "tap-su" },
-  "dam-truong": { he: "nuoc", mau: 2000, cong: 40, nhip: 2.4, toc: 0.14, cao: 210, trum: true, song: true, hinhTam: "truong-lang" },
+  "khien-sen": { he: "nuoc", mau: 300, cong: 13, nhip: 1.5, toc: 0.24, cao: 116 },
+  "phap-su-suong": { he: "nuoc", mau: 70, cong: 12, nhip: 2.2, toc: 0.32, tam: 3, cham: 1.6, chamGiay: 3, cao: 112 },
+  "y-si-dia": { he: "nuoc", mau: 110, cong: 6, nhip: 1.4, toc: 0.3, hoi: 28, hoiNhip: 3, hoiTam: 2, cao: 108 },
+  "dam-truong": { he: "nuoc", mau: 2000, cong: 40, nhip: 2.4, toc: 0.14, cao: 210, trum: true, song: true },
 };
 // cách nhuộm hình tạm (bộ lọc canvas), chỉ dùng khi còn hinhTam
 export const LOC_TAM = "hue-rotate(150deg) saturate(0.8) brightness(0.95)";

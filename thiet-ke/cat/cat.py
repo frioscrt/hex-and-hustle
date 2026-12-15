@@ -74,6 +74,11 @@ BANG_TO = {
                    the={"tap-su-the": (10, 0, 230, 224), "nem-sach-the": (10, 224, 236, 452), "dan-quan-the": (10, 452, 226, 674), "truong-lang-the": (0, 678, 229, 988)},
                    o=[f"{q}-{d}" for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"] for d in ["di1", "di2", "danh", "dau", "nga"]],
                    nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["tap-su", "nem-sach", "dan-quan", "truong-lang"]]),
+    # tờ J (15/12): địch hệ Nước vùng 2, cũng vẽ nhìn sang phải nên lật; cắt chung thư mục với tờ I
+    "dich-2": dict(nguon="dot-2/to-j-dich-vung-2.png", ra="dich", giu_lo=True, lo_nho=150, lat=True,
+                   the={"khien-sen-the": (0, 0, 225, 222), "phap-su-suong-the": (0, 226, 225, 445), "y-si-dia-the": (0, 448, 225, 668), "dam-truong-the": (0, 672, 225, 1010)},
+                   o=[f"{q}-{d}" for q in ["khien-sen", "phap-su-suong", "y-si-dia", "dam-truong"] for d in ["di1", "di2", "danh", "dau", "nga"]],
+                   nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["khien-sen", "phap-su-suong", "y-si-dia", "dam-truong"]]),
     "tran-icon": dict(nguon="dot-2/to-l-icon.png", ra="tran-icon", gop_dong=True, giu_lo=True, lo_nho=150,
                       the={"vo-lo1": (612, 790, 754, 914, True), "vo-lo2": (783, 795, 926, 914, True), "bo-mui-ten": (755, 835, 782, 890, True)},
                       bo={"bo-vo-lo", "bo-mui-ten"}, chi_than={"trung-don"}, bo_nhan=[(201, 876)],  # vệt bay của sách
@@ -338,7 +343,11 @@ def cat_to(ten, cfg):
             meta[k]["ax"] = round(meta[k]["ax"] - dx, 1); meta[k]["ay"] = round(meta[k]["ay"] - dy, 1)
     for k, img in anh.items():
         Image.fromarray(img, "RGBA").save(os.path.join(ra, k + ".png"), optimize=True)
-    with open(os.path.join(ra, "khung.json"), "w") as f:
+    # nhiều tờ cắt chung một thư mục (tờ I + tờ J → dich): gộp vào khung.json sẵn có, không ghi đè
+    kf = os.path.join(ra, "khung.json")
+    if os.path.exists(kf):
+        with open(kf) as f: meta = {**json.load(f), **meta}
+    with open(kf, "w") as f:
         json.dump(meta, f, ensure_ascii=False, indent=0)
     print(ten, "→ hinh/" + cfg["ra"], len(anh), "ảnh")
 

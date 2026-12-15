@@ -15,7 +15,7 @@ const Q = "quan", D = "dich", IC = "tran-icon";
 const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
 
 // cỡ vẽ: mỗi loại một hệ số, tính từ chiều cao dáng đứng trên tờ gốc
-const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250 };
+const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268 };
 const coQuan = (l) => QUAN[l].cao / CAO_GOC[l];
 // hình địch: loại chưa có tờ thì mượn hình loại khác (hinhTam), nhuộm bằng LOC_TAM
 const hinhDich = (l) => DICH[l].hinhTam || l;
