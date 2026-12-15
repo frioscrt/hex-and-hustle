@@ -11,6 +11,9 @@ const ghi = (vung) => nha().chiem?.[vung] || { sao: {}, xong: false };
 export const dsTran = (vung) => VUNG_TRAN[vung]?.tran || [];
 export const saoCua = (vung, id) => ghi(vung).sao[id] || 0;
 export const daChiem = (vung) => !!ghi(vung).xong;
+// vùng đã có trận và vùng trước đã chiếm (vùng 1 luôn mở)
+export const THU_TU_VUNG = Object.keys(VUNG_TRAN);
+export const moVung = (vung) => { const i = THU_TU_VUNG.indexOf(vung); return i === 0 || (i > 0 && daChiem(THU_TU_VUNG[i - 1])); };
 // trận i mở khi trận trước đã thắng
 export const moTran = (vung, i) => i === 0 || saoCua(vung, dsTran(vung)[i - 1].id) > 0;
 // trận nên đánh tiếp: trận đầu chưa thắng, hết thì trận trùm
@@ -33,7 +36,8 @@ export function thang(vung, i, sao, r) {
   const dau = !saoCua(vung, t.id);
   const kq = { xu: dau ? t.thuong.xu : Math.ceil(t.thuong.xu / 2), da: dau ? t.thuong.da : 0, quy: [], dau, chiemVung: false };
   kq.kn = kq.xu;
-  if (dau) for (let k = 0; k < t.thuong.quy; k++) kq.quy.push(r.chon(["nam", "co", "rong"]));
+  const kho = VUNG_TRAN[vung].quy || ["nam", "co", "rong"];
+  if (dau) for (let k = 0; k < t.thuong.quy; k++) kq.quy.push(r.chon(kho));
   sua((v) => {
     const n = v.nha;
     n.chiem ||= {};

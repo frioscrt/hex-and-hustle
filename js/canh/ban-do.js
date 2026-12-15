@@ -1,8 +1,8 @@
 // Cảnh Bản đồ: tấm bản đồ trọn vẹn (lâu đài sát mép trên), 6 vòng tròn = chỗ cắm cờ / ổ khoá của 6 vùng.
-// Vùng 1 bấm được: mở bảng chọn trận (Đợt 2). Vùng đã chiếm cắm cờ tím. Vùng 2 mở ở phiên sau của Đợt 2.
+// Vùng có trận (vùng 1, 2) bấm được khi vùng trước đã chiếm: mở bảng chọn trận. Vùng đã chiếm cắm cờ tím. Vùng 3–6: Đợt sau.
 import { oKhoa } from "../hinh.js";
 import { t as chu } from "../chu.js";
-import { daChiem, dsTran } from "../chiem.js";
+import { daChiem, dsTran, moVung, THU_TU_VUNG } from "../chiem.js";
 import { lucChienTa, lucChienTran } from "../phu-thuy-cap.js";
 import { moChonTran } from "../bang-tran.js";
 import { chonTran } from "./tran.js";
@@ -51,26 +51,34 @@ export default {
     // vùng đang đánh: vòng sáng nhấp nháy mời bấm; đã chiếm: cờ tím; chưa mở: ổ khoá
     const p = (t % 1400) / 1400;
     const vong = (v) => { g.strokeStyle = `rgba(242,201,76,${1 - p})`; g.lineWidth = 6; g.beginPath(); g.arc(v.x, v.y, 22 + p * 26, 0, Math.PI * 2); g.stroke(); };
-    const c1 = daChiem("vung-1");
-    if (c1) co(g, VUNG[0].x, VUNG[0].y, t); else vong(VUNG[0]);
-    if (c1) vong(VUNG[1]); else oKhoa(g, VUNG[1].x, VUNG[1].y - 4);
-    for (const k of VUNG.slice(2)) oKhoa(g, k.x, k.y - 4);
+    let dang = null; // vùng đang đánh = vùng mở đầu tiên chưa chiếm
+    for (const v of VUNG) {
+      if (daChiem(v.id)) co(g, v.x, v.y, t);
+      else if (THU_TU_VUNG.includes(v.id) && moVung(v.id)) { vong(v); dang ||= v; }
+      else oKhoa(g, v.x, v.y - 4);
+    }
     // lực chiến: của ta ở góc trên trái, của vùng (trận mạnh nhất) cạnh vòng tròn vùng đang đánh
     const ta = lucChienTa();
     bien(g, 24, 24, chu("lc.ta"), String(ta), "#f2c94c");
-    if (!c1) {
-      const dich = Math.max(...dsTran("vung-1").map(lucChienTran));
-      bien(g, VUNG[0].x + 40, VUNG[0].y - 96, chu("lc.vung"), String(dich), dich > ta ? "#ff8a7a" : "#9be08a");
+    if (dang) {
+      const dich = Math.max(...dsTran(dang.id).map(lucChienTran));
+      bien(g, dang.x + 40, dang.y - 96, chu("lc.vung"), String(dich), dich > ta ? "#ff8a7a" : "#9be08a");
     }
   },
   lam(v, c) {
-    if (v.vung === "vung-1") moChonTran("vung-1", (i) => { chonTran("vung-1", i); c.sang("tran"); });
-    else if (v.vung === "vung-2") c.bong(v, chu("vat.vung-2") + " · " + chu(daChiem("vung-1") ? "tran.vung-2-sap" : "bao.khoa"));
+    const vung = v.vung;
+    if (THU_TU_VUNG.includes(vung) && moVung(vung)) moChonTran(vung, (i) => { chonTran(vung, i); c.sang("tran"); });
+    else {
+      // vùng chưa có trận: nếu vùng trước đã chiếm thì báo "Đợt sau", không thì báo khoá
+      const truoc = VUNG[VUNG.findIndex((k) => k.id === vung) - 1];
+      const sap = !THU_TU_VUNG.includes(vung) && truoc && daChiem(truoc.id);
+      c.bong(v, chu("vat." + vung) + " · " + chu(sap ? "tran.vung-sap" : "bao.khoa"));
+    }
   },
   diem: [
     { khoa: "vat.nha", x: 135, y: 640, w: 180, h: 190, toi: "vuon" },
     { khoa: "vat.vung-1", x: 300, y: 505, w: 320, h: 205, vung: "vung-1", lam: true },
     { khoa: "vat.vung-2", x: 640, y: 505, w: 410, h: 200, vung: "vung-2", lam: true },
-    ...VUNG.slice(2).map((v) => ({ khoa: "vat." + v.id, x: v.hop[0], y: v.hop[1], w: v.hop[2], h: v.hop[3], bao: "bao.khoa" })),
+    ...VUNG.slice(2).map((v) => ({ khoa: "vat." + v.id, x: v.hop[0], y: v.hop[1], w: v.hop[2], h: v.hop[3], vung: v.id, lam: true })),
   ],
 };

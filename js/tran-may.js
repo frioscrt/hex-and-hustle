@@ -114,13 +114,13 @@ function buoc(s) {
   // địch ra sân
   while (s.iLich < s.lich.length && s.lich[s.iLich].t <= s.t) {
     const l = s.lich[s.iLich++], m = DICH[l.loai];
-    s.dich.push({ id: ++s.soId, loai: l.loai, hang: l.hang, x: X_RA, he: l.he, mau: m.mau, mauMax: m.mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true, nguDen: -9, quenDen: -9, tocDen: -9, troiDen: -9, docDen: -9, docSau: 0, doc: 0 });
+    s.dich.push({ id: ++s.soId, loai: l.loai, hang: l.hang, x: X_RA, he: l.he, mau: m.mau, mauMax: m.mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true, nguDen: -9, quenDen: -9, tocDen: -9, troiDen: -9, docDen: -9, docSau: 0, doc: 0, hoiCho: 1 });
   }
   // quân ta
   for (const q of s.quan) {
     if (q.chet) continue;
     const m = QUAN[q.loai];
-    q.hoi -= dt;
+    q.hoi -= s.t < (q.chamDen || -9) ? dt / q.cham : dt; // dính sương: đánh chậm
     if (q.hoi > 0) continue;
     if (m.vai === "chan") {
       const d = s.dich.find((d) => !d.chet && d.hang === q.hang && d.x - (q.cot + 0.5) > 0 && d.x - (q.cot + 0.5) <= 1.05);
@@ -159,6 +159,18 @@ function buoc(s) {
     if (s.t < d.quenDen) { d.di = true; d.lui = true; d.x = Math.min(X_RA, d.x + m.toc * dt); continue; } // quên đường: đi lùi
     d.lui = false;
     d.hoi -= dt;
+    // y sĩ: tự hồi máu cho đồng đội gần nhất đang mất máu, không cần đứng lại
+    if (m.hoi) {
+      d.hoiCho -= dt;
+      if (d.hoiCho <= 0) {
+        const b = s.dich.filter((b) => !b.chet && b.mau < b.mauMax && Math.abs(b.hang - d.hang) <= 1 && Math.abs(b.x - d.x) <= m.hoiTam)
+          .sort((a, c) => a.mau / a.mauMax - c.mau / c.mauMax)[0];
+        if (b) {
+          b.mau = Math.min(b.mauMax, b.mau + m.hoi); d.hoiCho = m.hoiNhip; d.danh = s.t;
+          s.hieu.push({ loai: "hoi-dich", hang: b.hang, x: b.x, luc: s.t });
+        }
+      }
+    }
     const tam = m.tam || 0.9;
     const q = quanTruoc(s, d, tam);
     const toiPT = d.x <= X_PT + (m.tam ? 1.2 : 0);
@@ -171,10 +183,14 @@ function buoc(s) {
     // mọc tóc che mắt: có thể đánh trượt
     if (s.t < d.tocDen && s.r() < THUOC_TRAN["moc-toc"].truot) { s.hieu.push({ loai: "truot", hang: d.hang, x: d.x, luc: s.t }); continue; }
     if (m.tam) {
-      s.dan.push({ loai: "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: -6, cong: m.cong, he: d.he });
+      s.dan.push({ loai: m.cham ? "suong" : "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong: m.cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay });
     } else if (q) {
       trung(s, q, m.cong, d.he, true);
-      if (m.trum) {
+      if (m.song) {
+        // trùm đầm dâng sóng: quân đứng sau cùng hàng dính nửa sát thương, phù thủy cũng ướt nếu hàng giữa trống
+        for (const b of s.quan) if (!b.chet && b !== q && b.hang === q.hang && b.cot < q.cot) trung(s, b, m.cong / 2, d.he, true);
+        s.hieu.push({ loai: "song", hang: q.hang, x: q.cot + 0.5, luc: s.t });
+      } else if (m.trum) {
         // trùm đập sổ: bụi bào tử văng sang ô trên và dưới, nửa sát thương
         for (const b of s.quan) if (!b.chet && b.cot === q.cot && Math.abs(b.hang - q.hang) === 1) trung(s, b, m.cong / 2, d.he, true);
         s.hieu.push({ loai: "bao-tu", hang: q.hang, x: q.cot + 0.5, luc: s.t });
@@ -199,7 +215,10 @@ function buoc(s) {
       else if (b.x > COT + 0.5) b.het = true;
     } else {
       const q = s.quan.filter((q) => !q.chet && q.hang === b.hang && q.cot + 0.5 >= b.x - 0.2 && q.cot + 0.5 < b.x + 0.6).sort((a, c) => c.cot - a.cot)[0];
-      if (q) { trung(s, q, b.cong, b.he, true); b.het = true; }
+      if (q) {
+        trung(s, q, b.cong, b.he, true); b.het = true;
+        if (b.cham && !q.chet) { q.cham = b.cham; q.chamDen = s.t + b.chamGiay; }
+      }
       else if (b.x <= X_PT) { trungPT(s, b.cong); b.het = true; }
     }
   }

@@ -30,7 +30,7 @@ export function moChonTran(vung, chon) {
       nut(chu(mo ? "tran.danh" : "tran.khoa"), () => { if (mo) { dongBang(); chon(i); } }, mo ? "nho chinh" : "nho tat")));
   });
   moBang(chu("vat." + vung), [
-    el("p", "goi-y", chu(daChiem(vung) ? "tran.da-chiem" : "tran.goi-vung")),
+    el("p", "goi-y", chu(daChiem(vung) ? "tran.da-chiem" : "tran.goi-" + vung)),
     el("p", "lc-ta", chu("lc.ta") + " ", el("b", "", String(ta)), " · " + chu("pt.cap") + " " + capPT()),
     ds,
     el("p", "goi-y nho", chu("tran.luat")),
@@ -48,9 +48,9 @@ export function moKetQua(info, sau) {
       el("p", "", chu(info.sao === 3 ? "tran.sao-3" : info.sao === 2 ? "tran.sao-2" : "tran.sao-1")),
       el("div", "hang thuong", xu(k.xu), k.da ? da(k.da) : null, ...k.quy.map((id) => el("span", "xu", img(anhNL(id, true)), "★"))));
     khoi.push(dongKN(k));
-    if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-vung")));
+    if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-" + info.vung)));
     else if (!k.dau) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
-  } else khoi.push(el("p", "", chu("tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi")), info.kq ? dongKN(info.kq) : null);
+  } else khoi.push(el("p", "", chu("tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null);
   const dung = Object.entries(info.daNem || {}).filter(([, n]) => n);
   if (dung.length) khoi.push(el("p", "goi-y", chu("tran.da-dung") + " ", ...dung.map(([id, n]) => el("span", "xu", img(anhThuoc(id)), "×" + n))));
   const coTiep = info.thang && info.i + 1 < dsTran(info.vung).length;
