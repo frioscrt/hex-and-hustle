@@ -9,7 +9,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   2. ✅ **3.2 Chiêu riêng từng thuộc hạ** (PR nháp, xem Bàn giao gần nhất) (Dơi Nợ đòi nợ ra xu, Buôn Rắn giảm điểm triệu hồi, Thủy Thần/Thiên Sứ hồi cả đội, Bóng Không Tên nhại đòn phù thủy, Không Đầu phản đòn, Cô Băng làm chậm…) + hiệu ứng đòn riêng.
   3. ✅ **3.3 Lên sao bằng mảnh + thuộc hạ lên cấp + Thuốc Kinh Nghiệm + mở Giảm Giá Summon** (PR nháp, xem Bàn giao gần nhất).
   4. ✅ **3.4 Banner giới hạn theo vùng + hoạt cảnh triệu hồi** (PR nháp, xem Bàn giao gần nhất).
-- [ ] 15/12 · Clair duyệt số nháp Đợt 3.4: tên + câu 2 banner vùng (`bn.*` trong `js/chu.js`), SSR nổi bật (vùng 1 Rễ Cổ Thụ, vùng 2 Thủy Thần Nhỏ), 50% SSR ra người nổi bật + lỡ thì lần SSR sau chắc chắn (`BANNER_VUNG` trong `js/trieu-hoi.js`).
+- [x] 15/12 13h58 · Clair "ok": duyệt nguyên số nháp Đợt 3.4: tên + câu 2 banner vùng (`bn.*` trong `js/chu.js`), SSR nổi bật (vùng 1 Rễ Cổ Thụ, vùng 2 Thủy Thần Nhỏ), 50% SSR ra người nổi bật + lỡ thì lần SSR sau chắc chắn (`BANNER_VUNG` trong `js/trieu-hoi.js`).
 - [ ] 15/12 · Clair duyệt số nháp Đợt 3.2: tên + số 14 chiêu trong `CHIEU` (`js/tran-du-lieu.js`), mô tả `chieu.*`/`chieu-mo.*` trong `js/chu.js`.
 
 - [ ] 14/12 · **ĐỢT 2, ĐÁNH CHIẾM (kế hoạch, chờ Clair chốt câu hỏi ở mục dưới).** Tài liệu thiết kế chép ở `thiet-ke/tai-lieu-thiet-ke.md` (mục "Trận đánh chiếm", "Thuộc hạ", "Bản đồ vùng chiếm"). Prompt hình ở `thiet-ke/prompt-dot-2.md` (tờ H quân ta, I địch vùng 1, L icon, J địch vùng 2, K sân trận đầm). Chia 4 phiên:
