@@ -17,6 +17,10 @@ const xu = (n) => el("span", "xu", img(anhXu()), String(n));
 const lcNho = (lc, ta) => el("small", "lc" + (lc > ta ? " manh" : ""), "⚔ " + lc);
 // dòng KN nhận được + lên cấp
 const dongKN = (k) => el("p", "kn-nhan", `+${k.kn} ${chu("pt.kn")}`, k.lenCap ? el("b", "", " · " + chu("pt.len-cap").replace("{n}", capPT())) : null);
+// KN thuộc hạ đã ra sân + ai lên cấp
+const dongKNTH = (th) => !th?.ds.length ? null : el("p", "kn-nhan",
+  chu("th.kn-tran").replace("{n}", th.so).replace("{so}", th.ds.length),
+  ...th.len.map((x) => el("b", "", " · " + chu("th.len-cap").replace("{ten}", chu("quan." + x.id)).replace("{n}", x.cap))));
 
 // chon(i) khi bấm Đánh
 export function moChonTran(vung, chon) {
@@ -47,10 +51,10 @@ export function moKetQua(info, sau) {
     khoi.push(el("p", "ket-sao", sao(info.sao)),
       el("p", "", chu(info.sao === 3 ? "tran.sao-3" : info.sao === 2 ? "tran.sao-2" : "tran.sao-1")),
       el("div", "hang thuong", xu(k.xu), k.da ? da(k.da) : null, ...k.quy.map((id) => el("span", "xu", img(anhNL(id, true)), "★"))));
-    khoi.push(dongKN(k));
+    khoi.push(dongKN(k), dongKNTH(k.th));
     if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-" + info.vung)));
     else if (!k.dau) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
-  } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null);
+  } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
   if (info.kq?.no) khoi.push(el("p", "goi-y", chu("tran.doi-no").replace("{n}", ""), xu(info.kq.no)));
   const dung = Object.entries(info.daNem || {}).filter(([, n]) => n);
   if (dung.length) khoi.push(el("p", "goi-y", chu("tran.da-dung") + " ", ...dung.map(([id, n]) => el("span", "xu", img(anhThuoc(id)), "×" + n))));

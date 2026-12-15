@@ -5,7 +5,9 @@ import { veHinh, boHinh } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
 import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM, DOI_HINH, CHIEU, hinhQuan, locQuan } from "../tran-du-lieu.js";
-import { doiHinh } from "../trieu-hoi.js";
+import { doiHinh, heSoQuan } from "../trieu-hoi.js";
+import { themKNTH } from "../th-cap.js";
+import { CAP_TH } from "../th-du-lieu.js";
 import * as TM from "../tran-may.js";
 import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc } from "../chiem.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
@@ -45,7 +47,8 @@ let ptPhep = -9, ptDau = -9, ptNem = -9;
 // bảng chọn trận gọi: nạp trận mới ngay (kể cả khi đang đứng ở Sân trận)
 export function chonTran(vung, i) { nap(vung, i); }
 function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
-  cur = { vung, i, doi: doiHinh().slice(0, DOI_HINH), s: TM.taoTran(dsTran(vung)[i], hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran() }) };
+  const doi = doiHinh().slice(0, DOI_HINH), hs = Object.fromEntries(doi.map((l) => [l, heSoQuan(l)]));
+  cur = { vung, i, doi, s: TM.taoTran(dsTran(vung)[i], hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1;
 }
 export const tranDang = () => cur;
@@ -514,13 +517,20 @@ function ketThuc() {
   if (s.pha === "thang") {
     const sao = TM.saoTran(s);
     const kq = thang(vung, i, sao, s.r, s.no);
+    kq.th = knQuan(s, kq.kn);
     ctx?.capNhat();
     moKetQua({ thang: true, sao, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
   } else {
     const kq = thua(s.no);
+    kq.th = knQuan(s, CAP_TH.thua);
     ctx?.capNhat();
     moKetQua({ thang: false, hetGio: s.hetGio, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
   }
+}
+// KN cho mọi thuộc hạ đã ra sân trong trận (sống hay ngã đều được). Trả về { so, ds: loại đã ra, len: [{ id, len, cap }] }
+function knQuan(s, so) {
+  const ds = [...new Set(s.quan.map((q) => q.loai))];
+  return { so, ds, len: themKNTH(ds, so) };
 }
 // chọn ở bảng kết quả: "lai" đánh lại, "tiep" trận kế, "ve" về bản đồ
 function sauKetQua(lam) {

@@ -34,13 +34,13 @@ export const giaNang = (id, k) => Math.round(DO[id].gia * 0.4 * k);
 
 // ---------- cây skill ----------
 // 3 nhánh. Mỗi skill cấp 1–5, mỗi cấp tốn 1 điểm skill và cần phù thủy đủ cấp `canCap[k-1]`.
-// Nhánh Chiến mở sẵn cấp 1 (đã dùng được từ phiên 2.2). Giảm Giá Summon hiện trong cây nhưng khoá tới Đợt 3 (chưa có summon).
+// Nhánh Chiến mở sẵn cấp 1 (đã dùng được từ phiên 2.2). Giảm Giá Summon mở từ Đợt 3 phiên 3 (bớt giá gọi ở banner).
 export const NHANH = {
   chien: ["mua-lua", "xieng-gai", "hut-mau"],
   lo: ["tay-vang", "mui-thinh", "che-doi"],
   buon: ["mieng-ngot", "phan-bon", "giam-gia"],
 };
-export const SK_CHUA_MO = ["giam-gia"];
+export const SK_CHUA_MO = []; // skill hiện trong cây mà chưa học được (chờ đợt sau)
 // hình icon: tờ L ở hinh/tran-icon, tờ M ở hinh/sk-them
 export const anhSk = (id) => (["che-doi", "phan-bon", "giam-gia"].includes(id) ? "hinh/sk-them/" : "hinh/tran-icon/") + "sk-" + id + ".png";
 export const THU_TU_NHANH = ["chien", "lo", "buon"];
@@ -58,7 +58,7 @@ export const SK_CAP = {
   "mieng-ngot": { them: [10, 15, 20, 25, 30] }, // % khách trả thêm
   "che-doi": { ti: [15, 25, 35, 45, 60] }, // % chế đúng thì ra gấp đôi số lọ
   "phan-bon": { nhanh: [10, 20, 30, 40, 50] }, // % cây lớn nhanh hơn
-  "giam-gia": { bot: [5, 10, 15, 20, 25] }, // % bớt giá summon (Đợt 3)
+  "giam-gia": { bot: [5, 10, 15, 20, 25] }, // % bớt giá gọi ở banner (Đá)
 };
 
 // ---------- lực chiến ----------

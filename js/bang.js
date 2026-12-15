@@ -29,7 +29,7 @@ export const fmtPhut = (ms) => {
 
 export function moBang(tieu, noiDung, dong) {
   tieuDe.textContent = tieu;
-  than.replaceChildren(...[].concat(noiDung));
+  than.replaceChildren(...[].concat(noiDung).filter((x) => x != null));
   if (bang.hidden) phat("mo");
   bang.hidden = false;
   khiDong = dong || null;

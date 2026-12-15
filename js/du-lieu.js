@@ -24,8 +24,10 @@ export const THUOC = {
   doc: { cong: { gai: 60, nam: 20, rong: 20 }, gia: 52, mau: "#6ad040" },
   khien: { cong: { gai: 40, sen: 40, nuoc: 20 }, gia: 105, mau: "#5ac8e0" },
   quen: { cong: { co: 40, rong: 30, sen: 30 }, gia: 85, mau: "#d080d8" },
+  // Đợt 3 phiên 3: cho thuộc hạ uống để lên cấp (bảng Thuộc hạ). Không ném trong trận, khách không hỏi mua.
+  "kinh-nghiem": { cong: { sen: 40, nam: 40, co: 20 }, gia: 80, mau: "#e8c84a" },
 };
-export const THU_TU_THUOC = ["cam", "moc-toc", "ngu", "hoi-mau", "tang-luc", "doc", "khien", "quen"];
+export const THU_TU_THUOC = ["cam", "moc-toc", "ngu", "hoi-mau", "tang-luc", "doc", "khien", "quen", "kinh-nghiem"];
 export const BUN = { gia: 1, mau: "#6a5a3a" }; // Bùn Thất Bại
 
 // Kết quả theo độ lệch (tài liệu thiết kế, mục Lò): [đúng, hỏng, nổ] phần trăm
