@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 12;
+export const PHIEN_BAN = 13;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0 },
   };
 }
@@ -101,6 +101,13 @@ function nhaDot4() {
   return { truyen: { xem: {}, het: false }, voTan: { tang: 1, cao: 0 } };
 }
 
+// Phần thêm ở phiên bản 13 (Đợt 4 phiên 5): vùng đã chiếm nổi loạn (luật ở js/noi-loan.js).
+// noiLoan = { dang: null | { vung, tu } (vùng đang nổi loạn, lúc bắt đầu), sau (lúc sớm nhất có thể nổi loạn lần kế; 0 = chưa hẹn),
+//             lan (số lần đã nổi loạn, làm hạt giống), dep (số lần đã dẹp) }
+function nhaNoiLoan() {
+  return { noiLoan: { dang: null, sau: 0, lan: 0, dep: 0 } };
+}
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
@@ -147,6 +154,7 @@ const NANG_CAP = {
     }
     v.phienBan = 12; return v;
   },
+  12: (v) => { Object.assign(v.nha, nhaNoiLoan()); v.phienBan = 13; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

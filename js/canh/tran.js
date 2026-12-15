@@ -10,6 +10,7 @@ import { themKNTH } from "../th-cap.js";
 import { CAP_TH } from "../th-du-lieu.js";
 import * as TM from "../tran-may.js";
 import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc, tranVoTan, thangVoTan, tangVoTan } from "../chiem.js";
+import { tranNoiLoan, depLoan, dangNoiLoan } from "../noi-loan.js";
 import { moThoai, moKetTruyen } from "../truyen.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
 import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
@@ -54,13 +55,15 @@ export function chonTran(vung, i) { nap(vung, i); }
 function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   const doi = doiHinh().slice(0, DOI_HINH), hs = Object.fromEntries(doi.map((l) => [l, heSoQuan(l)]));
   // Tháp Vô Tận: i = số tầng, trận dựng theo tầng
-  const tran = vung === "vo-tan" ? tranVoTan(i) : dsTran(vung)[i];
+  // Tháp Vô Tận: i = số tầng, trận dựng theo tầng; i = "noi-loan": trận dẹp loạn của vùng (vùng đã hết loạn thì về trận thường)
+  if (i === "noi-loan" && !dangNoiLoan(vung)) i = tranKe(vung);
+  const tran = vung === "vo-tan" ? tranVoTan(i) : i === "noi-loan" ? tranNoiLoan(vung) : dsTran(vung)[i];
   cur = { vung, i, doi, s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1;
 }
 export const tranDang = () => cur;
 // tên trận: Tháp Vô Tận ghi số tầng
-const tenTran = (t) => (t.id === "vo-tan" ? chu("tran.vo-tan").replace("{n}", t.tang) : chu("tran." + t.id));
+const tenTran = (t) => (t.id === "vo-tan" ? chu("tran.vo-tan").replace("{n}", t.tang) : t.id === "noi-loan" ? chu("nl.tran").replace("{vung}", chu("vat." + t.vung)) : chu("tran." + t.id));
 
 const xO = (cot) => LX + cot * OW;
 const chanY = (hang) => LY + hang * OH + OH - 12;
@@ -311,6 +314,14 @@ function veHieu1(g, s, h, p, x, y) {
       const c0 = Math.max(0, Math.floor(h.x) - 1), c1 = Math.min(C - 1, Math.floor(h.x) + 1), r0 = Math.max(0, h.hang - 1), r1 = Math.min(R - 1, h.hang + 1);
       g.fillRect(xO(c0), LY + r0 * OH, (c1 - c0 + 1) * OW, (r1 - r0 + 1) * OH);
       veHinh(g, IC, p < 0.2 ? "vo-lo1" : "vo-lo2", x, y - 6, 0.7);
+    } else if (h.loai === "set" && p < 0.45) {
+      // Sấm Đóng Chai: tia sét vàng gãy khúc từ trên trời xuống đầu địch
+      g.save(); g.globalAlpha = 1 - p / 0.45; g.lineJoin = "round";
+      const pts = [[x - 20, y - 330], [x + 18, y - 240], [x - 14, y - 200], [x + 16, y - 120], [x - 6, y - 70], [x, y - 30]];
+      for (const [w, mau] of [[18, VIEN], [9, "#f2c94c"], [3, "#fff8d0"]]) {
+        g.strokeStyle = mau; g.lineWidth = w; g.beginPath(); pts.forEach(([px, py], k) => (k ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke();
+      }
+      g.restore();
     } else if (h.loai === "chan" && p < 0.4) {
       veHinh(g, IC, "khien-bong", x, y + 4, 0.6);
     } else if (h.loai === "truot" && p < 0.9) {
@@ -537,7 +548,7 @@ function veTren(g, t) {
   chu1(g, `${s.diem}/${DIEM.toiDa}`, 868, 98, 40, VANG);
   if (s.pha === "danh") thanhMau(g, 920, 114, 80, s.hoiDiem / DIEM.hoi, "#b080f0");
   // tên trận + đợt
-  chu1(g, tenTran(s.tran), 1010, 60, s.tran.id === "vo-tan" ? 24 : 28, "#f2e6c8");
+  chu1(g, tenTran(s.tran), 1010, 60, s.tran.id === "vo-tan" || s.tran.id === "noi-loan" ? 24 : 28, "#f2e6c8");
   const dot = s.pha === "xep" ? chu("tran.xep") : `${chu("tran.dot")} ${Math.max(1, TM.dotHien(s))}/${s.soDot}`;
   chu1(g, dot, 1010, 100, 26, "#b8a8d0");
   // đồng hồ: giờ còn lại, đỏ khi dưới 30 giây
@@ -778,7 +789,7 @@ function ketThuc() {
   toc = 1;
   if (s.pha === "thang") {
     const sao = TM.saoTran(s);
-    const kq = vung === "vo-tan" ? thangVoTan(i, s.r, s.no) : thang(vung, i, sao, s.r, s.no);
+    const kq = vung === "vo-tan" ? thangVoTan(i, s.r, s.no) : i === "noi-loan" ? depLoan(vung, s.r, s.no) : thang(vung, i, sao, s.r, s.no);
     kq.th = knQuan(s, kq.kn);
     cur.chiem = kq.chiemVung; // chiếm vùng: sau bảng kết quả là thoại kết chương
     ctx?.capNhat();
@@ -799,6 +810,7 @@ function knQuan(s, so) {
 function sauKetQua(lam) {
   const vung = cur.vung, chiem = cur.chiem, ds = dsTran(vung);
   if (vung === "vo-tan") nap(vung, tangVoTan()); // thắng thì đã lên tầng kế, thua thì đánh lại tầng đó
+  else if (cur.i === "noi-loan") nap(vung, "noi-loan"); // dẹp xong thì nap tự về trận thường; thua thì đánh lại
   else nap(vung, lam === "tiep" && cur.i + 1 < ds.length ? cur.i + 1 : cur.i);
   if (lam === "ve") ctx?.sang("ban-do");
   // vừa chiếm vùng: thoại kết chương; chiếm Thủ Đô thì tiếp màn kết truyện rồi về bản đồ (Tháp Vô Tận đã mở)

@@ -391,3 +391,24 @@ i.bac { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 
 
 .bang .vo-tan { background: var(--dem); border: 3px solid var(--vien); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
 .bang .vo-tan > b { color: var(--vang); font-size: 20px; }
+
+/* Đợt 4 phiên 5: công thức bí mật + nổi loạn */
+.nav button[data-loan="1"]::before {
+  content: ""; position: absolute; top: -14px; left: -8px; width: 26px; height: 32px;
+  background: url(../hinh/icon/noi-loan-nho.png) center / contain no-repeat; animation: loan-nhun 0.8s steps(2) infinite;
+}
+@keyframes loan-nhun { 50% { transform: translateY(-3px); } }
+.so-ct.bi-mat .ct.chua { color: var(--chu2); border-style: dashed; }
+.so-ct.bi-mat .hoi { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; color: var(--vang); background: #1c1426; border-radius: 50%; }
+.ct .dau-pm { margin-left: auto; width: 22px; height: 22px; }
+.phat-minh { position: relative; display: flex; justify-content: center; margin: 6px 0; }
+.phat-minh .pm-lo { width: 120px; height: auto; animation: pm-nay .6s steps(4) both; }
+.phat-minh .pm-dau { position: absolute; right: calc(50% - 120px); bottom: -6px; width: 84px; height: auto; transform: rotate(-14deg); animation: pm-dong .5s .5s steps(3) both; }
+@keyframes pm-nay { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes pm-dong { 0% { transform: rotate(-14deg) scale(2.2); opacity: 0; } 100% { transform: rotate(-14deg) scale(1); opacity: 1; } }
+.pm-ten { text-align: center; color: var(--vang); font-size: 22px; margin: 4px 0; }
+.dong.hoi-han { background: rgba(138,122,154,.18); border: 2px dashed #8a7a9a; border-radius: 4px; padding: 4px 6px; margin-bottom: 6px; }
+.bang .noi-loan { border-color: #8a2a20; box-shadow: inset 0 0 0 2px rgba(224,80,58,.45); }
+.bang .noi-loan > b { color: #ff9a7a; display: flex; align-items: center; gap: 6px; }
+.bang .noi-loan .nl-anh { width: 40px; height: auto; }
+.pm-chu { text-align: center; }

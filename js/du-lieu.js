@@ -28,6 +28,17 @@ export const THUOC = {
   "kinh-nghiem": { cong: { sen: 40, nam: 40, co: 20 }, gia: 80, mau: "#e8c84a" },
 };
 export const THU_TU_THUOC = ["cam", "moc-toc", "ngu", "hoi-mau", "tang-luc", "doc", "khien", "quen", "kinh-nghiem"];
+// Đợt 4 phiên 5: công thức bí mật. Không có tờ trong sổ: bỏ bậy mà trúng thì ra thuốc hiếm, sổ ghi "Tình cờ phát minh".
+// Số là BẢN NHÁP. "bun" = Bùn Thất Bại bỏ vào nồi như nguyên liệu. ban = bán thẳng cho chợ ở Túi đồ.
+//   hon-loan, sam-set: ném trong trận (THUOC_TRAN) · vang-long: bán chợ giá cao · hoi-han: uống để lấy lại điểm skill (bảng Phù thủy)
+Object.assign(THUOC, {
+  "hon-loan": { cong: { nam: 20, co: 20, rong: 20, gai: 20, ot: 20 }, gia: 120, mau: "#c070e0", biMat: true },
+  "sam-set": { cong: { ot: 50, sen: 30, gai: 20 }, gia: 150, mau: "#8a70e0", biMat: true },
+  "vang-long": { cong: { sen: 70, co: 30 }, gia: 400, mau: "#f2c94c", biMat: true, ban: true },
+  "hoi-han": { cong: { bun: 50, nam: 30, nuoc: 20 }, gia: 60, mau: "#8a7a9a", biMat: true },
+});
+export const THU_TU_BI_MAT = ["hon-loan", "sam-set", "vang-long", "hoi-han"];
+export const THU_TU_MOI_THUOC = [...THU_TU_THUOC, ...THU_TU_BI_MAT];
 export const BUN = { gia: 1, mau: "#6a5a3a" }; // Bùn Thất Bại
 
 // Kết quả theo độ lệch (tài liệu thiết kế, mục Lò): [đúng, hỏng, nổ] phần trăm

@@ -584,6 +584,20 @@ function voLo(s, l) {
       if (m.ngu) d.nguDen = s.t + m.ngu;
       if (m.quen) d.quenDen = s.t + m.quen;
       if (m.toc) d.tocDen = s.t + m.toc;
+      // Thuốc Hỗn Loạn: mỗi địch bốc thăm một hiệu ứng (theo hạt giống trận)
+      if (m.bon) {
+        const k = THUOC_TRAN[s.r.chon(m.bon)];
+        if (k.doc) { d.doc = k.doc; d.docDen = s.t + k.giay; d.docSau = s.t + 1; }
+        if (k.ngu) d.nguDen = s.t + k.ngu;
+        if (k.quen) d.quenDen = s.t + k.quen;
+        if (k.toc) d.tocDen = s.t + k.toc;
+      }
+      // Sấm Đóng Chai: sét + choáng
+      if (m.set) {
+        trung(s, d, m.set, null, false);
+        if (!d.chet) d.nguDen = Math.max(d.nguDen, s.t + m.choang);
+        s.hieu.push({ loai: "set", hang: d.hang, x: d.x, luc: s.t });
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 // Luật Đợt 1: vườn lớn theo phút thật, lò chế theo độ lệch, khách tới tiệm. Mọi thay đổi ván đi qua sua() của luu.js.
 import { van, sua } from "./luu.js";
-import { CAY, THUOC, THU_TU_THUOC, BUN, BANG_LECH, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
+import { CAY, THUOC, THU_TU_THUOC, THU_TU_MOI_THUOC, BUN, BANG_LECH, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
 import { themKN, soSk } from "./phu-thuy-cap.js";
@@ -131,7 +131,7 @@ export function doLech(dem, cong) {
 // Nồi đang hướng tới thuốc nào (công thức gần nhất)
 export function ganNhat(dem) {
   let tot = null;
-  for (const id of THU_TU_THUOC) {
+  for (const id of THU_TU_MOI_THUOC) { // cả công thức bí mật (chưa phát minh vẫn chế trúng được)
     const l = doLech(dem, THUOC[id].cong);
     if (!tot || l < tot.lech) tot = { id, lech: l };
   }
@@ -167,16 +167,18 @@ export function nau(chon, keo = 0) {
   const cd = soSk("che-doi");
   const doi = kq === "dung" && cd && Math.random() * 100 < cd.ti;
   if (doi) so *= 2;
+  // công thức bí mật chế trúng lần đầu: "Tình cờ phát minh"
+  const phatMinh = kq === "dung" && !!THUOC[id].biMat && !n.congThuc[id];
   sua((v) => {
     const k = v.nha.kho;
-    for (const c of chon) if (c.id !== "nuoc") k.nl[c.id][c.quy ? "q" : "t"]--;
+    for (const c of chon) if (c.id === "bun") k.bun--; else if (c.id !== "nuoc") k.nl[c.id][c.quy ? "q" : "t"]--;
     if (kq === "dung") { k.thuoc[id] = (k.thuoc[id] || 0) + so; v.nha.congThuc[id] = (v.nha.congThuc[id] || 0) + 1; }
     else if (kq === "hong") k.bun += so;
     else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
   });
   phat(kq === "dung" ? "nau-dung" : kq === "hong" ? "nau-hong" : "no");
   if (kq === "dung") themKN(CAP.kn.cheDung);
-  return { kq, thuoc: id, lech, ti, so, cheDoi: !!doi };
+  return { kq, thuoc: id, lech, ti, so, cheDoi: !!doi, phatMinh };
 }
 export function suaLo() {
   const n = nha(), noi = noiDang();
@@ -254,6 +256,15 @@ export function duoi(khachId) {
   sua((v) => { v.nha.khach = v.nha.khach.filter((x) => x.id !== khachId); });
   phat("khach-di");
 }
+// thuốc bán thẳng cho chợ (Vàng Lỏng)
+export function banThuoc(id) {
+  if (!THUOC[id]?.ban || !nha().kho.thuoc[id]) return 0;
+  const gia = THUOC[id].gia;
+  sua((v) => { v.nha.kho.thuoc[id]--; v.nha.xu += gia; });
+  phat("xu-to");
+  return gia;
+}
+export const daPhatMinh = (id) => (nha().congThuc[id] || 0) > 0;
 export function banBun() {
   if (!nha().kho.bun) return 0;
   sua((v) => { v.nha.kho.bun--; v.nha.xu += BUN.gia; });
