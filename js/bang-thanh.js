@@ -9,6 +9,16 @@ import { matQuan } from "./bang-th.js";
 import * as TB from "./thanh-ban.js";
 import { anhXu } from "./hinh-vat.js";
 
+// một dòng sổ giữ thành
+function dongKQ(k) {
+  const phut = `${Math.floor(k.giay / 60)}:${String(k.giay % 60).padStart(2, "0")}`;
+  const ten = k.ten || chu("ban.vo-danh");
+  const cau = k.thang ? chu("ban.kq-ha").replace("{ten}", ten).replace("{sao}", "★".repeat(k.sao)).replace("{gio}", phut)
+    : chu(k.hetGio ? "ban.kq-giu-gio" : "ban.kq-giu").replace("{ten}", ten).replace("{dot}", k.dot).replace("{pt}", k.pt);
+  return el("p", "kq-dong " + (k.thang ? "manh-hon" : "yeu-hon"), img(`hinh/phu-thuy/${k.hinh}/portrait.png`, "pt-mat nho"), " " + cau + " ", el("small", "", chu("ban.pt-cap").replace("{ten}", ten).replace("{n}", k.cap) + " · ⚔ " + k.lc));
+}
+// skill phù thủy trùm sẽ dùng
+const dongSk = (sk) => el("p", "goi-y nho", chu("ban.trum-sk") + " ", ...Object.entries(sk || {}).map(([id, k]) => el("span", "xu", img(`hinh/tran-icon/sk-${id}.png`), chu("sk." + id) + " " + k)));
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
 const da = (n) => el("span", "xu da", img("hinh/tran-icon/da-hon.png"), String(n));
@@ -66,6 +76,10 @@ export function moBangThanh(danhThanh) {
       luoi.append(b);
     }
     khoi.push(luoi);
+    // sổ giữ thành: mã kết quả bạn gửi lại
+    const so = TB.soGiuThanh();
+    khoi.push(el("div", "thanh-dot", el("div", "thanh-dot-dau", el("b", "", chu("ban.so")), el("small", "", chu("ban.so-dem").replace("{giu}", so.giu).replace("{ha}", so.biHa))),
+      ...(so.nhat.length ? so.nhat.slice(0, 5).map(dongKQ) : [el("small", "goi-y nho", chu("ban.so-trong"))])));
     // lực chiến thành + xuất mã
     const th = TB.docMa(TB.xuatMa()), lc = lucChienTran(TB.tranBan(th));
     khoi.push(el("p", "", chu("ban.lc-thanh") + " ", el("b", "", "⚔ " + lc)));
@@ -91,6 +105,15 @@ export function moBangThanh(danhThanh) {
     o.addEventListener("input", () => { maDan = o.value; });
     const khoi = [el("p", "goi-y", chu("ban.goi-ban")), o, el("div", "hang", nut(chu("ban.doc"), () => { maDan = o.value; lai(); }, "chinh"))];
     if (!maDan.trim()) return khoi;
+    // mã kết quả bạn gửi lại (HK1.): ghi vào sổ giữ thành
+    if (TB.laMaKetQua(maDan)) {
+      const kq = TB.docKetQua(maDan);
+      if (!kq) { khoi.push(el("p", "canh-bao", chu("ban.ma-hong"))); return khoi; }
+      const ra = TB.nhanKetQua(kq);
+      if (ra === "khac") { khoi.push(el("p", "canh-bao", chu("ban.kq-khac"))); return khoi; }
+      khoi.push(dongKQ(kq), el("p", "goi-y", chu(ra === "trung" ? "ban.kq-trung" : kq.thang ? "ban.kq-moi-ha" : "ban.kq-moi-giu")));
+      return khoi;
+    }
     const th = TB.docMa(maDan);
     if (!th) { khoi.push(el("p", "canh-bao", chu("ban.ma-hong"))); return khoi; }
     const t = TB.tranBan(th), ta = lucChienTa(), th2 = TB.thuongBan(t);
@@ -98,7 +121,8 @@ export function moBangThanh(danhThanh) {
       img(`hinh/phu-thuy/${th.hinh}/portrait.png`, "pt-mat to"),
       el("div", "", el("b", "ten-to", t.cuaTa ? chu("ban.thanh-ta") : chu("ban.thanh-cua").replace("{ten}", th.ten || chu("ban.vo-danh"))),
         el("small", "", chu("ban.pt-cap").replace("{ten}", th.ten || chu("ban.vo-danh")).replace("{n}", th.cap)),
-        el("p", "", chu("ban.lc-thanh") + " ", el("b", t.lc > ta ? "manh-hon" : "yeu-hon", "⚔ " + t.lc), "  ·  " + chu("lc.ta") + " ", el("b", "", "⚔ " + ta)))));
+        el("p", "", chu("ban.lc-thanh") + " ", el("b", t.lc > ta ? "manh-hon" : "yeu-hon", "⚔ " + t.lc), "  ·  " + chu("lc.ta") + " ", el("b", "", "⚔ " + ta)),
+        dongSk(th.sk))));
     th.d.forEach((ds, k) => {
       if (!ds.length) return;
       khoi.push(el("div", "thanh-dot", el("div", "thanh-dot-dau", el("b", "", chu("tran.dot") + " " + (k + 1))),

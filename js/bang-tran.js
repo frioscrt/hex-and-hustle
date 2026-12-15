@@ -83,6 +83,8 @@ export function moKetQua(info, sau) {
     else if (!k.dau && !k.depLoan) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
   } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu(info.vung === "vo-tan" ? "tran.thua-goi-vo-tan" : info.vung === "ban" ? "ban.thua-goi" : "tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
   if (info.kq?.no) khoi.push(el("p", "goi-y", chu("tran.doi-no").replace("{n}", ""), xu(info.kq.no)));
+  if (info.noMat) khoi.push(el("p", "goi-y", chu("tran.no-mat-tong").replace("{n}", info.noMat)));
+  if (info.maKQ) khoi.push(...khoiMaKQ(info.maKQ));
   const dung = Object.entries(info.daNem || {}).filter(([, n]) => n);
   if (dung.length) khoi.push(el("p", "goi-y", chu("tran.da-dung") + " ", ...dung.map(([id, n]) => el("span", "xu", img(anhThuoc(id)), "×" + n))));
   // Tháp Vô Tận: thắng thì leo tầng kế (không đánh lại tầng đã qua), thua thì đánh lại tầng đó
@@ -118,4 +120,17 @@ export function moChonThuoc(xong) {
     ]);
   };
   ve();
+}
+
+// mã kết quả đánh thành bạn: ô chữ + nút sao chép (giống ô xuất mã thành)
+function khoiMaKQ(ma) {
+  const o = el("textarea", "o-ma"); o.readOnly = true; o.value = ma; o.rows = 2;
+  o.addEventListener("focus", () => o.select());
+  const daChep = el("small", "goi-y nho"); daChep.hidden = true;
+  return [el("p", "goi-y nho", chu("ban.goi-kq")), o,
+    el("div", "hang", nut(chu("ban.chep"), async () => {
+      try { await navigator.clipboard.writeText(ma); daChep.textContent = chu("ban.da-chep"); }
+      catch { o.focus(); o.select(); daChep.textContent = chu("ban.chep-tay"); }
+      daChep.hidden = false;
+    })), daChep];
 }
