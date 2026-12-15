@@ -78,8 +78,10 @@ export function moKetQua(info, sau) {
     if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-" + info.vung)));
     if (k.depLoan) khoi.push(el("p", "chiem", chu("nl.da-dep").replace("{vung}", chu("vat." + info.vung))));
     if (k.chiemVung && BANNER_VUNG[info.vung]) khoi.push(el("p", "chiem", chu("tran.banner-moi").replace("{ten}", chu("bn." + info.vung))));
+    else if (k.cuaTa) khoi.push(el("p", "goi-y", chu("ban.thang-ta")));
+    else if (info.vung === "ban") khoi.push(el("p", k.dau ? "chiem" : "goi-y", chu(k.dau ? "ban.thang-dau" : "ban.thang-lai")));
     else if (!k.dau && !k.depLoan) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
-  } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu(info.vung === "vo-tan" ? "tran.thua-goi-vo-tan" : "tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
+  } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu(info.vung === "vo-tan" ? "tran.thua-goi-vo-tan" : info.vung === "ban" ? "ban.thua-goi" : "tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
   if (info.kq?.no) khoi.push(el("p", "goi-y", chu("tran.doi-no").replace("{n}", ""), xu(info.kq.no)));
   const dung = Object.entries(info.daNem || {}).filter(([, n]) => n);
   if (dung.length) khoi.push(el("p", "goi-y", chu("tran.da-dung") + " ", ...dung.map(([id, n]) => el("span", "xu", img(anhThuoc(id)), "×" + n))));

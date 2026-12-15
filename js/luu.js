@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 13;
+export const PHIEN_BAN = 14;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,8 +17,8 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan() },
-    thanh: { doiHinh: [...QUAN_SAN], lucChien: 0 },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan() },
+    thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
 
@@ -108,6 +108,13 @@ function nhaNoiLoan() {
   return { noiLoan: { dang: null, sau: 0, lan: 0, dep: 0 } };
 }
 
+// Phần thêm ở phiên bản 14 (đánh thành bạn qua mã, luật ở js/thanh-ban.js).
+// thanh.id = mã riêng của thành này (để biết mã dán vào có phải thành của chính mình); thanh.thu = { dot: [[loại...] x3] | null } thành xếp
+//   để bạn đánh (null = tự lấy đội hình). nha.ban = { thang: { <id thành bạn>: lực chiến cao nhất đã hạ }, so (số trận đã đánh thành bạn) }
+const idMoi = () => Array.from({ length: 8 }, () => "abcdefghijkmnpqrstuvwxyz23456789"[Math.floor(Math.random() * 32)]).join("");
+function thanhThu() { return { id: idMoi(), thu: { dot: null } }; }
+function nhaBan() { return { ban: { thang: {}, so: 0 } }; }
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
@@ -155,6 +162,7 @@ const NANG_CAP = {
     v.phienBan = 12; return v;
   },
   12: (v) => { Object.assign(v.nha, nhaNoiLoan()); v.phienBan = 13; return v; },
+  13: (v) => { Object.assign(v.nha, nhaBan()); v.thanh = { ...thanhThu(), ...v.thanh }; v.phienBan = 14; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);
