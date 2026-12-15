@@ -3,7 +3,7 @@
 import { veHinh } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
-import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN } from "../tran-du-lieu.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM } from "../tran-du-lieu.js";
 import * as TM from "../tran-may.js";
 import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc } from "../chiem.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
@@ -15,9 +15,12 @@ const Q = "quan", D = "dich", IC = "tran-icon";
 const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
 
 // cỡ vẽ: mỗi loại một hệ số, tính từ chiều cao dáng đứng trên tờ gốc
-const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250 };
+const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268 };
 const coQuan = (l) => QUAN[l].cao / CAO_GOC[l];
-const coDich = (l) => DICH[l].cao / CAO_GOC[l];
+// hình địch: loại chưa có tờ thì mượn hình loại khác (hinhTam), nhuộm bằng LOC_TAM
+const hinhDich = (l) => DICH[l].hinhTam || l;
+const coDich = (l) => DICH[l].cao / CAO_GOC[hinhDich(l)];
+const HINH_DICH = [...new Set(Object.keys(DICH).map(hinhDich))];
 
 // thẻ quân trên dải trời
 const THE = THU_TU_QUAN.map((l, i) => ({ loai: l, x: 300 + i * 150, y: 12, w: 138, h: 196 }));
@@ -75,19 +78,22 @@ function veLinh(g, s, u, laQuan) {
   const st = s.t;
   const x = laQuan ? xO(u.cot + 0.5) : xO(u.x), y = chanY(u.hang);
   const loai = u.loai, co = laQuan ? coQuan(loai) : coDich(loai), nhom = laQuan ? Q : D;
+  const ten = laQuan ? loai : hinhDich(loai), tam = !laQuan && DICH[loai].hinhTam;
   let dang;
   if (u.chet) {
     const p = (st - u.chetLuc) / 1.2;
     if (p >= 1) return;
-    g.save(); g.globalAlpha = 1 - p;
-    veHinh(g, nhom, `${loai}-nga`, x, y, co);
+    g.save(); g.globalAlpha = 1 - p; if (tam) g.filter = LOC_TAM;
+    veHinh(g, nhom, `${ten}-nga`, x, y, co);
     g.restore(); return;
   }
   if (st - u.danh < 0.3) dang = "danh";
   else if (st - u.dau < 0.18) dang = "dau";
   else if (laQuan) dang = Math.floor((st + u.id * 0.37) / 0.55) % 2 ? "dung2" : "dung1";
   else dang = u.di ? (Math.floor((st + u.id * 0.21) / 0.3) % 2 ? "di2" : "di1") : "di1";
-  veHinh(g, nhom, `${loai}-${dang}`, x, y, co);
+  if (tam) { g.save(); g.filter = LOC_TAM; }
+  veHinh(g, nhom, `${ten}-${dang}`, x, y, co);
+  if (tam) g.restore();
   const cao = laQuan ? QUAN[loai].cao : DICH[loai].cao;
   if (u.mau < u.mauMax) thanhMau(g, x, y - cao - 10, laQuan ? 70 : DICH[loai].trum ? 140 : 70, u.mau / u.mauMax, laQuan ? "#5ad06a" : "#e0503a");
   huy(g, u.he, x + (laQuan ? -44 : 40), y - cao + 6, 0.15);
@@ -98,6 +104,12 @@ function veDan(g, b) {
   if (b.phe === "pt") return veHinh(g, IC, "lap-lanh", xO(b.x), LY + b.y * OH + OH - 70, 0.5);
   const y = chanY(b.hang) - 55;
   if (b.loai === "cau-lua") veHinh(g, IC, "cau-lua", xO(b.x), y + 20, 0.45);
+  else if (b.loai === "suong") {
+    // đạn sương: xoáy xanh nhạt
+    const x = xO(b.x), a = b.x * 4;
+    g.strokeStyle = "rgba(190,235,240,0.85)"; g.lineWidth = 6; g.lineCap = "round";
+    for (let k = 0; k < 2; k++) { g.beginPath(); g.arc(x, y + 6, 16 - k * 7, a + k * 2, a + k * 2 + 4.2); g.stroke(); }
+  }
   else veHinh(g, IC, "sach-bay", xO(b.x), y + 20, 0.4, true);
 }
 
@@ -112,6 +124,20 @@ function veHieu(g, s) {
         chu1(g, "-" + h.so + (manh ? "!" : ""), x + 10, y - 70 - p * 50, manh ? 34 : 26, manh ? VANG : yeu ? "#b8a8d0" : "#ff9a8a", "center");
         g.restore();
       }
+    } else if (h.loai === "hoi-dich" && p < 0.8) {
+      // y sĩ đỉa hồi máu địch: giọt nước xanh bay lên + số
+      g.save(); g.globalAlpha = 1 - p / 0.8;
+      g.fillStyle = "#7fd8e0"; g.strokeStyle = VIEN; g.lineWidth = 3;
+      for (let k = -1; k <= 1; k++) { const yy = y - 60 - p * 50 - Math.abs(k) * 12; g.beginPath(); g.arc(x + k * 20, yy, 8, 0, Math.PI * 2); g.fill(); g.stroke(); }
+      g.restore();
+    } else if (h.loai === "song" && p < 0.8) {
+      // sóng trùm đầm: dải nước tràn ngang hàng từ chỗ trúng về phía phù thủy
+      const top = LY + h.hang * OH, q = p / 0.8, x0 = x + OW * 0.6, dai = (x0 - LX) * Math.min(1, q * 1.6);
+      g.save(); g.globalAlpha = 0.7 * (1 - q);
+      g.fillStyle = "#3f8f9a"; g.fillRect(x0 - dai, top + OH * 0.45, dai, OH * 0.5);
+      g.strokeStyle = "#cfeff2"; g.lineWidth = 5; g.beginPath();
+      for (let k = 0; k <= 12; k++) { const xx = x0 - (dai * k) / 12; g.lineTo(xx, top + OH * 0.45 + Math.sin(k * 1.3 + p * 12) * 8); }
+      g.stroke(); g.restore();
     } else if (h.loai === "hoi" && p < 0.7) {
       g.save(); g.globalAlpha = 1 - p / 0.7;
       veHinh(g, IC, "lap-lanh", x, y - 50 - p * 40, 0.55);
@@ -236,6 +262,11 @@ function veLo(g, s) {
 function veTrangThai(g, s, u, laQuan, x, y, cao) {
   const t = s.t;
   if (laQuan) {
+    if (t < (u.chamDen || -9)) {
+      // dính sương: vòng sương xanh quanh chân, đánh chậm
+      g.save(); g.globalAlpha = 0.6; g.strokeStyle = "#bfe8ee"; g.lineWidth = 5;
+      g.beginPath(); g.ellipse(x, y - 6, 44, 13, 0, t * 3, t * 3 + 4.5); g.stroke(); g.restore();
+    }
     if (u.khien > 0 && t < u.khienDen) { g.save(); g.globalAlpha = 0.55; veHinh(g, IC, "khien-bong", x, y + 8, cao / 150); g.restore(); }
     if (t < u.lucDen) chu1(g, "▲", x + 40, y - cao + 30 + Math.sin(t * 6) * 4, 26, "#f2a030", "center");
     return;
@@ -258,10 +289,10 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
 
 export default {
   id: "tran",
-  get nen() { return cur?.s ? (VUNG_NEN[cur.vung] || "tran") : "tran"; },
+  get nen() { return VUNG_TRAN[cur?.vung]?.nen || "tran"; },
   tai: [
     [Q, THU_TU_QUAN.flatMap((l) => ["dung1", "dung2", "danh", "dau", "nga", "the"].map((d) => `${l}-${d}`))],
-    [D, Object.keys(DICH).flatMap((l) => ["di1", "di2", "danh", "dau", "nga"].map((d) => `${l}-${d}`))],
+    [D, HINH_DICH.flatMap((l) => ["di1", "di2", "danh", "dau", "nga"].map((d) => `${l}-${d}`))],
     [IC, ["he-lua", "he-moc", "he-nuoc", "he-sang", "he-toi", "diem-goi", "cau-lua", "sach-bay", "lap-lanh", "trung-don", "may-doc", "vo-lo1", "vo-lo2", "khien-bong", "ngu-zzz", ...THU_TU_SKILL.map((k) => "sk-" + k)]],
     NHOM_ICON,
   ],
@@ -366,7 +397,6 @@ export default {
   },
 };
 
-const VUNG_NEN = { "vung-1": "tran", "vung-2": "tran-dam" };
 
 function ketThuc() {
   const s = cur.s, vung = cur.vung, i = cur.i;
@@ -378,6 +408,7 @@ function ketThuc() {
     moKetQua({ thang: true, sao, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
   } else {
     const kq = thua();
+    ctx?.capNhat();
     moKetQua({ thang: false, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
   }
 }

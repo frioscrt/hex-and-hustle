@@ -25,7 +25,16 @@ export const DICH = {
   "nem-sach": { he: "nuoc", mau: 50, cong: 11, nhip: 2.0, toc: 0.35, tam: 3, cao: 108 },
   "dan-quan": { he: "lua", mau: 170, cong: 12, nhip: 1.4, toc: 0.28, cao: 112 },
   "truong-lang": { he: "moc", mau: 1600, cong: 40, nhip: 2.2, toc: 0.16, cao: 190, trum: true },
+  // Vùng 2, Đầm Sương Mù (hệ Nước), hình ở tờ J. Loại nào chưa có tờ thì thêm hinhTam: "<loại có hình>" để mượn hình, nhuộm bằng LOC_TAM.
+  //   cham: đạn sương làm quân ta đánh chậm (nhip x cham trong chamGiay giây) · hoi: hồi máu cho địch gần nhất đang mất máu (tam ô)
+  //   song: trùm dâng sóng, đánh cả hàng quân trước mặt (nửa sát thương cho quân đứng sau)
+  "khien-sen": { he: "nuoc", mau: 300, cong: 13, nhip: 1.5, toc: 0.24, cao: 116 },
+  "phap-su-suong": { he: "nuoc", mau: 70, cong: 12, nhip: 2.2, toc: 0.32, tam: 3, cham: 1.6, chamGiay: 3, cao: 112 },
+  "y-si-dia": { he: "nuoc", mau: 110, cong: 6, nhip: 1.4, toc: 0.3, hoi: 28, hoiNhip: 3, hoiTam: 2, cao: 108 },
+  "dam-truong": { he: "nuoc", mau: 2000, cong: 40, nhip: 2.4, toc: 0.14, cao: 210, trum: true, song: true },
 };
+// cách nhuộm hình tạm (bộ lọc canvas), chỉ dùng khi còn hinhTam
+export const LOC_TAM = "hue-rotate(150deg) saturate(0.8) brightness(0.95)";
 
 // Phù thủy đứng mép trái sân: hết máu là thua. Tự bắn phép vào địch gần nhất.
 export const PT_TRAN = { mau: 300, cong: 18, nhip: 1.8 };
@@ -45,6 +54,18 @@ export const VUNG_TRAN = {
       { id: "coi-xay", dot: [{ sau: 3, ds: [["tap-su", 3], ["nem-sach", 1]], cach: 3 }, { sau: 16, ds: [["dan-quan", 2], ["tap-su", 2]], cach: 3 }, { sau: 16, ds: [["nem-sach", 2], ["dan-quan", 1], ["tap-su", 2]], cach: 2.5 }], thuong: { xu: 50, da: 10, quy: 1 } },
       { id: "kho-thoc", dot: [{ sau: 3, ds: [["tap-su", 4], ["nem-sach", 2]], cach: 2.5 }, { sau: 16, ds: [["dan-quan", 2], ["nem-sach", 2]], cach: 2.5 }, { sau: 18, ds: [["tap-su", 4], ["dan-quan", 2], ["nem-sach", 2]], cach: 2 }], thuong: { xu: 70, da: 20, quy: 2 } },
       { id: "toa-thi-chinh", trum: true, dot: [{ sau: 3, ds: [["tap-su", 4], ["nem-sach", 2]], cach: 2.5 }, { sau: 16, ds: [["dan-quan", 2], ["tap-su", 3]], cach: 2.5 }, { sau: 16, ds: [["truong-lang", 1], ["dan-quan", 2], ["tap-su", 3], ["nem-sach", 2]], cach: 3 }], thuong: { xu: 150, da: 50, quy: 3 } },
+    ],
+  },
+  // Vùng 2, Đầm Sương Mù: toàn quân hệ Nước (Bù Bì hệ Mộc khắc, Nháy hệ Lửa bị khắc). quy = nguyên liệu Quý rơi ở vùng này.
+  "vung-2": {
+    nen: "tran-dam",
+    quy: ["rong", "rong", "nam"],
+    tran: [
+      { id: "ben-say", dot: [{ sau: 3, ds: [["khien-sen", 2], ["nem-sach", 2]], cach: 3.5 }, { sau: 16, ds: [["khien-sen", 2], ["phap-su-suong", 2]], cach: 3 }], thuong: { xu: 80, da: 20, quy: 1 } },
+      { id: "cau-van", dot: [{ sau: 3, ds: [["khien-sen", 2], ["phap-su-suong", 2]], cach: 3 }, { sau: 16, ds: [["khien-sen", 2], ["y-si-dia", 1], ["nem-sach", 2]], cach: 3 }], thuong: { xu: 95, da: 20, quy: 1 } },
+      { id: "bai-dia", dot: [{ sau: 3, ds: [["khien-sen", 2], ["y-si-dia", 1], ["phap-su-suong", 1]], cach: 3 }, { sau: 16, ds: [["khien-sen", 3], ["y-si-dia", 2]], cach: 3 }, { sau: 16, ds: [["phap-su-suong", 3], ["khien-sen", 2]], cach: 2.5 }], thuong: { xu: 110, da: 25, quy: 1 } },
+      { id: "choi-san", dot: [{ sau: 3, ds: [["khien-sen", 3], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 16, ds: [["khien-sen", 2], ["y-si-dia", 2], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 18, ds: [["khien-sen", 4], ["y-si-dia", 1], ["phap-su-suong", 3]], cach: 2 }], thuong: { xu: 140, da: 30, quy: 2 } },
+      { id: "don-suong", trum: true, dot: [{ sau: 3, ds: [["khien-sen", 3], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 16, ds: [["khien-sen", 2], ["y-si-dia", 2], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 18, ds: [["dam-truong", 1], ["khien-sen", 3], ["y-si-dia", 2], ["phap-su-suong", 2]], cach: 3 }], thuong: { xu: 300, da: 80, quy: 3 } },
     ],
   },
 };
