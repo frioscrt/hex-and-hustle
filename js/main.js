@@ -17,7 +17,7 @@ import { phat, nhacCanh } from "./am-thanh.js";
 import { moBangAm, veNutAm } from "./bang-am.js";
 import { moBangPT } from "./bang-pt.js";
 import { moBangTH } from "./bang-th.js";
-import { coQua } from "./trieu-hoi.js";
+import { coQua, coBannerMoi } from "./trieu-hoi.js";
 import { coTheLenSao } from "./th-cap.js";
 import { capPT, diemSk, datKhiLenCap } from "./phu-thuy-cap.js";
 
@@ -216,7 +216,7 @@ function capNhatHud() {
   // nút Thuộc hạ: chấm đỏ khi còn quà khai trương chưa nhận
   const nt = $("#nut-th");
   nt.textContent = chu("nut.th"); nt.title = chu("hud.th");
-  nt.dataset.diem = coQua() ? "!" : coTheLenSao() ? "★" : "";
+  nt.dataset.diem = coQua() || coBannerMoi() ? "!" : coTheLenSao() ? "★" : "";
   veNutAm();
   const b = nav.querySelector('[data-canh="tiem"]');
   b.dataset.khach = n.khach.length || "";
