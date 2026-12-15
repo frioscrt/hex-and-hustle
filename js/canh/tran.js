@@ -20,6 +20,7 @@ const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
 
 // cỡ vẽ: mỗi loại một hệ số, tính từ chiều cao dáng đứng trên tờ gốc
 const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268,
+  "linh-gai": 167, "cung-doc": 179, "thay-bao-tu": 157, "lam-chu": 267,
   // Đợt 3: tờ N/O/P
   "ma-choi": 132, "nam-lun": 139, "ech-suong": 143, "doi-no": 166, "khong-dau": 169, "buon-ran": 182, "co-bang": 182, "chuong-gio": 196, "nen-thanh": 203,
   "hoang-hau-tro": 210, "re-co-thu": 195, "thuy-than": 185, "thien-su": 195, "bong-khong-ten": 210 };
