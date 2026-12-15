@@ -3,7 +3,8 @@
 import { veHinh } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
-import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM } from "../tran-du-lieu.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM, DOI_HINH, hinhQuan, locQuan } from "../tran-du-lieu.js";
+import { doiHinh } from "../trieu-hoi.js";
 import * as TM from "../tran-may.js";
 import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc } from "../chiem.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
@@ -16,14 +17,16 @@ const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
 
 // cỡ vẽ: mỗi loại một hệ số, tính từ chiều cao dáng đứng trên tờ gốc
 const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268 };
-const coQuan = (l) => QUAN[l].cao / CAO_GOC[l];
+const coQuan = (l) => QUAN[l].cao / CAO_GOC[hinhQuan(l)];
+const HINH_QUAN = [...new Set(THU_TU_QUAN.map(hinhQuan))];
 // hình địch: loại chưa có tờ thì mượn hình loại khác (hinhTam), nhuộm bằng LOC_TAM
 const hinhDich = (l) => DICH[l].hinhTam || l;
 const coDich = (l) => DICH[l].cao / CAO_GOC[hinhDich(l)];
 const HINH_DICH = [...new Set(Object.keys(DICH).map(hinhDich))];
 
-// thẻ quân trên dải trời
-const THE = THU_TU_QUAN.map((l, i) => ({ loai: l, x: 300 + i * 150, y: 12, w: 138, h: 196 }));
+// thẻ quân trên dải trời: một thẻ cho mỗi thuộc hạ trong đội hình (tối đa DOI_HINH), lấy lúc nạp trận
+const O_THE = Array.from({ length: DOI_HINH }, (_, i) => ({ x: 214 + i * 118, y: 12, w: 110, h: 196 }));
+const dsThe = () => (cur?.doi || []).map((loai, i) => ({ loai, ...O_THE[i] }));
 const NUT = { x: 1316, y: 40, w: 196, h: 96 };
 // ô thuốc và ô skill ở góc dưới trái, dưới chân phù thủy
 const O_THUOC = [0, 1, 2].map((i) => ({ i, x: 10 + i * 79, y: 700, w: 72, h: 74 }));
@@ -38,7 +41,7 @@ let ptPhep = -9, ptDau = -9, ptNem = -9;
 // bảng chọn trận gọi: nạp trận mới ngay (kể cả khi đang đứng ở Sân trận)
 export function chonTran(vung, i) { nap(vung, i); }
 function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
-  cur = { vung, i, s: TM.taoTran(dsTran(vung)[i], hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran() }) };
+  cur = { vung, i, doi: doiHinh().slice(0, DOI_HINH), s: TM.taoTran(dsTran(vung)[i], hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran() }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1;
 }
 export const tranDang = () => cur;
@@ -78,12 +81,13 @@ function veLinh(g, s, u, laQuan) {
   const st = s.t;
   const x = laQuan ? xO(u.cot + 0.5) : xO(u.x), y = chanY(u.hang);
   const loai = u.loai, co = laQuan ? coQuan(loai) : coDich(loai), nhom = laQuan ? Q : D;
-  const ten = laQuan ? loai : hinhDich(loai), tam = !laQuan && DICH[loai].hinhTam;
+  const ten = laQuan ? hinhQuan(loai) : hinhDich(loai);
+  const loc = laQuan ? locQuan(loai) : DICH[loai].hinhTam ? LOC_TAM : "none", tam = loc !== "none";
   let dang;
   if (u.chet) {
     const p = (st - u.chetLuc) / 1.2;
     if (p >= 1) return;
-    g.save(); g.globalAlpha = 1 - p; if (tam) g.filter = LOC_TAM;
+    g.save(); g.globalAlpha = 1 - p; if (tam) g.filter = loc;
     veHinh(g, nhom, `${ten}-nga`, x, y, co);
     g.restore(); return;
   }
@@ -91,7 +95,7 @@ function veLinh(g, s, u, laQuan) {
   else if (st - u.dau < 0.18) dang = "dau";
   else if (laQuan) dang = Math.floor((st + u.id * 0.37) / 0.55) % 2 ? "dung2" : "dung1";
   else dang = u.di ? (Math.floor((st + u.id * 0.21) / 0.3) % 2 ? "di2" : "di1") : "di1";
-  if (tam) { g.save(); g.filter = LOC_TAM; }
+  if (tam) { g.save(); g.filter = loc; }
   veHinh(g, nhom, `${ten}-${dang}`, x, y, co);
   if (tam) g.restore();
   const cao = laQuan ? QUAN[loai].cao : DICH[loai].cao;
@@ -138,6 +142,13 @@ function veHieu(g, s) {
       g.strokeStyle = "#cfeff2"; g.lineWidth = 5; g.beginPath();
       for (let k = 0; k <= 12; k++) { const xx = x0 - (dai * k) / 12; g.lineTo(xx, top + OH * 0.45 + Math.sin(k * 1.3 + p * 12) * 8); }
       g.stroke(); g.restore();
+    } else if (h.loai === "vung" && p < 0.6) {
+      // đánh vùng: vòng loé màu hệ phủ 3 hàng trước mặt
+      const q = p / 0.6, mau = { lua: "240,120,60", moc: "120,200,90", nuoc: "90,170,230", sang: "250,220,120", toi: "170,90,220" }[h.he] || "240,230,200";
+      g.save(); g.globalAlpha = 0.5 * (1 - q);
+      g.fillStyle = `rgb(${mau})`;
+      g.beginPath(); g.ellipse(x, y - OH * 0.4, (h.tam / 2) * OW * (0.6 + q * 0.5), OH * 1.3 * (0.6 + q * 0.5), 0, 0, Math.PI * 2); g.fill();
+      g.restore();
     } else if (h.loai === "hoi" && p < 0.7) {
       g.save(); g.globalAlpha = 1 - p / 0.7;
       veHinh(g, IC, "lap-lanh", x, y - 50 - p * 40, 0.55);
@@ -176,18 +187,21 @@ function veHieu(g, s) {
 function veTren(g, t) {
   const s = cur.s;
   // thẻ quân
-  for (const th of THE) {
+  for (const th of dsThe()) {
     const q = QUAN[th.loai], duoc = TM.coTheDat(s, th.loai), dang = chon === th.loai;
     g.fillStyle = dang ? "#6b3fa0" : TIM; g.strokeStyle = dang ? VANG : VIEN; g.lineWidth = dang ? 6 : 5;
     g.beginPath(); g.roundRect(th.x, th.y, th.w, th.h, 8); g.fill(); g.stroke();
     // khung chân dung (bỏ dải tên tiếng Anh vẽ sẵn bên dưới, tên ghi bằng chữ game cho đủ hai thứ tiếng)
     g.save(); if (!duoc) g.globalAlpha = 0.45;
     g.beginPath(); g.rect(th.x, th.y, th.w, 118); g.clip();
-    veHinh(g, Q, th.loai + "-the", th.x + th.w / 2, th.y + 158, 0.56);
+    const loc = locQuan(th.loai); if (loc !== "none") g.filter = loc;
+    veHinh(g, Q, hinhQuan(th.loai) + "-the", th.x + th.w / 2, th.y + 150, 0.46);
     g.restore();
-    chu1(g, chu("quan." + th.loai), th.x + th.w / 2, th.y + 146, 22, duoc ? "#f2e6c8" : "#8a8098", "center");
-    veHinh(g, IC, "diem-goi", th.x + 30, th.y + th.h - 8, 0.2);
-    chu1(g, String(q.gia), th.x + 52, th.y + th.h - 14, 30, VANG);
+    const ten = chu("quan." + th.loai);
+    chu1(g, ten, th.x + th.w / 2, th.y + 146, ten.length > 9 ? 16 : 20, duoc ? "#f2e6c8" : "#8a8098", "center");
+    if (q.bac !== "san") chu1(g, q.bac, th.x + 6, th.y + 26, 18, q.bac === "SSR" ? VANG : q.bac === "SR" ? "#d8a0ff" : "#a0c8ff");
+    veHinh(g, IC, "diem-goi", th.x + 24, th.y + th.h - 8, 0.18);
+    chu1(g, String(q.gia), th.x + 44, th.y + th.h - 14, 28, VANG);
     huy(g, q.he, th.x + th.w - 24, th.y + th.h - 8, 0.17);
     // chờ hồi thẻ giữa trận
     const con = (s.the[th.loai] || 0) - s.t;
@@ -196,9 +210,9 @@ function veTren(g, t) {
     }
   }
   // điểm triệu hồi
-  veHinh(g, IC, "diem-goi", 808, 120, 0.42);
-  chu1(g, `${s.diem}/${DIEM.toiDa}`, 856, 98, 44, VANG);
-  if (s.pha === "danh") thanhMau(g, 900, 114, 90, s.hoiDiem / DIEM.hoi, "#b080f0");
+  veHinh(g, IC, "diem-goi", 828, 120, 0.38);
+  chu1(g, `${s.diem}/${DIEM.toiDa}`, 868, 98, 40, VANG);
+  if (s.pha === "danh") thanhMau(g, 920, 114, 80, s.hoiDiem / DIEM.hoi, "#b080f0");
   // tên trận + đợt
   chu1(g, chu("tran." + s.tran.id), 1010, 60, 28, "#f2e6c8");
   const dot = s.pha === "xep" ? chu("tran.xep") : `${chu("tran.dot")} ${Math.max(1, TM.dotHien(s))}/${s.soDot}`;
@@ -291,7 +305,7 @@ export default {
   id: "tran",
   get nen() { return VUNG_TRAN[cur?.vung]?.nen || "tran"; },
   tai: [
-    [Q, THU_TU_QUAN.flatMap((l) => ["dung1", "dung2", "danh", "dau", "nga", "the"].map((d) => `${l}-${d}`))],
+    [Q, HINH_QUAN.flatMap((l) => ["dung1", "dung2", "danh", "dau", "nga", "the"].map((d) => `${l}-${d}`))],
     [D, HINH_DICH.flatMap((l) => ["di1", "di2", "danh", "dau", "nga"].map((d) => `${l}-${d}`))],
     [IC, ["he-lua", "he-moc", "he-nuoc", "he-sang", "he-toi", "diem-goi", "cau-lua", "sach-bay", "lap-lanh", "trung-don", "may-doc", "vo-lo1", "vo-lo2", "khien-bong", "ngu-zzz", ...THU_TU_SKILL.map((k) => "sk-" + k)]],
     NHOM_ICON,
@@ -303,6 +317,10 @@ export default {
     else {
       // đang xếp quân dở: cập nhật phù thủy (có thể vừa nâng đồ / lên cấp)
       const s = cur.s, p = ptTran();
+      // đội hình có thể vừa đổi ở bảng Thuộc hạ: gỡ quân không còn trong đội
+      cur.doi = doiHinh().slice(0, DOI_HINH);
+      for (const q of [...s.quan]) if (!cur.doi.includes(q.loai)) TM.goQuan(s, q.hang, q.cot);
+      if (chon && !cur.doi.includes(chon)) chon = null;
       Object.assign(s, { ptc: { ...s.ptc, ...p }, quanToiDa: quanToiDa(), skc: skTran() });
       s.pt.mau = s.pt.mauMax = p.mau;
     }
@@ -386,7 +404,7 @@ export default {
     if (!cur?.s) return [];
     const s = cur.s, ds = [];
     if (s.pha === "xep" || s.pha === "danh") {
-      for (const th of THE) ds.push({ khoa: "quan." + th.loai, x: th.x, y: th.y, w: th.w, h: th.h, the: th.loai, lam: true });
+      for (const th of dsThe()) ds.push({ khoa: "quan." + th.loai, x: th.x, y: th.y, w: th.w, h: th.h, the: th.loai, lam: true });
       ds.push({ khoa: "tran.nut", ...NUT, nut: true, lam: true });
       for (const o of O_THUOC) ds.push({ khoa: "tran.o-thuoc", x: o.x, y: o.y, w: o.w, h: o.h, thuoc: o.i, lam: true });
       for (const o of O_SK) ds.push({ khoa: "sk." + o.id, x: o.x, y: o.y, w: o.w, h: o.h, sk: o.id, lam: true });

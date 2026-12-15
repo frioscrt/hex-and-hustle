@@ -130,6 +130,16 @@ function buoc(s) {
         s.dan.push({ loai: "cau-lua", phe: "ta", hang: q.hang, x: q.cot + 0.9, toc: 7, cong: m.cong * (s.t < q.lucDen ? q.luc : 1), he: q.he });
         q.hoi = m.nhip; q.danh = s.t;
       }
+    } else if (m.vai === "vung") {
+      // đánh vùng: trúng mọi địch trước mặt trong `tam` ô, ở hàng mình và hai hàng kề
+      const x0 = q.cot + 0.5;
+      const ds = s.dich.filter((d) => !d.chet && Math.abs(d.hang - q.hang) <= 1 && d.x > x0 && d.x - x0 <= m.tam && d.x < COT + 0.1);
+      if (ds.length) {
+        const cong = m.cong * (s.t < q.lucDen ? q.luc : 1);
+        for (const d of ds) trung(s, d, cong, q.he, false);
+        s.hieu.push({ loai: "vung", hang: q.hang, x: x0 + m.tam / 2, tam: m.tam, he: q.he, luc: s.t });
+        q.hoi = m.nhip; q.danh = s.t;
+      }
     } else if (m.vai === "ho-tro") {
       let best = null;
       for (const b of s.quan) {

@@ -6,9 +6,9 @@
 //   nha   : thứ chỉ mình mình thấy (cảnh đang đứng, ngôn ngữ, sau này: vườn, lò, kho, tiền)
 //   thanh : "thành của tớ" (đội hình thủ, lực chiến) — phần bạn bè sẽ đánh vào ở bản online
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
-import { VUNG_TRAN } from "./tran-du-lieu.js";
+import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 8;
+export const PHIEN_BAN = 9;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,8 +17,8 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT() },
-    thanh: { doiHinh: [], lucChien: 0 },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3() },
+    thanh: { doiHinh: [...QUAN_SAN], lucChien: 0 },
   };
 }
 
@@ -83,6 +83,14 @@ function nhaPT() {
   return { pt: { cap: 1, kn: 0, diemSk: 0, sk: { ...SK_MO_SAN }, do: {} } };
 }
 
+// Phần thêm ở phiên bản 9 (Đợt 3): thuộc hạ và banner summon.
+// th[id] = { manh } thuộc hạ đã có (3 quân có sẵn có từ đầu); manh = mảnh do gọi trùng (Đợt 3 phiên 3 dùng để lên sao).
+// goi = { luot (số lượt đã gọi, làm hạt giống), bh (lượt từ lần ra SSR gần nhất, bảo hiểm), qua (đã nhận quà khai trương) }
+// Đội hình mang vào trận nằm ở thanh.doiHinh (phần "thành", bạn bè sẽ đánh vào ở bản online).
+function nhaDot3() {
+  return { th: Object.fromEntries(QUAN_SAN.map((l) => [l, { manh: 0 }])), goi: { luot: 0, bh: 0, qua: false } };
+}
+
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
@@ -105,6 +113,12 @@ const NANG_CAP = {
     p.kn = kn;
     while (p.cap < CAP.toiDa && p.kn >= CAP.canKN(p.cap)) { p.kn -= CAP.canKN(p.cap); p.cap++; p.diemSk++; }
     v.phienBan = 8; return v;
+  },
+  8: (v) => {
+    Object.assign(v.nha, nhaDot3());
+    v.thanh ||= {};
+    if (!v.thanh.doiHinh?.length) v.thanh.doiHinh = [...QUAN_SAN];
+    v.phienBan = 9; return v;
   },
 };
 function nangCap(v) {

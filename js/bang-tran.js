@@ -1,7 +1,7 @@
 // Bảng của phần đánh chiếm: chọn trận trong vùng, kết quả trận.
 import { t as chu } from "./chu.js";
 import { el, moBang, dongBang } from "./bang.js";
-import { dsTran, saoCua, moTran, daChiem, dsCoThuoc, loaiMang, datLoaiMang } from "./chiem.js";
+import { dsTran, saoCua, moTran, daChiem, dsCoThuoc, loaiMang, datLoaiMang, daLai } from "./chiem.js";
 import { anhNL, anhXu, anhThuoc } from "./hinh-vat.js";
 import { NEM } from "./tran-du-lieu.js";
 import { van } from "./luu.js";
@@ -23,7 +23,7 @@ export function moChonTran(vung, chon) {
   const ds = el("div", "danh-sach"), ta = lucChienTa();
   dsTran(vung).forEach((t, i) => {
     const mo = moTran(vung, i), s = saoCua(vung, t.id), lc = lucChienTran(t);
-    const thuong = el("small", "", s ? [chu("tran.danh-lai") + " ", xu(Math.ceil(t.thuong.xu / 2))] : [xu(t.thuong.xu), " ", da(t.thuong.da), " + " + t.thuong.quy + " " + chu("quy")]);
+    const thuong = el("small", "", s ? [chu("tran.danh-lai") + " ", xu(Math.ceil(t.thuong.xu / 2)), " ", da(daLai(t))] : [xu(t.thuong.xu), " ", da(t.thuong.da), " + " + t.thuong.quy + " " + chu("quy")]);
     ds.append(el("div", "dong" + (mo ? "" : " khoa"),
       el("span", "ten", (t.trum ? "👑 " : `${i + 1}. `) + chu("tran." + t.id), " ", lcNho(lc, ta), el("br"), thuong),
       s ? sao(s) : null,
