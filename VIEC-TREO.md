@@ -11,7 +11,6 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   4. **3.4 Banner giới hạn theo vùng** (SSR nổi bật tăng tỉ lệ) + hoạt cảnh triệu hồi (dùng vòng, cột sáng, lưng thẻ, khung tờ Q).
 - [ ] 15/12 · Clair duyệt số nháp Đợt 3.2: tên + số 14 chiêu trong `CHIEU` (`js/tran-du-lieu.js`), mô tả `chieu.*`/`chieu-mo.*` trong `js/chu.js`.
 - [ ] 15/12 · Hỏi Clair: trận chưa có giới hạn giờ. Đội toàn hồi máu (vd. 5 Thủy Thần) gặp Y Sĩ Đỉa có thể đánh mãi không ai chết (chỉ thoát bằng cờ về Bản đồ). Có thêm giới hạn giờ (hết giờ = thua) không?
-- [ ] 15/12 · Clair duyệt số nháp Đợt 3.1 (`js/tran-du-lieu.js` chỉ số 14 thuộc hạ; `js/trieu-hoi.js` giá 100/900 Đá, tỉ lệ 3/22/75, bảo hiểm 60, mảnh 5/10/20, quà khai trương 900 Đá; `js/chiem.js` Đá đánh lại = 1/5 Đá lần đầu, ít nhất 2; tên "Banner Khai Trương"; câu cửa miệng `thn.*` trong `js/chu.js`).
 
 - [ ] 14/12 · **ĐỢT 2, ĐÁNH CHIẾM (kế hoạch, chờ Clair chốt câu hỏi ở mục dưới).** Tài liệu thiết kế chép ở `thiet-ke/tai-lieu-thiet-ke.md` (mục "Trận đánh chiếm", "Thuộc hạ", "Bản đồ vùng chiếm"). Prompt hình ở `thiet-ke/prompt-dot-2.md` (tờ H quân ta, I địch vùng 1, L icon, J địch vùng 2, K sân trận đầm). Chia 4 phiên:
   1. **2.1 Trận lõi + vùng 1 Làng Rêm Mốc** (cần tờ H, I, L). Bản đồ → bấm vùng 1 → bảng chọn trận (4 trận nhỏ + trùm Mayor Mildew, mở lần lượt). Màn xếp quân: thẻ 3 quân dưới màn hình, bấm thẻ rồi bấm ô trong 3 cột trái; tốn điểm triệu hồi, điểm hồi dần nên thả thêm được giữa trận. Bấm Bắt đầu → địch đi từ phải theo đợt, hai bên tự đánh (vai: Bù Bì chắn, Nháy bắn dọc hàng, Quạ hồi máu ô cạnh). Phù thủy đứng mép trái, có máu, đánh phép thường; địch lọt qua 3 cột thì đánh phù thủy; phù thủy hết máu là thua. Hệ khắc chế theo tài liệu (+50% / −30%). Thắng: Xu + Đá Linh Hồn + nguyên liệu Quý, 1–3 sao theo quân còn sống; thua không mất gì. Ngẫu nhiên theo hạt giống (`js/ngau-nhien.js`), ván tăng phiên bản (thêm phần `thanh` = đội hình/tiến độ vùng, tách khỏi vườn/lò). Cờ tím cắm lên vùng đã chiếm.
@@ -75,6 +74,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 
 ## Đã xong
+
+- [x] 15/12 9h · Clair "duyệt": giữ nguyên số nháp Đợt 3.1 (giá gọi 100/900 Đá, tỉ lệ 3/22/75, bảo hiểm 60, mảnh 5/10/20, quà 900 Đá, Đá đánh lại 1/5, chỉ số 14 thuộc hạ, tên banner, câu cửa miệng). PR #12 đã gộp.
 
 - [x] 15/12 · Clair duyệt PR #10 ("duyệt"): giữ nguyên số nháp phiên 2.3 (EXP, chỉ số, giá đồ, số skill, lực chiến) và tờ M. PR #10 gộp.
 
