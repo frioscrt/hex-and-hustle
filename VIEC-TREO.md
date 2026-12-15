@@ -9,7 +9,6 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   2. **2.2 Ném thuốc + skill trận:** chọn tối đa 3 loại thuốc đã chế mang vào trận, bấm lọ rồi bấm ô để ném. Nháp hiệu ứng: Hồi Máu hồi quân, Tăng Lực +công, Khiên chắn đòn, Độc trừ máu dần, Ngủ cho địch ngủ 3 giây, Quên làm địch quay đầu đi lùi 2 giây, Chữa Cảm hồi ít, Mọc Tóc làm địch mọc tóc che mắt (đánh trượt). Skill nhánh Chiến dùng trong trận, có thời gian hồi.
   3. **2.3 Phù thủy lên cấp, trang bị 5 ô, cây skill cơ bản** (mỗi nhánh 2 skill ở tờ L), lực chiến hiện trên bản đồ cạnh lực chiến vùng địch.
   4. **2.4 Vùng 2 Đầm Sương Mù** (cần tờ J, K) + phần thưởng chiếm vùng.
-- [ ] 15/12 · Clair duyệt số nháp phiên 2.3 (`js/pt-du-lieu.js` + tên đồ trong `js/chu.js`): EXP, chỉ số mỗi cấp, giá/chỉ số 5 món đồ, số skill theo cấp, cách tính lực chiến.
 - [ ] 14/12 · Clair duyệt số nháp trận vùng 1 (`js/tran-du-lieu.js`): máu/công quân, điểm triệu hồi, thưởng từng trận, tên 5 trận (Cổng làng, Chợ mốc, Cối xay gió, Kho thóc, Toà thị chính).
 - [x] 15/12 · Clair duyệt PR #8 ("duyệt"), gộp. Thưởng chiếm vùng: giữ mở sẵn, thưởng Xu + Đá + nguyên liệu Quý (phương án tớ đề xuất, Clair gật cùng lúc duyệt PR).
 - [ ] 14/12 · (cũ) Câu hỏi chờ Clair chốt: (a) phần thưởng chiếm vùng, vì tài liệu ghi vùng 2 mở Rong Đêm/Thuốc Hồi Máu/Vạc Đồng nhưng Đợt 1 đã mở sẵn hết; (b) tên và hình địch, trùm nháp trong `prompt-dot-2.md`.
@@ -59,6 +58,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 
 ## Đã xong
+
+- [x] 15/12 · Clair duyệt PR #10 ("duyệt"): giữ nguyên số nháp phiên 2.3 (EXP, chỉ số, giá đồ, số skill, lực chiến) và tờ M. PR #10 gộp.
 
 - [x] 15/12 · PR #9 (ném thuốc + skill trong trận, phiên 2.2) đã gộp.
 
