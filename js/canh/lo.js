@@ -21,7 +21,7 @@ export function khungQua(t, cham) {
 function sauKhiNau(kq, c, v) {
   if (!kq) return;
   const ten = chu("thuoc." + kq.thuoc);
-  if (kq.kq === "dung") { bay = { id: kq.thuoc, tu: performance.now() }; c.bong(v, chu("bao.ra-thuoc").replace("{thuoc}", (kq.so > 1 ? kq.so + " " : "") + ten)); }
+  if (kq.kq === "dung") { bay = { id: kq.thuoc, tu: performance.now() }; c.bong(v, chu("bao.ra-thuoc").replace("{thuoc}", (kq.so > 1 ? kq.so + " " : "") + ten) + (kq.cheDoi ? " " + chu("bao.che-doi") : "")); }
   else if (kq.kq === "hong") { bay = { id: "bun", tu: performance.now() }; c.bong(v, chu("bao.hong")); }
   else { c.no(); c.bong(v, chu(van().nha.lo.vo ? "bao.no-vo" : "bao.no")); }
   c.capNhat();

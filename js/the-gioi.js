@@ -11,18 +11,21 @@ const nha = () => van().nha;
 
 // ---------- vườn ----------
 // Cây lớn theo thời gian thật, kể cả lúc tắt game. Chưa tưới thì lớn bằng nửa tốc độ.
+// skill Phân Bón Đen: cây lớn nhanh hơn
+const heSoBon = () => 1 + (soSk("phan-bon")?.nhanh || 0) / 100;
 function tinhLuong(o, bay) {
-  const da = bay - o.luc;
+  const da = (bay - o.luc) * heSoBon();
   if (da > 0) { o.tienDo += o.uot ? da : da / 2; o.luc = bay; }
 }
 export function trangLuong(i, bay = Date.now()) {
   const o = nha().vuon[i];
   if (!o) return null;
   const tong = CAY[o.cay].phut * PHUT;
-  const da = Math.max(0, bay - o.luc);
+  const hs = heSoBon();
+  const da = Math.max(0, bay - o.luc) * hs;
   const tienDo = Math.min(tong, o.tienDo + (o.uot ? da : da / 2));
   const p = tienDo / tong;
-  const conLai = (tong - tienDo) / (o.uot ? 1 : 0.5);
+  const conLai = (tong - tienDo) / (o.uot ? 1 : 0.5) / hs;
   return { ...o, p, giai: p >= 1 ? 3 : p >= 0.5 ? 2 : p >= 0.15 ? 1 : 0, chin: p >= 1, conLai };
 }
 // Hạt hiếm (lái buôn) gieo bằng hạt trong kho; hạt thường mua thẳng ở luống bằng xu.
@@ -157,9 +160,13 @@ export function nau(chon, keo = 0) {
   for (const c of chon) { dem[c.id] = (dem[c.id] || 0) + 1; if (c.quy) coQuy = true; }
   const { id, lech } = ganNhat(dem);
   const ti = tiLe(lech, coQuy, keo);
-  const so = noiDang().doi ? 2 : 1;
+  let so = noiDang().doi ? 2 : 1;
   const r = Math.random() * 100;
   const kq = r < ti[0] ? "dung" : r < ti[0] + ti[1] ? "hong" : "no";
+  // skill Chế Đôi: chế đúng thì có tỉ lệ ra gấp đôi
+  const cd = soSk("che-doi");
+  const doi = kq === "dung" && cd && Math.random() * 100 < cd.ti;
+  if (doi) so *= 2;
   sua((v) => {
     const k = v.nha.kho;
     for (const c of chon) if (c.id !== "nuoc") k.nl[c.id][c.quy ? "q" : "t"]--;
@@ -169,7 +176,7 @@ export function nau(chon, keo = 0) {
   });
   phat(kq === "dung" ? "nau-dung" : kq === "hong" ? "nau-hong" : "no");
   if (kq === "dung") themKN(CAP.kn.cheDung);
-  return { kq, thuoc: id, lech, ti, so };
+  return { kq, thuoc: id, lech, ti, so, cheDoi: !!doi };
 }
 export function suaLo() {
   const n = nha(), noi = noiDang();

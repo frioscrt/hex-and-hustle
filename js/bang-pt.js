@@ -4,7 +4,7 @@ import { el, moBang } from "./bang.js";
 import { van } from "./luu.js";
 import { anhXu } from "./hinh-vat.js";
 import * as P from "./phu-thuy-cap.js";
-import { CAP, THU_TU_CHI_SO, THU_TU_DO, NANG_TOI_DA, NHANH, THU_TU_NHANH, SK_TOI_DA, canCap } from "./pt-du-lieu.js";
+import { CAP, THU_TU_CHI_SO, THU_TU_DO, NANG_TOI_DA, NHANH, THU_TU_NHANH, SK_TOI_DA, canCap, anhSk } from "./pt-du-lieu.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
@@ -59,9 +59,9 @@ export function moBangPT(capNhat) {
         const k = P.capSk(id), chan = P.chanSk(id);
         const hien = k ? moTaSk(id, P.soSk(id, k)) : chu("pt.chua-hoc");
         const sau = k < SK_TOI_DA ? moTaSk(id, P.soSk(id, k + 1)) : null;
-        const lyDo = chan === "can-cap" ? chu("pt.can-cap").replace("{n}", canCap[k]) : null;
+        const lyDo = chan === "can-cap" ? chu("pt.can-cap").replace("{n}", canCap[k]) : chan === "chua-mo" ? chu("pt.chua-mo") : null;
         ds.append(el("div", "dong sk" + (k ? "" : " chua"),
-          img(`hinh/tran-icon/sk-${id}.png`, "icon sk-anh"),
+          img(anhSk(id), "icon sk-anh"),
           el("span", "ten", chu("sk." + id) + " ", el("small", "cap-sk", "★".repeat(k), el("i", "", "★".repeat(SK_TOI_DA - k))), el("br"),
             el("small", "", chu("skmo." + id)), el("br"),
             el("small", "", hien), sau ? el("small", "sau", (k ? " → " : " · ") + sau) : null,
@@ -71,7 +71,6 @@ export function moBangPT(capNhat) {
       }
       khoi.push(el("h3", "", chu("nhanh." + nh)), ds);
     }
-    khoi.push(el("p", "goi-y nho", chu("pt.sk-sau")));
     return khoi;
   };
   ve();

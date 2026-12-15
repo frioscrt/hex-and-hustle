@@ -1,7 +1,7 @@
 // Luật phù thủy (Đợt 2 phiên 3): kinh nghiệm, lên cấp, chỉ số, trang bị, cây skill, lực chiến.
 // Ván: nha.pt = { cap, kn, diemSk, sk: { "mua-lua": 1 }, do: { mu: 0 } } (do[id] = bậc nâng; chưa có thì không có khoá).
 import { van, sua } from "./luu.js";
-import { CAP, CHI_SO_DAU, NHIP_PHEP, moiCap, DO, THU_TU_DO, NANG_TOI_DA, giaNang, SK_CAP, SK_TOI_DA, canCap, LC } from "./pt-du-lieu.js";
+import { CAP, CHI_SO_DAU, NHIP_PHEP, moiCap, DO, THU_TU_DO, NANG_TOI_DA, giaNang, SK_CAP, SK_TOI_DA, SK_CHUA_MO, canCap, LC } from "./pt-du-lieu.js";
 import { QUAN, THU_TU_QUAN, DICH, SKILL } from "./tran-du-lieu.js";
 import { phat } from "./am-thanh.js";
 
@@ -78,6 +78,7 @@ export const capSk = (id, p = pt()) => p.sk[id] || 0;
 // lý do không nâng được (null = nâng được)
 export function chanSk(id) {
   const k = capSk(id);
+  if (SK_CHUA_MO.includes(id)) return "chua-mo";
   if (k >= SK_TOI_DA) return "toi-da";
   if (pt().cap < canCap[k]) return "can-cap";
   if (pt().diemSk < 1) return "het-diem";

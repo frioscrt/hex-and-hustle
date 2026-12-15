@@ -81,6 +81,9 @@ BANG_TO = {
                          "mu", "ao", "gay", "bua", "giay",
                          "sk-mua-lua", "sk-xieng-gai", "sk-hut-mau", "sk-tay-vang", "sk-mui-thinh", "sk-mieng-ngot",
                          "cau-lua", "sach-bay", "lap-lanh", "trung-don", "bo-vo-lo", "may-doc", "khien-bong", "ngu-zzz"]),
+    # tờ M: 3 icon skill còn thiếu, vẽ to gấp ~3 tờ L nên thu 0.35 cho cùng cỡ
+    "sk-them": dict(nguon="dot-2/to-m-skill.png", ra="sk-them", thu=0.35, giu_lo=True, lo_nho=150,
+                    o=["sk-che-doi", "sk-phan-bon", "sk-giam-gia"]),
 }
 
 
@@ -250,7 +253,10 @@ def lech(goc, khac, phan=0.5, tam=6):
 
 def cat_to(ten, cfg):
     nguon = os.path.join(GOC, "thiet-ke/tham-khao", cfg["nguon"])
-    a = np.array(Image.open(nguon).convert("RGB")).astype(int)
+    im = Image.open(nguon).convert("RGB")
+    if cfg.get("thu"):  # tờ vẽ to hơn tờ cùng bộ: thu nhỏ trước khi cắt
+        im = im.resize((round(im.width * cfg["thu"]), round(im.height * cfg["thu"])), Image.LANCZOS)
+    a = np.array(im).astype(int)
     bg = nen_cua(a)
     m = np.abs(a - bg).sum(2) > 40
     the = {}
