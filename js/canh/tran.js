@@ -22,6 +22,7 @@ const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
 const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 179, "dan-quan": 161, "truong-lang": 226, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268,
   "linh-gai": 167, "cung-doc": 179, "thay-bao-tu": 157, "lam-chu": 267,
   "linh-lo-ren": 187, "tho-mo-bom": 188, "phap-su-than": 166, "quan-doc": 230,
+  "thuy-binh-bang": 184, "linh-lao-moc": 166, "phap-su-bao-tuyet": 161, "do-doc-floe": 236,
   // Đợt 3: tờ N/O/P
   "ma-choi": 132, "nam-lun": 139, "ech-suong": 143, "doi-no": 166, "khong-dau": 169, "buon-ran": 182, "co-bang": 182, "chuong-gio": 196, "nen-thanh": 203,
   "hoang-hau-tro": 210, "re-co-thu": 195, "thuy-than": 185, "thien-su": 195, "bong-khong-ten": 210 };
@@ -150,6 +151,14 @@ function veDan(g, b) {
     g.fillStyle = "#7ad04a"; g.strokeStyle = VIEN; g.lineWidth = 3;
     g.beginPath(); g.moveTo(x - 16, y + 6); g.lineTo(x, y - 4); g.lineTo(x, y + 16); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = "#5a8a2a"; g.beginPath(); g.moveTo(x + 40, y + 6); g.lineTo(x + 54, y - 4); g.lineTo(x + 50, y + 6); g.lineTo(x + 54, y + 16); g.closePath(); g.fill();
+  }
+  else if (b.loai === "lao") {
+    // Lính Lao Móc: mũi lao băng dài, đuôi dây thừng
+    const x = xO(b.x);
+    g.strokeStyle = "#8a6a3a"; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 40, y + 6); g.quadraticCurveTo(x + 70, y + 14, x + 100, y + 4); g.stroke();
+    g.fillStyle = "#9a7a4a"; g.strokeStyle = VIEN; g.lineWidth = 3; g.fillRect(x - 6, y + 2, 48, 8); g.strokeRect(x - 6, y + 2, 48, 8);
+    g.fillStyle = "#cdf2ff"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(x - 30, y + 6); g.lineTo(x - 6, y - 8); g.lineTo(x - 10, y + 6); g.lineTo(x - 6, y + 20); g.closePath(); g.fill(); g.stroke();
   }
   else if (b.loai === "than") {
     // Pháp Sư Than: cục than đỏ rực, đuôi lửa
@@ -294,6 +303,36 @@ function veHieu1(g, s, h, p, x, y) {
       g.save(); g.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4;
       for (let r = 0; r < R; r++) gaiMoc(g, x, chanY(r), len);
       g.restore();
+    } else if (h.loai === "bao-tuyet" && p < 0.8) {
+      // Pháp Sư Bão Tuyết: bông tuyết xoáy phủ 3 hàng trong tầm
+      const q = p / 0.8, w = (h.tam || 2.5) * OW;
+      g.save(); g.globalAlpha = 0.28 * (1 - q); g.fillStyle = "#dff4ff";
+      g.fillRect(x - w / 2, y - OH * 2 + 12, w, OH * 3 - 8); g.restore();
+      g.save(); g.globalAlpha = 1 - q; g.strokeStyle = "#e8f8ff"; g.lineWidth = 3;
+      for (let k = 0; k < 14; k++) {
+        const xx = x - w / 2 + ((k * 89) % w) - q * 60, yy = y - OH * 2 + 20 + ((k * 53) % (OH * 3 - 30)) + Math.sin(q * 6 + k) * 10;
+        bongTuyet(g, xx, yy, 7 + (k % 3) * 3, q * 4 + k);
+      }
+      g.restore();
+    } else if (h.loai === "dong" && p < 0.5) {
+      // vừa bị đóng băng: mảnh băng bắn ra
+      g.save(); g.globalAlpha = 1 - p / 0.5; g.fillStyle = "#cdf2ff"; g.strokeStyle = VIEN; g.lineWidth = 2;
+      for (let k = 0; k < 6; k++) { const a = k * 1.05, r = 30 + p * 120; g.beginPath(); g.arc(x + Math.cos(a) * r, y - 60 + Math.sin(a) * r * 0.6, 6, 0, Math.PI * 2); g.fill(); g.stroke(); }
+      g.restore();
+    } else if (h.loai === "dong-hang" && p < 1) {
+      // trùm Cảng Băng: sóng băng quét ngang hàng, gai băng nhọn trồi
+      const len = p < 0.25 ? p / 0.25 : 1;
+      g.save(); g.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4;
+      for (let c = 0; c < 3; c++) gaiBang(g, xO(c + 0.5), y, len);
+      g.restore();
+    } else if (h.loai === "bang-vang" && p < 0.8) {
+      // trùm Cảng Băng chém: mảnh băng văng sang ô trên và dưới
+      g.save(); g.globalAlpha = 1 - p / 0.8; g.fillStyle = "#cdf2ff"; g.strokeStyle = VIEN; g.lineWidth = 3;
+      for (const dy of [-OH, 0, OH]) for (let k = -2; k <= 2; k++) {
+        const xx = x + k * 18, yy = y + dy - 20 - Math.sin(p * 4 + k) * 30 * (1 - p);
+        g.beginPath(); g.moveTo(xx, yy - 9); g.lineTo(xx + 6, yy); g.lineTo(xx, yy + 9); g.lineTo(xx - 6, yy); g.closePath(); g.fill(); g.stroke();
+      }
+      g.restore();
     } else if (h.loai === "bom" && p < 0.7) {
       // Thợ Mỏ Bom nổ: quầng cam phủ ô trúng và 8 ô quanh
       const q = p / 0.7;
@@ -333,6 +372,30 @@ function veBaoGai(g, s) {
     const con = k.den - s.t, a = 0.18 + 0.14 * Math.abs(Math.sin(s.t * 10));
     g.fillStyle = `rgba(200,40,40,${a})`; g.fillRect(xO(k.cot) + 4, LY + 4, OW - 8, OH * R - 8);
     for (let r = 0; r < R; r++) gaiMoc(g, xO(k.cot + 0.5), chanY(r) + 4, 0.18 + 0.1 * (1 - con));
+  }
+}
+// bông tuyết sáu cánh (nét đã đặt strokeStyle sẵn)
+function bongTuyet(g, x, y, r, a) {
+  g.beginPath();
+  for (let k = 0; k < 3; k++) { const c = a + (k * Math.PI) / 3; g.moveTo(x - Math.cos(c) * r, y - Math.sin(c) * r); g.lineTo(x + Math.cos(c) * r, y + Math.sin(c) * r); }
+  g.stroke();
+}
+// một cụm gai băng trồi lên (len 0–1)
+function gaiBang(g, x, y, len) {
+  g.fillStyle = "#bfeaff"; g.strokeStyle = VIEN; g.lineWidth = 4; g.lineJoin = "round";
+  for (const [dx, h] of [[-38, 50], [-14, 86], [10, 70], [34, 54]]) {
+    const hh = h * len;
+    g.beginPath(); g.moveTo(x + dx - 13, y); g.lineTo(x + dx - 2, y - hh); g.lineTo(x + dx + 13, y); g.closePath(); g.fill(); g.stroke();
+  }
+  g.fillStyle = "rgba(255,255,255,0.7)";
+  for (const [dx, h] of [[-14, 86], [10, 70]]) { g.beginPath(); g.moveTo(x + dx - 4, y - 8); g.lineTo(x + dx - 2, y - h * len + 10); g.lineTo(x + dx + 2, y - 8); g.closePath(); g.fill(); }
+}
+// báo trước băng trùm vùng 5: hàng nhấp nháy xanh băng, mầm gai băng nhú
+function veBaoBang(g, s) {
+  for (const k of s.dongHang) {
+    const top = LY + k.hang * OH, con = k.den - s.t;
+    g.fillStyle = `rgba(150,220,255,${0.18 + 0.16 * Math.abs(Math.sin(s.t * 10))})`; g.fillRect(LX + 4, top + 4, OW * 3 - 8, OH - 8);
+    for (let c = 0; c < 3; c++) gaiBang(g, xO(c + 0.5), chanY(k.hang) + 4, 0.15 + 0.1 * (1 - con / 1.6));
   }
 }
 // dung nham trùm vùng 4: lúc báo trước thì hàng nhấp nháy cam, đổ xuống thì thành vũng sôi trên 3 cột của ta
@@ -479,6 +542,15 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
     if (t < (u.docDen || -9)) { g.save(); g.globalAlpha = 0.7; veHinh(g, IC, "may-doc", x, y - cao * 0.3, 0.3); g.restore(); } // dính độc
     if (t < (u.chayDen || -9)) { g.save(); g.globalAlpha = 0.85; veHinh(g, IC, "cau-lua", x + 18 + Math.sin(t * 9) * 3, y - 10, 0.3); g.restore(); } // bị cháy
     if (t < (u.nguDen || -9)) veHinh(g, IC, "ngu-zzz", x + 30, y - cao + 10 - (t % 1) * 10, 0.34); // Ếch Sương ngủ bù
+    if (t < (u.dongDen || -9)) {
+      // bị đóng băng: khối băng trong suốt bọc người
+      const w = 96, hh = Math.min(cao + 16, 190), sap = u.dongDen - t < 0.4 ? 0.5 + 0.5 * Math.abs(Math.sin(t * 30)) : 1;
+      g.save(); g.globalAlpha = 0.5 * sap; g.fillStyle = "#bfeaff"; g.strokeStyle = "#e8f8ff"; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(x - w / 2, y + 4); g.lineTo(x - w / 2 + 6, y - hh + 14); g.lineTo(x - 10, y - hh); g.lineTo(x + w / 2 - 4, y - hh + 20); g.lineTo(x + w / 2, y + 4); g.closePath(); g.fill(); g.stroke();
+      g.globalAlpha = 0.7 * sap; g.strokeStyle = "#ffffff"; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x - w / 2 + 14, y - hh + 30); g.lineTo(x - w / 2 + 22, y - 30); g.stroke();
+      g.restore();
+    }
     if (u.khien > 0 && t < u.khienDen) { g.save(); g.globalAlpha = 0.55; veHinh(g, IC, "khien-bong", x, y + 8, cao / 150); g.restore(); }
     if (t < u.lucDen) chu1(g, "▲", x + 40, y - cao + 30 + Math.sin(t * 6) * 4, 26, "#f2a030", "center");
     return;
@@ -547,6 +619,7 @@ export default {
     veO(g, t);
     veBaoGai(g, s);
     veDungNham(g, s);
+    veBaoBang(g, s);
     veTren(g, t);
     veDuoi(g, t);
   },

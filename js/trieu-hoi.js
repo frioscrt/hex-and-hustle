@@ -26,6 +26,7 @@ export const BANNER_VUNG = {
   "vung-2": { noiBat: "thuy-than", tiLe: 0.5 },
   "vung-3": { noiBat: "hoang-hau-tro", tiLe: 0.5 },
   "vung-4": { noiBat: "bong-khong-ten", tiLe: 0.5 },
+  "vung-5": { noiBat: "thien-su", tiLe: 0.5 },
 };
 export const BANNER_THUONG = "khai-truong";
 // banner vùng đang mở: vùng chiếm gần nhất (theo thứ tự trong VUNG_TRAN) có banner. Chưa chiếm vùng nào thì null.

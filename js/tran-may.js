@@ -44,7 +44,8 @@ export function taoTran(tran, hat, tui = {}, nv = {}) {
     pt: { mau: ptc.mau, mauMax: ptc.mau, hoi: 1.2, phep: -9, dau: -9, nem: -9 },
     tui: { ...tui }, daNem: {}, choNem: 0, sk: {}, // sk[id] = lúc dùng lại được
     bayLo: [], // lọ đang bay: { loai, hang, cot, den }
-    no: 0, nhai: [], gaiDam: [], dungNham: [], // dungNham = dung nham trùm vùng 4: { hang, den, het, cong, he, tu, sau, bat } // gaiDam = gai trùm vùng 3 sắp trồi: { cot, den, cong, he, tu } // no = xu Dơi Nợ đòi được trong trận; nhai = skill Bóng Không Tên sắp nhại: { id, bong, den, cot }
+    no: 0, nhai: [], gaiDam: [], dungNham: [], dongHang: [], // dongHang = băng trùm vùng 5 sắp đóng: { hang, den, giay, cong, he, tu }
+    // dungNham = dung nham trùm vùng 4: { hang, den, het, cong, he, tu, sau, bat } // gaiDam = gai trùm vùng 3 sắp trồi: { cot, den, cong, he, tu } // no = xu Dơi Nợ đòi được trong trận; nhai = skill Bóng Không Tên sắp nhại: { id, bong, den, cot }
   };
 }
 
@@ -78,7 +79,7 @@ export function datQuan(s, loai, hang, cot) {
   const q = chiSoQuan(s, loai);
   s.diem -= giaQuan(s, loai);
   if (s.pha === "danh") s.the[loai] = s.t + DIEM.choThe;
-  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, m: q, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, dat: s.t, luc: 1, lucDen: -9, khien: 0, khienDen: -9, nguDen: -9, nguCho: 0, doc: 0, docDen: -9, docSau: 0, chay: 0, chayDen: -9, chaySau: 0 });
+  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, m: q, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, dat: s.t, luc: 1, lucDen: -9, khien: 0, khienDen: -9, nguDen: -9, nguCho: 0, doc: 0, docDen: -9, docSau: 0, chay: 0, chayDen: -9, chaySau: 0, dongDen: -9, dongMien: -9 });
   if (s.pha === "xep") s.diem = diemXep(s);
   return true;
 }
@@ -183,6 +184,17 @@ function chayQuan(s, q, chay, giay) {
   if (!dang) q.chaySau = s.t + 1;
   q.chayDen = Math.max(q.chayDen, s.t + giay);
 }
+// quân ta bị đóng băng: đứng im, không đánh tới dongDen; tan xong được miễn `mien` giây (Thủy Binh Băng)
+function dongQuan(s, q, giay, mien = 0) {
+  if (q.chet || s.t < q.dongMien) return;
+  q.dongDen = Math.max(q.dongDen, s.t + giay); q.dongMien = q.dongDen + mien; q.hoi = Math.max(q.hoi, 0.3);
+  s.hieu.push({ loai: "dong", hang: q.hang, x: q.cot + 0.5, luc: s.t });
+}
+// Thủy Binh Băng: quân ta đánh gần trúng nó thì bị đóng băng
+function bangPhan(s, q, d) {
+  const bp = DICH[d.loai].bangPhan;
+  if (bp && !q.chet) dongQuan(s, q, bp.giay, bp.mien);
+}
 // Thợ Mỏ Bom chạm là nổ: người trước mặt mất trọn, quân ở 8 ô quanh mất nửa; không có quân thì nổ vào phù thủy
 function noBom(s, d, q, b) {
   if (q) {
@@ -222,13 +234,14 @@ function hoTro(s, q, m) {
   } else if (c.quanh) ds = thuong.filter(ke).map((b) => [b, m.hoi * c.quanh]);
   else { const y = yeuNhat(thuong.filter(ke)); if (y) ds = [[y, m.hoi]]; }
   let lam = ds.length > 0;
-  // gỡ sương chậm, độc và cháy: Ma Chổi cho quân ô kề, Thiên Sứ cho cả đội
+  // gỡ sương chậm, độc, cháy và băng: Ma Chổi cho quân ô kề, Thiên Sứ cho cả đội
   if (q.loai === "ma-choi" || q.loai === "thien-su") {
     for (const b of s.quan) {
       if (b.chet || !(q.loai === "thien-su" || ke(b))) continue;
       if (s.t < (b.chamDen || -9)) { b.chamDen = -9; lam = true; }
       if (s.t < b.docDen) { b.docDen = -9; lam = true; }
       if (s.t < b.chayDen) { b.chayDen = -9; lam = true; }
+      if (s.t < b.dongDen) { b.dongDen = -9; lam = true; }
     }
   }
   // Ma Chổi quét bay đạn địch quanh mình
@@ -281,13 +294,22 @@ function buoc(s) {
     }
   }
   s.dungNham = s.dungNham.filter((k) => !(k.bat && s.t >= k.het));
+  // băng trùm vùng 5: báo trước xong thì đóng băng cả hàng (trùm phải còn sống)
+  for (const k of s.dongHang) {
+    if (k.xong || s.t < k.den) continue;
+    k.xong = true;
+    if (!s.dich.some((d) => d.id === k.tu && !d.chet)) continue;
+    for (const q of s.quan) if (!q.chet && q.hang === k.hang) { trung(s, q, k.cong, k.he, true); dongQuan(s, q, k.giay); }
+    s.hieu.push({ loai: "dong-hang", hang: k.hang, x: 1.5, luc: s.t });
+  }
+  s.dongHang = s.dongHang.filter((k) => !k.xong);
   // Bóng Không Tên nhại skill phù thủy
   for (const n of s.nhai) if (!n.xong && s.t >= n.den) { n.xong = true; nhaiSkill(s, n); }
   s.nhai = s.nhai.filter((n) => !n.xong);
   // địch ra sân
   while (s.iLich < s.lich.length && s.lich[s.iLich].t <= s.t) {
     const l = s.lich[s.iLich++], m = DICH[l.loai];
-    s.dich.push({ id: ++s.soId, loai: l.loai, hang: l.hang, x: X_RA, he: l.he, mau: m.mau, mauMax: m.mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true, nguDen: -9, quenDen: -9, tocDen: -9, troiDen: -9, docDen: -9, docSau: 0, doc: 0, hoiCho: 1, chay: 0, chayDen: -9, chaySau: 0, bangDen: -9, yeu: 1, yeuDen: -9, gaiCho: m.gaiDam ? m.gaiDam.nhip * 0.6 : 0, nhamCho: m.dungNham ? m.dungNham.nhip * 0.6 : 0, dien: false });
+    s.dich.push({ id: ++s.soId, loai: l.loai, hang: l.hang, x: X_RA, he: l.he, mau: m.mau, mauMax: m.mau, hoi: m.nhip * 0.5, danh: -9, dau: -9, chet: false, di: true, nguDen: -9, quenDen: -9, tocDen: -9, troiDen: -9, docDen: -9, docSau: 0, doc: 0, hoiCho: 1, chay: 0, chayDen: -9, chaySau: 0, bangDen: -9, yeu: 1, yeuDen: -9, gaiCho: m.gaiDam ? m.gaiDam.nhip * 0.6 : 0, nhamCho: m.dungNham ? m.dungNham.nhip * 0.6 : 0, dongCho: m.dongHang ? m.dongHang.nhip * 0.6 : 0, dien: false });
   }
   // quân ta
   for (const q of s.quan) {
@@ -297,6 +319,7 @@ function buoc(s) {
     if (s.t < q.chayDen && s.t >= q.chaySau) { q.chaySau += 1; trung(s, q, q.chay, "lua", true); if (q.chet) continue; } // bị cháy
     if (q.loai === "re-co-thu") q.mau = Math.min(q.mauMax, q.mau + CHIEU["re-co-thu"].tuHoi * dt); // rễ hút nước, tự hồi
     if (s.t < q.nguDen) continue; // Ếch Sương đang ngủ bù
+    if (s.t < q.dongDen) continue; // bị đóng băng
     q.hoi -= s.t < (q.chamDen || -9) ? dt / q.cham : dt; // dính sương: đánh chậm
     if (q.hoi > 0) continue;
     if (m.vai === "chan") {
@@ -308,6 +331,7 @@ function buoc(s) {
         // Lính Giáp Gai: đánh gần thì bị gai đâm lại
         const gai = DICH[d.loai].gai;
         if (gai) { trung(s, q, cong * gai, d.he, true); s.hieu.push({ loai: "gai", hang: q.hang, x: q.cot + 0.85, luc: s.t }); }
+        bangPhan(s, q, d);
         if (q.chet) continue;
         if (q.loai === "re-co-thu") {
           // rễ lan sang hai hàng kề: nửa sát thương + trói chân
@@ -328,7 +352,7 @@ function buoc(s) {
       const ds = s.dich.filter((d) => !d.chet && Math.abs(d.hang - q.hang) <= 1 && d.x > x0 && d.x - x0 <= m.tam && d.x < COT + 0.1);
       if (ds.length) {
         const cong = m.cong * (s.t < q.lucDen ? q.luc : 1);
-        for (const d of ds) { trung(s, d, cong, q.he, false); dinhChieu(s, d, q.loai); }
+        for (const d of ds) { trung(s, d, cong, q.he, false); dinhChieu(s, d, q.loai); if (d.x - x0 <= 1.05) bangPhan(s, q, d); }
         s.hieu.push({ loai: "vung", tu: q.loai, hang: q.hang, x: x0 + m.tam / 2, tam: m.tam, he: q.he, luc: s.t });
         q.hoi = m.nhip; q.danh = s.t;
       }
@@ -371,6 +395,15 @@ function buoc(s) {
         if (hang >= 0) { s.dungNham.push({ hang, den: s.t + dn.bao, het: s.t + dn.bao + dn.giay, cong: dn.cong, he: d.he, tu: d.id }); d.danh = s.t; }
       }
     }
+    // trùm Cảng Băng: hẹn đóng băng hàng quân ta đông nhất
+    if (m.dongHang) {
+      d.dongCho -= dt * bang;
+      if (d.dongCho <= 0) {
+        const dh = m.dongHang, hang = hangDong(s);
+        d.dongCho = dh.nhip;
+        if (hang >= 0) { s.dongHang.push({ hang, den: s.t + dh.bao, giay: dh.giay, cong: dh.cong, he: d.he, tu: d.id }); d.danh = s.t; }
+      }
+    }
     // y sĩ: tự hồi máu cho đồng đội gần nhất đang mất máu, không cần đứng lại
     if (m.hoi) {
       d.hoiCho -= dt;
@@ -397,8 +430,17 @@ function buoc(s) {
     const cong = m.cong * (s.t < d.yeuDen ? d.yeu : 1) * (dien ? dien.cong : 1); // ăn năn (Nến Thánh): đánh yếu đi
     // mọc tóc che mắt: có thể đánh trượt
     if (s.t < d.tocDen && s.r() < THUOC_TRAN["moc-toc"].truot) { s.hieu.push({ loai: "truot", hang: d.hang, x: d.x, luc: s.t }); continue; }
-    if (m.tam) {
-      s.dan.push({ loai: m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay });
+    if (m.baoTuyet) {
+      // Pháp Sư Bão Tuyết: bão tuyết quanh nó, trúng mọi quân ta ở 3 hàng trong tầm, làm chậm
+      const bt = m.baoTuyet;
+      for (const b of s.quan) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && d.x - (b.cot + 0.5) <= m.tam) {
+        trung(s, b, cong, d.he, true);
+        if (!b.chet) { b.cham = bt.cham; b.chamDen = s.t + bt.giay; }
+      }
+      if (toiPT) trungPT(s, cong);
+      s.hieu.push({ loai: "bao-tuyet", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, luc: s.t });
+    } else if (m.tam) {
+      s.dan.push({ loai: m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : "sach-bay", phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}) });
     } else if (q) {
       trung(s, q, cong, d.he, true);
       // Không Đầu phản đòn lịch sự
@@ -431,13 +473,16 @@ function buoc(s) {
       if (d) { trung(s, d, b.cong, b.he, false); b.het = true; trungDan(s, b, d); }
       else if (b.x > COT + 0.5) b.het = true;
     } else {
-      const q = s.quan.filter((q) => !q.chet && q.hang === b.hang && q.cot + 0.5 >= b.x - 0.2 && q.cot + 0.5 < b.x + 0.6).sort((a, c) => c.cot - a.cot)[0];
+      const q = s.quan.filter((q) => !q.chet && q.hang === b.hang && q.cot + 0.5 >= b.x - 0.2 && q.cot + 0.5 < b.x + 0.6 && !(b.trungId && b.trungId.includes(q.id))).sort((a, c) => c.cot - a.cot)[0];
       if (q) {
-        trung(s, q, b.cong, b.he, true); b.het = true;
+        trung(s, q, b.cong, b.he, true);
+        // lao xuyên (Lính Lao Móc): bay tiếp, trúng người sau yếu hơn
+        if (b.xuyen > 1) { b.xuyen--; b.trungId.push(q.id); b.cong *= b.sau; } else b.het = true;
         if (b.cham && !q.chet) { q.cham = b.cham; q.chamDen = s.t + b.chamGiay; }
         if (b.doc) docQuan(s, q, b.doc, b.docGiay);
         if (b.chay) chayQuan(s, q, b.chay, b.chayGiay);
       }
+      else if (b.trungId?.length && b.x <= 0) b.het = true; // lao đã xuyên qua quân ta thì cắm xuống ván, không tới phù thủy
       else if (b.x <= X_PT) { trungPT(s, b.cong); b.het = true; }
     }
   }
