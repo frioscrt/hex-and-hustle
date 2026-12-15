@@ -88,6 +88,12 @@ BANG_TO = {
                    the={"linh-gai-the": (8, 8, 232, 202), "cung-doc-the": (8, 240, 232, 417), "thay-bao-tu-the": (8, 455, 232, 625), "lam-chu-the": (8, 668, 232, 931)},
                    o=[f"{q}-{d}" for q in ["linh-gai", "cung-doc", "thay-bao-tu", "lam-chu"] for d in ["di1", "di2", "danh", "dau", "nga"]],
                    nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["linh-gai", "cung-doc", "thay-bao-tu", "lam-chu"]]),
+    # tờ U (Đợt 4 phiên 2): địch hệ Lửa vùng 4, nhìn sang trái nên không lật; xoá nhãn tên dưới chân dung như tờ S
+    "dich-4": dict(nguon="dot-4/to-u-dich-vung-4.png", ra="dich", giu_lo=True, lo_nho=150, sat_chu=55, no=3,
+                   tach=[(0, 209, 240, 244), (0, 443, 240, 473), (0, 673, 240, 704), (0, 957, 240, 988)],
+                   the={"linh-lo-ren-the": (8, 8, 236, 209), "tho-mo-bom-the": (8, 250, 236, 444), "phap-su-than-the": (8, 484, 236, 674), "quan-doc-the": (8, 716, 236, 956)},
+                   o=[f"{q}-{d}" for q in ["linh-lo-ren", "tho-mo-bom", "phap-su-than", "quan-doc"] for d in ["di1", "di2", "danh", "dau", "nga"]],
+                   nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["linh-lo-ren", "tho-mo-bom", "phap-su-than", "quan-doc"]]),
     "tran-icon": dict(nguon="dot-2/to-l-icon.png", ra="tran-icon", gop_dong=True, giu_lo=True, lo_nho=150,
                       the={"vo-lo1": (612, 790, 754, 914, True), "vo-lo2": (783, 795, 926, 914, True), "bo-mui-ten": (755, 835, 782, 890, True)},
                       bo={"bo-vo-lo", "bo-mui-ten"}, chi_than={"trung-don"}, bo_nhan=[(201, 876)],  # vệt bay của sách
@@ -402,7 +408,7 @@ def _dat_theo_neo(img, mt, R=200):
 CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png", 82),
         "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100),
         "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua"),
-        "tran-rung": ("8-san-tran-rung.png", "vua")}
+        "tran-rung": ("8-san-tran-rung.png", "vua"), "tran-mo": ("9-san-tran-mo.png", "vua")}
 
 
 def cat_canh(ten):
