@@ -9,7 +9,6 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
   2. ✅ **3.2 Chiêu riêng từng thuộc hạ** (PR nháp, xem Bàn giao gần nhất) (Dơi Nợ đòi nợ ra xu, Buôn Rắn giảm điểm triệu hồi, Thủy Thần/Thiên Sứ hồi cả đội, Bóng Không Tên nhại đòn phù thủy, Không Đầu phản đòn, Cô Băng làm chậm…) + hiệu ứng đòn riêng.
   3. ✅ **3.3 Lên sao bằng mảnh + thuộc hạ lên cấp + Thuốc Kinh Nghiệm + mở Giảm Giá Summon** (PR nháp, xem Bàn giao gần nhất).
   4. **3.4 Banner giới hạn theo vùng** (SSR nổi bật tăng tỉ lệ) + hoạt cảnh triệu hồi (dùng vòng, cột sáng, lưng thẻ, khung tờ Q).
-- [ ] 15/12 · Clair duyệt số nháp Đợt 3.3 (`js/th-du-lieu.js`): mảnh lên sao R 10/20/40/60, SR 20/40/80/120, SSR 40/80/160/240; quân có sẵn lên sao bằng Đá 60/120/240/400; mỗi sao +15% máu, công/hồi; cấp tối đa theo sao 10/15/20/25/30; EXP lên cấp 30 + 20×(cấp−1), mỗi cấp +3%; EXP trận = xu thưởng (thua 3); Thuốc Kinh Nghiệm +60 EXP, công thức Sen 40 / Nấm 40 / Cỏ 20, giá 80 xu. Tên tiếng Anh "Experience Elixir".
 - [ ] 15/12 · Clair duyệt số nháp Đợt 3.2: tên + số 14 chiêu trong `CHIEU` (`js/tran-du-lieu.js`), mô tả `chieu.*`/`chieu-mo.*` trong `js/chu.js`.
 
 - [ ] 14/12 · **ĐỢT 2, ĐÁNH CHIẾM (kế hoạch, chờ Clair chốt câu hỏi ở mục dưới).** Tài liệu thiết kế chép ở `thiet-ke/tai-lieu-thiet-ke.md` (mục "Trận đánh chiếm", "Thuộc hạ", "Bản đồ vùng chiếm"). Prompt hình ở `thiet-ke/prompt-dot-2.md` (tờ H quân ta, I địch vùng 1, L icon, J địch vùng 2, K sân trận đầm). Chia 4 phiên:
@@ -77,6 +76,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - 12/12 · Đi lại 4 hướng kiểu top-down · Clair chọn cảnh tĩnh, bấm đồ vật.
 
 ## Đã xong
+
+- [x] 15/12 11h · Clair duyệt ("ok rồi") số nháp Đợt 3.3 (`js/th-du-lieu.js`): mảnh lên sao R 10/20/40/60, SR 20/40/80/120, SSR 40/80/160/240; quân có sẵn lên sao bằng Đá 60/120/240/400; mỗi sao +15% máu, công/hồi; cấp tối đa theo sao 10/15/20/25/30; EXP lên cấp 30 + 20×(cấp−1), mỗi cấp +3%; EXP trận = xu thưởng (thua 3); Thuốc Kinh Nghiệm +60 EXP, công thức Sen 40 / Nấm 40 / Cỏ 20, giá 80 xu. Tên tiếng Anh "Experience Elixir". Giữ nguyên.
 
 - [x] 15/12 9h · Clair "duyệt": giữ nguyên số nháp Đợt 3.1 (giá gọi 100/900 Đá, tỉ lệ 3/22/75, bảo hiểm 60, mảnh 5/10/20, quà 900 Đá, Đá đánh lại 1/5, chỉ số 14 thuộc hạ, tên banner, câu cửa miệng). PR #12 đã gộp.
 
