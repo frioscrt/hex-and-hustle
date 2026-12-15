@@ -12,7 +12,7 @@ import * as TM from "../tran-may.js";
 import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc, tranVoTan, thangVoTan, tangVoTan } from "../chiem.js";
 import { tranNoiLoan, depLoan, dangNoiLoan } from "../noi-loan.js";
 import { moThoai, moKetTruyen } from "../truyen.js";
-import { tranBan, thangBan, thanhDanh } from "../thanh-ban.js";
+import { tranBan, thangBan, thanhDanh, maKetQua } from "../thanh-ban.js";
 import { taiPhuThuy } from "../phu-thuy.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
 import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
@@ -106,6 +106,7 @@ function veLinh(g, s, u, laQuan) {
   const st = s.t;
   const x = laQuan ? xO(u.cot + 0.5) : xO(u.x), y = chanY(u.hang);
   const loai = u.loai, md = laQuan ? null : DICH[loai];
+  if (!laQuan && !md) return; // địch thành bạn mà bảng Thành bạn bè vừa đăng ký lại sang thành khác: khung sau vẽ lại
   const lq = laQuan ? loai : md.quan; // loại thuộc hạ để lấy hình (phe ta, hoặc thuộc hạ thành bạn)
   const lat = !laQuan && !!(md.quan || md.pt);
   const co = md?.pt ? 1 : lq ? coQuan(lq) : coDich(loai), nhom = md?.pt ? "phu-thuy/" + md.pt : lq ? Q : D;
@@ -275,6 +276,12 @@ function veHieu1(g, s, h, p, x, y) {
     } else if (h.loai === "no" && p < 0.9) {
       // Dơi Nợ đòi được nợ: +xu vàng bay lên
       g.save(); g.globalAlpha = 1 - p / 0.9; chu1(g, chu("tran.no-xu").replace("{n}", CHIEU["doi-no"].xu), x, y - 130 - p * 40, 24, VANG, "center"); g.restore();
+    } else if (h.loai === "no-mat" && p < 0.9) {
+      // Dơi Nợ thành bạn đòi mất điểm triệu hồi
+      g.save(); g.globalAlpha = 1 - p / 0.9; chu1(g, chu("tran.no-mat"), x, y - 130 - p * 40, 24, "#ff9a8a", "center"); g.restore();
+    } else if (h.loai === "pt-sk" && p < 1.3) {
+      // phù thủy trùm thành bạn hô tên skill
+      g.save(); g.globalAlpha = Math.min(1, (1.3 - p) * 2); chu1(g, chu("sk." + h.sk) + "!", x, y - 230 - p * 15, 28, "#e0b0ff", "center"); g.restore();
     } else if (h.loai === "ngu-bu" && p < 1) {
       g.save(); g.globalAlpha = 1 - p; chu1(g, chu("tran.ngu-bu"), x, y - 140 - p * 20, 22, "#bfe8ee", "center"); g.restore();
     } else if (h.loai === "hoi-sinh" && p < 1.2) {
@@ -289,6 +296,7 @@ function veHieu1(g, s, h, p, x, y) {
     } else if (h.loai === "re" && p < 0.6) {
       // Rễ Cổ Thụ: rễ trồi lên ở 3 hàng trước mặt
       g.save(); g.globalAlpha = 1 - p / 0.6; g.strokeStyle = "#6b4a24"; g.lineWidth = 9; g.lineCap = "round";
+      if (h.lat) { g.translate(2 * x, 0); g.scale(-1, 1); } // rễ của thành bạn mọc sang trái
       for (let k = -1; k <= 1; k++) {
         if (h.hang + k < 0 || h.hang + k >= R) continue;
         const yy = chanY(h.hang + k) - 4;
@@ -313,11 +321,12 @@ function veHieu1(g, s, h, p, x, y) {
       g.restore();
     } else if ((h.loai === "ht-thuy-than" || h.loai === "ht-thien-su") && p < 0.9) {
       // hồi cả đội: Thủy Thần mưa giọt nước, Thiên Sứ ánh vàng phủ 3 cột quân ta
-      const nuoc = h.loai === "ht-thuy-than", q = p / 0.9;
+      // (phía địch thành bạn: phủ 6 cột bên phải)
+      const nuoc = h.loai === "ht-thuy-than", q = p / 0.9, x0 = h.dich ? xO(3) : LX, w = (h.dich ? 6 : 3) * OW;
       g.save(); g.globalAlpha = 0.35 * (1 - q); g.fillStyle = nuoc ? "#7fd8f0" : "#ffe9a0";
-      g.fillRect(LX, LY, 3 * OW, R * OH); g.restore();
+      g.fillRect(x0, LY, w, R * OH); g.restore();
       g.save(); g.globalAlpha = 1 - q; g.fillStyle = nuoc ? "#a8ecff" : "#fff2c0"; g.strokeStyle = VIEN; g.lineWidth = 2;
-      for (let k = 0; k < 12; k++) { const xx = LX + ((k * 97) % (3 * OW)), yy = LY + ((k * 61) % (R * OH)) + q * 60; g.beginPath(); g.arc(xx, yy, nuoc ? 6 : 4, 0, Math.PI * 2); g.fill(); g.stroke(); }
+      for (let k = 0; k < 12; k++) { const xx = x0 + ((k * 97) % w), yy = LY + ((k * 61) % (R * OH)) + q * 60; g.beginPath(); g.arc(xx, yy, nuoc ? 6 : 4, 0, Math.PI * 2); g.fill(); g.stroke(); }
       g.restore();
     } else if (h.loai === "nhai" && p < 0.6) {
       g.save(); g.globalAlpha = 1 - p / 0.6; chu1(g, chu("tran.nhai"), x, y - 150 - p * 20, 22, "#c8a0ff", "center"); g.restore();
@@ -495,6 +504,18 @@ function veBaoBang(g, s) {
     for (let c = 0; c < 3; c++) gaiBang(g, xO(c + 0.5), chanY(k.hang) + 4, 0.15 + 0.1 * (1 - con / 1.6));
   }
 }
+// phù thủy trùm thành bạn sắp giáng skill: ô 3×3 nhấp nháy màu skill + icon skill lơ lửng
+function veBaoSkDich(g, s) {
+  for (const k of s.skDich) {
+    if (s.t < k.den - 2) continue;
+    const mau = { "mua-lua": "255,110,40", "xieng-gai": "110,170,60", "hut-mau": "190,80,230" }[k.id];
+    const c0 = Math.max(0, k.cot - 1), c1 = Math.min(C - 1, k.cot + 1), r0 = Math.max(0, k.hang - 1), r1 = Math.min(R - 1, k.hang + 1);
+    g.fillStyle = `rgba(${mau},${0.16 + 0.16 * Math.abs(Math.sin(s.t * 10))})`;
+    g.fillRect(xO(c0) + 4, LY + r0 * OH + 4, (c1 - c0 + 1) * OW - 8, (r1 - r0 + 1) * OH - 8);
+    g.save(); g.globalAlpha = 0.85; if (k.nhai) g.filter = "brightness(0.55) saturate(1.6) hue-rotate(230deg)";
+    veHinh(g, IC, "sk-" + k.id, xO(k.cot + 0.5), LY + k.hang * OH + OH * 0.5 + Math.sin(s.t * 6) * 6, 0.32); g.restore();
+  }
+}
 // dung nham trùm vùng 4: lúc báo trước thì hàng nhấp nháy cam, đổ xuống thì thành vũng sôi trên 3 cột của ta
 function veDungNham(g, s) {
   for (const k of s.dungNham) {
@@ -650,6 +671,14 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
     }
     if (u.khien > 0 && t < u.khienDen) { g.save(); g.globalAlpha = 0.55; veHinh(g, IC, "khien-bong", x, y + 8, cao / 150); g.restore(); }
     if (t < u.lucDen) chu1(g, "▲", x + 40, y - cao + 30 + Math.sin(t * 6) * 4, 26, "#f2a030", "center");
+    if (t < (u.yeuDen || -9)) chu1(g, "▼", x + 40, y - cao + 20 + Math.sin(t * 6) * 3, 24, "#f2e6a0", "center"); // Nến Thánh thành bạn: ăn năn
+    if (t < (u.xiengDen || -9)) {
+      // Xiềng Gai của phù thủy trùm: dây gai quấn người
+      g.strokeStyle = "#3e5a24"; g.lineWidth = 6;
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x, y - 14 - k * cao * 0.22, 40, 12, 0, 0, Math.PI * 2); g.stroke(); }
+      g.strokeStyle = "#8ab04a"; g.lineWidth = 2;
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x, y - 14 - k * cao * 0.22, 40, 12, 0, 0, Math.PI * 2); g.stroke(); }
+    }
     return;
   }
   if (u.khien > 0 && t < u.khienDen) {
@@ -696,6 +725,8 @@ export default {
     ctx = c;
     if (!cur?.s || cur.s.pha !== "xep") nap(cur?.vung, cur?.i);
     else {
+      // thành bạn: bảng Thành bạn bè có thể vừa đăng ký địch theo thành khác, đăng ký lại theo thành đang đánh
+      if (cur.vung === "ban" && thanhDanh()) tranBan(thanhDanh());
       // đang xếp quân dở: cập nhật phù thủy (có thể vừa nâng đồ / lên cấp)
       const s = cur.s, p = ptTran();
       // đội hình có thể vừa đổi ở bảng Thuộc hạ: gỡ quân không còn trong đội
@@ -724,6 +755,7 @@ export default {
     veBaoGai(g, s);
     veDungNham(g, s);
     veBaoBang(g, s);
+    veBaoSkDich(g, s);
     veTren(g, t);
     veDuoi(g, t);
   },
@@ -811,14 +843,16 @@ function ketThuc() {
     kq.th = knQuan(s, kq.kn);
     cur.chiem = kq.chiemVung; // chiếm vùng: sau bảng kết quả là thoại kết chương
     ctx?.capNhat();
-    moKetQua({ thang: true, sao, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem }, sauKetQua);
+    moKetQua({ thang: true, sao, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem, maKQ: maKQ(s) }, sauKetQua);
   } else {
     const kq = thua(s.no);
     kq.th = knQuan(s, CAP_TH.thua);
     ctx?.capNhat();
-    moKetQua({ thang: false, hetGio: s.hetGio, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem }, sauKetQua);
+    moKetQua({ thang: false, hetGio: s.hetGio, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem, maKQ: maKQ(s), noMat: s.noMat }, sauKetQua);
   }
 }
+// thành bạn (không phải thành mình): mã kết quả gửi lại cho chủ thành
+const maKQ = (s) => (cur.vung === "ban" && !s.tran.cuaTa ? maKetQua(s) : null);
 // KN cho mọi thuộc hạ đã ra sân trong trận (sống hay ngã đều được). Trả về { so, ds: loại đã ra, len: [{ id, len, cap }] }
 function knQuan(s, so) {
   const ds = [...new Set(s.quan.map((q) => q.loai))];

@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 14;
+export const PHIEN_BAN = 15;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -113,7 +113,10 @@ function nhaNoiLoan() {
 //   để bạn đánh (null = tự lấy đội hình). nha.ban = { thang: { <id thành bạn>: lực chiến cao nhất đã hạ }, so (số trận đã đánh thành bạn) }
 const idMoi = () => Array.from({ length: 8 }, () => "abcdefghijkmnpqrstuvwxyz23456789"[Math.floor(Math.random() * 32)]).join("");
 function thanhThu() { return { id: idMoi(), thu: { dot: null } }; }
-function nhaBan() { return { ban: { thang: {}, so: 0 } }; }
+function nhaBan() { return { ban: { thang: {}, so: 0, ...banSo() } }; }
+// Phần thêm ở phiên bản 15 (phiên 5.2): sổ giữ thành. nha.ban.nhat = [mã kết quả bạn gửi lại, mới nhất trước] (xem docKetQua trong
+// js/thanh-ban.js), giu = số lần bạn thua trước thành mình, biHa = số lần bạn hạ được thành mình.
+function banSo() { return { nhat: [], giu: 0, biHa: 0 }; }
 
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
@@ -163,6 +166,7 @@ const NANG_CAP = {
   },
   12: (v) => { Object.assign(v.nha, nhaNoiLoan()); v.phienBan = 13; return v; },
   13: (v) => { Object.assign(v.nha, nhaBan()); v.thanh = { ...thanhThu(), ...v.thanh }; v.phienBan = 14; return v; },
+  14: (v) => { v.nha.ban = { ...banSo(), ...v.nha.ban }; v.phienBan = 15; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

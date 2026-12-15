@@ -46,7 +46,7 @@ export function taoTran(tran, hat, tui = {}, nv = {}) {
     pt: { mau: ptc.mau, mauMax: ptc.mau, hoi: 1.2, phep: -9, dau: -9, nem: -9 },
     tui: { ...tui }, daNem: {}, choNem: 0, sk: {}, // sk[id] = lúc dùng lại được
     bayLo: [], // lọ đang bay: { loai, hang, cot, den }
-    no: 0, nhai: [], gaiDam: [], dungNham: [], dongHang: [], // dongHang = băng trùm vùng 5 sắp đóng: { hang, den, giay, cong, he, tu }
+    no: 0, nhai: [], skDich: [], noMat: 0, gaiDam: [], dungNham: [], dongHang: [], // dongHang = băng trùm vùng 5 sắp đóng: { hang, den, giay, cong, he, tu }
     // dungNham = dung nham trùm vùng 4: { hang, den, het, cong, he, tu, sau, bat } // gaiDam = gai trùm vùng 3 sắp trồi: { cot, den, cong, he, tu } // no = xu Dơi Nợ đòi được trong trận; nhai = skill Bóng Không Tên sắp nhại: { id, bong, den, cot }
   };
 }
@@ -56,11 +56,17 @@ export const dotHien = (s) => (s.iLich ? s.lich[s.iLich - 1].dot + 1 : 0);
 export const soQuanSong = (s) => s.quan.filter((q) => !q.chet).length;
 
 // Giá thẻ lúc này: Buôn Rắn đứng trên sân thì thuộc hạ khác rẻ hơn (ít nhất 1 điểm).
+// Thành bạn: Buôn Rắn phía địch đã vào sân thì mọi thẻ của ta đắt thêm `giam` điểm (hàng bên kia "tăng giá").
 const coBuonRan = (s, tru) => s.quan.some((q) => !q.chet && q.loai === "buon-ran" && q !== tru);
+export const coBuonRanDich = (s) => s.dich.some((d) => !d.chet && d.x < COT && DICH[d.loai]?.quan === "buon-ran");
 export function giaQuan(s, loai, tru = null) {
-  const g = QUAN[loai].gia;
-  return loai !== "buon-ran" && coBuonRan(s, tru) ? Math.max(1, g - CHIEU["buon-ran"].giam) : g;
+  const g = QUAN[loai].gia, them = coBuonRanDich(s) ? CHIEU["buon-ran"].giam : 0;
+  return (loai !== "buon-ran" && coBuonRan(s, tru) ? Math.max(1, g - CHIEU["buon-ran"].giam) : g) + them;
 }
+// chiêu riêng của địch là thuộc hạ thành bạn (null nếu không phải)
+const chieuDich = (d) => DICH[d.loai]?.quan || null;
+// sức đánh của quân ta lúc này: thuốc Tăng Lực, bị Nến Thánh phía địch giảng đạo thì yếu đi
+const congQ = (s, q, m) => m.cong * (s.t < q.lucDen ? q.luc : 1) * (s.t < (q.yeuDen || -9) ? q.yeu : 1);
 // Lúc xếp quân chưa hồi điểm: điểm còn = điểm đầu trừ giá hiện tại của mọi quân đã đặt (gỡ Buôn Rắn thì giá quân khác quay về giá gốc).
 const diemXep = (s, tru = null) => DIEM.dau - s.quan.filter((q) => q !== tru).reduce((a, q) => a + giaQuan(s, q.loai, tru), 0);
 
@@ -111,20 +117,45 @@ function trung(s, bi, cong, he, laQuan) {
   s.hieu.push({ loai: "trung", hang: bi.hang, x: laQuan ? bi.cot + 0.5 : bi.x, luc: s.t, so: sat, khac: heSo(he, bi.he) });
   if (bi.mau <= 0) {
     if (laQuan && hoiSinh(s, bi)) return;
+    if (!laQuan && hoiSinhDich(s, bi)) return;
     bi.mau = 0; bi.chet = true; bi.chetLuc = s.t;
     if (laQuan) s.soChet++;
     else if (DICH[bi.loai].noChet) noBaoTu(s, bi, DICH[bi.loai].noChet);
     return;
   }
-  // Ếch Sương: máu thấp thì ngủ bù, hồi máu
-  if (laQuan && bi.loai === "ech-suong") {
+  // Ếch Sương (cả Ếch Sương của thành bạn): máu thấp thì ngủ bù, hồi máu
+  if (laQuan ? bi.loai === "ech-suong" : chieuDich(bi) === "ech-suong") {
     const c = CHIEU["ech-suong"];
-    if (bi.mau < bi.mauMax * c.duoi && s.t >= bi.nguCho) {
+    if (bi.mau < bi.mauMax * c.duoi && s.t >= (bi.nguCho || 0)) {
       bi.nguDen = s.t + c.ngu; bi.nguCho = s.t + c.cho;
       bi.mau = Math.min(bi.mauMax, bi.mau + bi.mauMax * c.hoi);
-      s.hieu.push({ loai: "ngu-bu", hang: bi.hang, x: bi.cot + 0.5, luc: s.t });
+      s.hieu.push({ loai: "ngu-bu", hang: bi.hang, x: laQuan ? bi.cot + 0.5 : bi.x, luc: s.t });
     }
   }
+}
+// Thiên Sứ của thành bạn còn sống và chưa dùng: kéo đồng bọn vừa ngã đứng dậy
+function hoiSinhDich(s, bi) {
+  const ts = s.dich.find((d) => !d.chet && d !== bi && chieuDich(d) === "thien-su" && !d.daHS);
+  if (!ts) return false;
+  ts.daHS = true; ts.danh = s.t;
+  bi.mau = Math.round(bi.mauMax * CHIEU["thien-su"].hoiSinh);
+  s.hieu.push({ loai: "hoi-sinh", hang: bi.hang, x: bi.x, luc: s.t });
+  return true;
+}
+// quân ta đánh gần trúng địch: gai đâm lại (Lính Giáp Gai), Không Đầu của thành bạn phản đòn, Thủy Binh Băng đóng băng
+function danhGanTrung(s, q, d, cong, coGai = true) {
+  const gai = coGai && DICH[d.loai].gai;
+  if (gai) { trung(s, q, cong * gai, d.he, true); s.hieu.push({ loai: "gai", hang: q.hang, x: q.cot + 0.85, luc: s.t }); }
+  if (chieuDich(d) === "khong-dau" && !q.chet) { trung(s, q, cong * CHIEU["khong-dau"].phan, d.he, true); s.hieu.push({ loai: "phan", hang: d.hang, x: d.x - 0.4, luc: s.t }); }
+  bangPhan(s, q, d);
+}
+// quân ta dính chiêu của thuộc hạ thành bạn đánh trúng (Nấm Lùn độc, Nến Thánh ăn năn, Hoàng Hậu Tro cháy)
+function dinhChieuQuan(s, q, loai) {
+  const c = CHIEU[loai];
+  if (!c || q.chet) return;
+  if (loai === "nam-lun") docQuan(s, q, c.doc, c.giay);
+  else if (loai === "nen-thanh") { q.yeu = c.yeu; q.yeuDen = s.t + c.giay; }
+  else if (loai === "hoang-hau-tro") chayQuan(s, q, c.chay, c.giay);
 }
 // Thiên Sứ còn sống và chưa dùng: kéo quân vừa ngã đứng dậy
 function hoiSinh(s, bi) {
@@ -326,6 +357,9 @@ function buoc(s) {
   // Bóng Không Tên nhại skill phù thủy
   for (const n of s.nhai) if (!n.xong && s.t >= n.den) { n.xong = true; nhaiSkill(s, n); }
   s.nhai = s.nhai.filter((n) => !n.xong);
+  // phù thủy trùm thành bạn: skill báo trước xong thì giáng xuống (người thi phải còn sống)
+  for (const k of s.skDich) if (!k.xong && s.t >= k.den) { k.xong = true; apSkillDich(s, k); }
+  s.skDich = s.skDich.filter((k) => !k.xong);
   // địch ra sân
   while (s.iLich < s.lich.length && s.lich[s.iLich].t <= s.t) {
     const l = s.lich[s.iLich++];
@@ -340,18 +374,16 @@ function buoc(s) {
     if (q.loai === "re-co-thu") q.mau = Math.min(q.mauMax, q.mau + CHIEU["re-co-thu"].tuHoi * dt); // rễ hút nước, tự hồi
     if (s.t < q.nguDen) continue; // Ếch Sương đang ngủ bù
     if (s.t < q.dongDen) continue; // bị đóng băng
+    if (s.t < (q.xiengDen || -9)) continue; // bị phù thủy trùm thành bạn xiềng gai: không đánh được
     q.hoi -= s.t < (q.chamDen || -9) ? dt / q.cham : dt; // dính sương: đánh chậm
     if (q.hoi > 0) continue;
     if (m.vai === "chan") {
       const x0 = q.cot + 0.5, truoc = (d) => d.x - x0 > 0 && d.x - x0 <= 1.05;
       const d = s.dich.find((d) => !d.chet && d.hang === q.hang && truoc(d));
       if (d) {
-        const cong = m.cong * (s.t < q.lucDen ? q.luc : 1);
+        const cong = congQ(s, q, m);
         trung(s, d, cong, q.he, false); q.hoi = m.nhip; q.danh = s.t;
-        // Lính Giáp Gai: đánh gần thì bị gai đâm lại
-        const gai = DICH[d.loai].gai;
-        if (gai) { trung(s, q, cong * gai, d.he, true); s.hieu.push({ loai: "gai", hang: q.hang, x: q.cot + 0.85, luc: s.t }); }
-        bangPhan(s, q, d);
+        danhGanTrung(s, q, d, cong);
         if (q.chet) continue;
         if (q.loai === "re-co-thu") {
           // rễ lan sang hai hàng kề: nửa sát thương + trói chân
@@ -363,7 +395,7 @@ function buoc(s) {
       }
     } else if (m.vai === "xa") {
       if (s.dich.some((d) => !d.chet && d.hang === q.hang && d.x > q.cot + 0.5 && d.x < COT + 0.1)) {
-        s.dan.push({ loai: DAN_QUAN[q.loai] || "cau-lua", tu: q.loai, phe: "ta", hang: q.hang, x: q.cot + 0.9, toc: 7, cong: m.cong * (s.t < q.lucDen ? q.luc : 1), he: q.he });
+        s.dan.push({ loai: DAN_QUAN[q.loai] || "cau-lua", tu: q.loai, phe: "ta", hang: q.hang, x: q.cot + 0.9, toc: 7, cong: congQ(s, q, m), he: q.he });
         q.hoi = m.nhip; q.danh = s.t;
       }
     } else if (m.vai === "vung") {
@@ -371,8 +403,8 @@ function buoc(s) {
       const x0 = q.cot + 0.5;
       const ds = s.dich.filter((d) => !d.chet && Math.abs(d.hang - q.hang) <= 1 && d.x > x0 && d.x - x0 <= m.tam && d.x < COT + 0.1);
       if (ds.length) {
-        const cong = m.cong * (s.t < q.lucDen ? q.luc : 1);
-        for (const d of ds) { trung(s, d, cong, q.he, false); dinhChieu(s, d, q.loai); if (d.x - x0 <= 1.05) bangPhan(s, q, d); }
+        const cong = congQ(s, q, m);
+        for (const d of ds) { trung(s, d, cong, q.he, false); dinhChieu(s, d, q.loai); if (d.x - x0 <= 1.05) danhGanTrung(s, q, d, cong, false); if (q.chet) break; }
         s.hieu.push({ loai: "vung", tu: q.loai, hang: q.hang, x: x0 + m.tam / 2, tam: m.tam, he: q.he, luc: s.t });
         q.hoi = m.nhip; q.danh = s.t;
       }
@@ -461,8 +493,16 @@ function buoc(s) {
         s.hieu.push({ loai: "goi-tap-su", hang: d.hang, x: d.x, luc: s.t });
       }
     }
+    // Rễ Cổ Thụ của thành bạn: tự hồi
+    if (m.quan === "re-co-thu") d.mau = Math.min(d.mauMax, d.mau + CHIEU["re-co-thu"].tuHoi * dt);
+    // phù thủy trùm thành bạn: dùng skill nhánh Chiến của chủ thành (đã vào sân mới dùng)
+    if (m.skPT && d.x < COT) thiSkillDich(s, d, m);
+    // thuộc hạ hỗ trợ của thành bạn: chiêu riêng (Ma Chổi, Chuông Gió, Thủy Thần, Thiên Sứ); loại khác hồi như y sĩ
+    if (m.hoi && m.quan && CHIEU[m.quan] && m.quan !== "buon-ran") {
+      d.hoiCho -= dt;
+      if (d.hoiCho <= 0) hoTroDich(s, d, m);
+    } else if (m.hoi) {
     // y sĩ: tự hồi máu cho đồng đội gần nhất đang mất máu, không cần đứng lại
-    if (m.hoi) {
       d.hoiCho -= dt;
       if (d.hoiCho <= 0) {
         const b = s.dich.filter((b) => !b.chet && b.mau < b.mauMax && Math.abs(b.hang - d.hang) <= 1 && Math.abs(b.x - d.x) <= m.hoiTam)
@@ -498,15 +538,20 @@ function buoc(s) {
       s.hieu.push({ loai: "bao-tuyet", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, luc: s.t });
     } else if (m.vungQ) {
       // thuộc hạ đánh vùng của thành bạn: trúng mọi quân ta trước mặt trong `tam` ô, ở hàng mình và hai hàng kề
-      for (const b of s.quan) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && d.x - (b.cot + 0.5) <= m.tam && d.x > b.cot + 0.5) trung(s, b, cong, d.he, true);
+      for (const b of s.quan) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && d.x - (b.cot + 0.5) <= m.tam && d.x > b.cot + 0.5) { trung(s, b, cong, d.he, true); dinhChieuQuan(s, b, m.quan); }
       if (toiPT) trungPT(s, cong);
       s.hieu.push({ loai: "vung", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, he: d.he, luc: s.t });
     } else if (m.tam) {
-      s.dan.push({ loai: m.dan || (m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : m.hutDan ? "nguyen" : m.doiHe ? "cau-vong" : "sach-bay"), phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}), ...(m.hutDan ? { hut: m.hutDan, tu: d.id } : {}), ...(m.quan || m.pt ? { lat: true } : {}) });
+      s.dan.push({ loai: m.dan || (m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : m.hutDan ? "nguyen" : m.doiHe ? "cau-vong" : "sach-bay"), phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}), ...(m.hutDan ? { hut: m.hutDan, tu: d.id } : {}), ...(m.quan || m.pt ? { lat: true } : {}), ...(m.quan === "doi-no" ? { doiNo: true } : {}) });
       // Pháp Sư Lăng Kính: bắn xong đổi hệ
       if (m.doiHe) { d.heI = (d.heI + 1) % m.doiHe.length; d.he = m.doiHe[d.heI]; }
     } else if (q) {
       trung(s, q, cong, d.he, true);
+      // Rễ Cổ Thụ của thành bạn: rễ lan sang quân ta cùng cột ở hai hàng kề, nửa sát thương
+      if (m.quan === "re-co-thu") {
+        for (const b of s.quan) if (!b.chet && b.cot === q.cot && Math.abs(b.hang - q.hang) === 1) trung(s, b, cong / 2, d.he, true);
+        s.hieu.push({ loai: "re", hang: d.hang, x: d.x - 0.6, luc: s.t, lat: true });
+      }
       // Không Đầu phản đòn lịch sự
       if (q.loai === "khong-dau" && !d.chet) { trung(s, d, cong * CHIEU["khong-dau"].phan, q.he, false); s.hieu.push({ loai: "phan", hang: q.hang, x: q.cot + 0.9, luc: s.t }); }
       if (m.song) {
@@ -548,9 +593,10 @@ function buoc(s) {
         if (b.cham && !q.chet) { q.cham = b.cham; q.chamDen = s.t + b.chamGiay; }
         if (b.doc) docQuan(s, q, b.doc, b.docGiay);
         if (b.chay) chayQuan(s, q, b.chay, b.chayGiay);
+        if (b.doiNo) doiNoDich(s, q.hang, q.cot + 0.5);
       }
       else if (b.trungId?.length && b.x <= 0) b.het = true; // lao đã xuyên qua quân ta thì cắm xuống ván, không tới phù thủy
-      else if (b.x <= X_PT) { trungPT(s, b.cong); b.het = true; }
+      else if (b.x <= X_PT) { trungPT(s, b.cong); b.het = true; if (b.doiNo) doiNoDich(s, 2, -0.6); }
     }
   }
   s.dan = s.dan.filter((b) => !b.het);
@@ -559,6 +605,89 @@ function buoc(s) {
   if (s.pt.mau <= 0) s.pha = "thua";
   else if (s.iLich >= s.lich.length && s.dich.every((d) => d.chet)) s.pha = "thang";
   else if (s.t >= s.gio) { s.pha = "thua"; s.hetGio = true; }
+}
+
+// ---------- thành bạn: chiêu riêng thuộc hạ phía địch, skill phù thủy trùm ----------
+// Dơi Nợ của thành bạn: xu trúng ta thì đòi mất 1 điểm triệu hồi (tối đa toiDa lần mỗi trận)
+function doiNoDich(s, hang, x) {
+  const c = CHIEU["doi-no"];
+  if (s.noMat >= c.toiDa || s.diem <= 0) return;
+  s.noMat++; s.diem = Math.max(0, s.diem - 1);
+  s.hieu.push({ loai: "no-mat", hang, x, luc: s.t });
+}
+// hỗ trợ phía địch: hồi + chiêu riêng. Không ai cần thì chờ, khỏi tốn lượt.
+function hoTroDich(s, d, m) {
+  const c = CHIEU[m.quan], ke = (b) => Math.abs(b.hang - d.hang) <= 1 && Math.abs(b.x - d.x) <= 1.5;
+  const song = s.dich.filter((b) => !b.chet && b.x < COT + 0.5), thuong = song.filter((b) => b.mau < b.mauMax);
+  const yeuNhat = (ds) => ds.reduce((a, b) => (!a || b.mau / b.mauMax < a.mau / a.mauMax ? b : a), null);
+  let ds = [];
+  if (c.caDoi) { const y = yeuNhat(thuong); ds = thuong.map((b) => [b, m.quan === "thuy-than" && b === y ? m.hoi : m.hoi * c.caDoi]); }
+  else if (c.quanh) ds = thuong.filter(ke).map((b) => [b, m.hoi * c.quanh]);
+  else { const y = yeuNhat(thuong.filter((b) => ke(b))); if (y) ds = [[y, m.hoi]]; }
+  let lam = ds.length > 0;
+  // Ma Chổi gỡ hiệu ứng xấu cho đồng bọn ô kề, Thiên Sứ cho cả đội; Ma Chổi quét bay đạn của ta quanh mình
+  if (m.quan === "ma-choi" || m.quan === "thien-su") {
+    for (const b of song) {
+      if (!(m.quan === "thien-su" || ke(b))) continue;
+      for (const k of ["docDen", "chayDen", "bangDen", "yeuDen", "troiDen", "tocDen", "quenDen"]) if (s.t < b[k]) { b[k] = -9; lam = true; }
+    }
+  }
+  if (m.quan === "ma-choi") {
+    for (const b of s.dan) if ((b.phe === "ta" || b.phe === "pt") && !b.het && Math.abs((b.y ?? b.hang) - d.hang) <= 1 && Math.abs(b.x - d.x) <= c.quet) { b.het = true; lam = true; }
+  }
+  if (!lam) return;
+  for (const [b, n] of ds) { b.mau = Math.min(b.mauMax, b.mau + n); s.hieu.push({ loai: "hoi-dich", hang: b.hang, x: b.x, luc: s.t }); }
+  if (m.quan !== "qua") s.hieu.push({ loai: "ht-" + m.quan, hang: d.hang, x: d.x, luc: s.t, dich: true });
+  d.hoiCho = m.hoiNhip; d.danh = s.t;
+}
+// tâm 3×3 trúng nhiều quân ta nhất (bằng nhau thì gần phù thủy ta hơn); không còn quân thì null
+function oDongQuan(s) {
+  let best = null, n = 0;
+  for (let c = 0; c < COT_TA + 1; c++) for (const h of [2, 1, 3, 0, 4]) {
+    const k = s.quan.filter((q) => !q.chet && Math.abs(q.hang - h) <= 1 && Math.abs(q.cot - c) <= 1).length;
+    if (k > n) { n = k; best = { hang: h, cot: c }; }
+  }
+  return best;
+}
+// phù thủy trùm: skill nào hồi xong thì hẹn giáng vào ô đông quân ta nhất, báo trước `bao` giây
+function thiSkillDich(s, d, m) {
+  d.skCho ||= Object.fromEntries(Object.entries(m.skPT).map(([id, k], i) => [id, k.dau + i * 2]));
+  for (const [id, k] of Object.entries(m.skPT)) {
+    d.skCho[id] -= dt0(s, d);
+    if (d.skCho[id] > 0) continue;
+    const o = oDongQuan(s);
+    if (!o) { d.skCho[id] = 1; continue; }
+    d.skCho[id] = k.cho;
+    s.skDich.push({ id, ...o, den: s.t + k.bao, tu: d.id, k: 1 });
+    s.hieu.push({ loai: "pt-sk", sk: id, hang: d.hang, x: d.x, luc: s.t });
+    d.danh = s.t;
+    // Bóng Không Tên của thành bạn nhại lại, nhắm quân ta đầu hàng của Bóng
+    const c = CHIEU["bong-khong-ten"];
+    for (const b of s.dich) if (!b.chet && b.x < COT && DICH[b.loai].quan === "bong-khong-ten") {
+      const q = s.quan.filter((q) => !q.chet && q.hang === b.hang).sort((a, e) => e.cot - a.cot)[0];
+      s.skDich.push({ id, hang: b.hang, cot: q ? q.cot : o.cot, den: s.t + k.bao + c.tre, tu: b.id, k: c.nhai, nhai: true });
+    }
+  }
+}
+// nhịp đếm skill của trùm: dính băng Cô Băng thì chậm theo
+const dt0 = (s, d) => BUOC * (s.t < d.bangDen ? CHIEU["co-bang"].cham : 1);
+function apSkillDich(s, k) {
+  const d = s.dich.find((d) => d.id === k.tu && !d.chet);
+  if (!d) return;
+  const sk = DICH["ban-pt"]?.skPT?.[k.id];
+  if (!sk) return;
+  if (k.nhai) s.hieu.push({ loai: "nhai", hang: d.hang, x: d.x, luc: s.t });
+  s.hieu.push({ loai: "sk-" + k.id, hang: k.hang, x: k.cot + 0.5, luc: s.t, nhai: k.nhai, dich: true });
+  for (const q of s.quan) {
+    if (q.chet || !trongVung(q, k.hang, k.cot, true)) continue;
+    if (k.id === "mua-lua") trung(s, q, sk.cong * k.k * s.manhCong, sk.he, true);
+    else if (k.id === "xieng-gai") { q.xiengDen = Math.max(q.xiengDen || -9, s.t + sk.giay * k.k); q.hoi = Math.max(q.hoi, 0.3); }
+    else if (k.id === "hut-mau") {
+      const truoc = q.mau; trung(s, q, sk.cong * k.k * s.manhCong, null, true);
+      const mat = Math.max(0, truoc - q.mau);
+      if (mat) { const pt = s.dich.find((x) => x.loai === "ban-pt" && !x.chet) || d; pt.mau = Math.min(pt.mauMax, pt.mau + mat); s.hieu.push({ loai: "hut-dich", hang: pt.hang, x: pt.x, tu: q.cot + 0.5, hangTu: q.hang, luc: s.t }); }
+    }
+  }
 }
 
 // ---------- ném thuốc, skill ----------
