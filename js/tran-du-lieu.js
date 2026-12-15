@@ -107,6 +107,18 @@ export const DICH = {
   "cung-doc": { he: "moc", mau: 85, cong: 12, nhip: 2.0, toc: 0.32, tam: 3, docDan: 5, docGiay: 4, cao: 112 },
   "thay-bao-tu": { he: "moc", mau: 140, cong: 10, nhip: 1.6, toc: 0.28, cao: 110, noChet: { doc: 8, giay: 4, tam: 1.6 } },
   "lam-chu": { he: "moc", mau: 2600, cong: 45, nhip: 2.4, toc: 0.14, cao: 210, trum: true, gaiDam: { nhip: 10, bao: 1.6, cong: 40 } },
+  // Vùng 4, Mỏ Than Đỏ (hệ Lửa), Đợt 4 phiên 2, hình ở tờ U. Số là BẢN NHÁP.
+  //   noiDien: máu dưới `duoi` thì nổi điên: công x`cong`, nhịp đánh x`nhip` (nhanh hơn)
+  //   bom: chạm quân ta (hay tới phù thủy) là nổ: người trước mặt mất `cong`, quân ở 8 ô quanh mất nửa; nổ xong thì chết.
+  //        Bị hạ trước khi chạm thì không nổ trúng ai.
+  //   chayDan/chayGiay: than cháy, quân ta trúng bị cháy chayDan máu mỗi giây (hệ Lửa) trong chayGiay giây
+  //   dungNham: trùm cứ `nhip` giây đổ dung nham lên hàng quân ta đông nhất (3 cột của ta); báo trước `bao` giây;
+  //        dung nham nằm đó `giay` giây, quân đứng trên mất `cong` máu mỗi giây (hệ Lửa)
+  //   vang: hiệu ứng khi trùm đập văng sang ô trên dưới (mặc định bụi bào tử)
+  "linh-lo-ren": { he: "lua", mau: 420, cong: 16, nhip: 1.5, toc: 0.24, cao: 120, noiDien: { duoi: 0.5, cong: 1.6, nhip: 0.7 } },
+  "tho-mo-bom": { he: "lua", mau: 70, cong: 0, nhip: 1, toc: 0.55, cao: 108, bom: { cong: 70 } },
+  "phap-su-than": { he: "lua", mau: 90, cong: 13, nhip: 2.1, toc: 0.3, tam: 3, chayDan: 6, chayGiay: 3, cao: 112 },
+  "quan-doc": { he: "lua", mau: 3000, cong: 48, nhip: 2.4, toc: 0.14, cao: 215, trum: true, vang: "lua-vang", dungNham: { nhip: 12, bao: 1.6, giay: 4, cong: 14 } },
 };
 // cách nhuộm hình tạm (bộ lọc canvas), chỉ dùng khi còn hinhTam; loại nào có locTam riêng thì dùng cái đó
 export const LOC_TAM = "hue-rotate(150deg) saturate(0.8) brightness(0.95)";
@@ -158,6 +170,18 @@ export const VUNG_TRAN = {
       { id: "hang-nam", dot: [{ sau: 3, ds: [["thay-bao-tu", 3], ["linh-gai", 1]], cach: 3 }, { sau: 16, ds: [["linh-gai", 3], ["cung-doc", 2]], cach: 3 }, { sau: 16, ds: [["thay-bao-tu", 3], ["cung-doc", 2], ["linh-gai", 1]], cach: 2.5 }], thuong: { xu: 160, da: 30, quy: 1 } },
       { id: "choi-kiem-lam", dot: [{ sau: 3, ds: [["linh-gai", 3], ["cung-doc", 2]], cach: 2.5 }, { sau: 16, ds: [["thay-bao-tu", 2], ["linh-gai", 2], ["cung-doc", 2]], cach: 2.5 }, { sau: 18, ds: [["linh-gai", 4], ["thay-bao-tu", 2], ["cung-doc", 3]], cach: 2 }], thuong: { xu: 200, da: 35, quy: 2 } },
       { id: "den-gai", trum: true, dot: [{ sau: 3, ds: [["linh-gai", 3], ["cung-doc", 2]], cach: 2.5 }, { sau: 16, ds: [["thay-bao-tu", 2], ["linh-gai", 2], ["cung-doc", 2]], cach: 2.5 }, { sau: 18, ds: [["lam-chu", 1], ["linh-gai", 3], ["thay-bao-tu", 2], ["cung-doc", 2]], cach: 3 }], thuong: { xu: 420, da: 100, quy: 3 } },
+    ],
+  },
+  // Vùng 4, Mỏ Than Đỏ: toàn quân hệ Lửa (Nước khắc). Nền tờ V.
+  "vung-4": {
+    nen: "tran-mo",
+    quy: ["ot", "ot", "nam"],
+    tran: [
+      { id: "cua-mo", dot: [{ sau: 3, ds: [["linh-lo-ren", 2], ["dan-quan", 2]], cach: 3.5 }, { sau: 16, ds: [["linh-lo-ren", 2], ["tho-mo-bom", 2]], cach: 3 }], thuong: { xu: 160, da: 30, quy: 1 } },
+      { id: "duong-ray", dot: [{ sau: 3, ds: [["linh-lo-ren", 2], ["phap-su-than", 2]], cach: 3 }, { sau: 16, ds: [["tho-mo-bom", 3], ["linh-lo-ren", 2]], cach: 2.5 }], thuong: { xu: 180, da: 30, quy: 1 } },
+      { id: "kho-thuoc-no", dot: [{ sau: 3, ds: [["tho-mo-bom", 4], ["linh-lo-ren", 1]], cach: 2.5 }, { sau: 16, ds: [["linh-lo-ren", 3], ["phap-su-than", 2]], cach: 3 }, { sau: 16, ds: [["tho-mo-bom", 3], ["phap-su-than", 2], ["linh-lo-ren", 1]], cach: 2.5 }], thuong: { xu: 200, da: 35, quy: 1 } },
+      { id: "lo-luyen", dot: [{ sau: 3, ds: [["linh-lo-ren", 3], ["phap-su-than", 2]], cach: 2.5 }, { sau: 16, ds: [["tho-mo-bom", 3], ["linh-lo-ren", 2], ["phap-su-than", 2]], cach: 2.5 }, { sau: 18, ds: [["linh-lo-ren", 3], ["tho-mo-bom", 2], ["phap-su-than", 3]], cach: 2 }], thuong: { xu: 250, da: 40, quy: 2 } },
+      { id: "van-phong", trum: true, dot: [{ sau: 3, ds: [["linh-lo-ren", 3], ["phap-su-than", 2]], cach: 2.5 }, { sau: 16, ds: [["tho-mo-bom", 3], ["linh-lo-ren", 2], ["phap-su-than", 2]], cach: 2.5 }, { sau: 18, ds: [["quan-doc", 1], ["linh-lo-ren", 3], ["tho-mo-bom", 2], ["phap-su-than", 2]], cach: 3 }], thuong: { xu: 520, da: 120, quy: 3 } },
     ],
   },
 };
