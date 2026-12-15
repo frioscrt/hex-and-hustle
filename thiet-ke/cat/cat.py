@@ -94,6 +94,12 @@ BANG_TO = {
                    the={"linh-lo-ren-the": (8, 8, 236, 209), "tho-mo-bom-the": (8, 250, 236, 444), "phap-su-than-the": (8, 484, 236, 674), "quan-doc-the": (8, 716, 236, 956)},
                    o=[f"{q}-{d}" for q in ["linh-lo-ren", "tho-mo-bom", "phap-su-than", "quan-doc"] for d in ["di1", "di2", "danh", "dau", "nga"]],
                    nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["linh-lo-ren", "tho-mo-bom", "phap-su-than", "quan-doc"]]),
+    # tờ W (Đợt 4 phiên 3): địch hệ Nước vùng 5, nhìn sang trái nên không lật; xoá nhãn tên dưới chân dung như tờ S, U
+    "dich-5": dict(nguon="dot-4/to-w-dich-vung-5.png", ra="dich", giu_lo=True, lo_nho=150, lo_xam=30, sat_chu=55, no=3,
+                   tach=[(0, 205, 240, 240), (0, 441, 240, 476), (0, 668, 240, 704), (0, 948, 240, 990), (670, 785, 677, 950)],  # dải cuối: tách dáng đi 2 khỏi đòn đánh của trùm (dính bóng chân)
+                   the={"thuy-binh-bang-the": (12, 12, 224, 204), "linh-lao-moc-the": (12, 250, 224, 440), "phap-su-bao-tuyet-the": (12, 486, 224, 667), "do-doc-floe-the": (10, 712, 224, 947)},
+                   o=[f"{q}-{d}" for q in ["thuy-binh-bang", "linh-lao-moc", "phap-su-bao-tuyet", "do-doc-floe"] for d in ["di1", "di2", "danh", "dau", "nga"]],
+                   nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["thuy-binh-bang", "linh-lao-moc", "phap-su-bao-tuyet", "do-doc-floe"]]),
     "tran-icon": dict(nguon="dot-2/to-l-icon.png", ra="tran-icon", gop_dong=True, giu_lo=True, lo_nho=150,
                       the={"vo-lo1": (612, 790, 754, 914, True), "vo-lo2": (783, 795, 926, 914, True), "bo-mui-ten": (755, 835, 782, 890, True)},
                       bo={"bo-vo-lo", "bo-mui-ten"}, chi_than={"trung-don"}, bo_nhan=[(201, 876)],  # vệt bay của sách
@@ -186,7 +192,7 @@ def tim_nhan(a, m, gop_dong=False, khe=28, sat_chu=45):
     return [d for h in hang for d in sorted(h, key=lambda d: d["x0"])], bo
 
 
-def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True, lo_nho=0):
+def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True, lo_nho=0, lo_xam=70):
     """a: ô ảnh RGB (int), giu: mặt nạ phần được phép giữ. Trả về RGBA uint8."""
     h, w = a.shape[:2]
     gan = np.abs(a - bg).sum(2) <= thr
@@ -198,7 +204,8 @@ def xoa_nen(a, bg, giu, thr=40, eat=2, lo_kin=True, nhe=False, bong=True, lo_nho
     elif lo_nho:
         # chỉ xoá lỗ nền kín đủ to (khoảng trống giữa cành lá); đốm sáng nhỏ trên hình giữ lại
         # lỗ kín hay ngả ấm, sáng hơn nền chút: nới ngưỡng, nhưng phải xám (ít màu)
-        xam = (np.abs(a - bg).sum(2) <= 70) & (a.max(2) - a.min(2) < 30)
+        # lo_xam: độ lệch nền tối đa của lỗ; tờ có lông thú trắng ngà gần màu nền (tờ W) thì hạ xuống cho khỏi thủng lông
+        xam = (np.abs(a - bg).sum(2) <= lo_xam) & (a.max(2) - a.min(2) < 30)
         lb2, n2 = nd.label(xam)
         if n2:
             to = nd.sum(np.ones_like(lb2), lb2, range(1, n2 + 1)) >= lo_nho
@@ -306,7 +313,7 @@ def cat_to(ten, cfg):
             ll, nn = nd.label(nd.binary_dilation(o_m, iterations=2))
             giu = ll == (np.argmax(nd.sum(np.ones_like(ll), ll, range(1, nn + 1))) + 1)
             giu = nd.binary_fill_holes(giu)
-        img = xoa_nen(a[y0:y1, x0:x1], bg, giu[y0:y1, x0:x1], lo_kin=False, lo_nho=cfg.get("lo_nho", 0))
+        img = xoa_nen(a[y0:y1, x0:x1], bg, giu[y0:y1, x0:x1], lo_kin=False, lo_nho=cfg.get("lo_nho", 0), lo_xam=cfg.get("lo_xam", 70))
         bx0, by0, bx1, by1 = sat_hop(img)
         the[k] = img[by0:by1, bx0:bx1]
         a[giu] = bg; m[giu] = False
@@ -356,7 +363,7 @@ def cat_to(ten, cfg):
         nhe = k in cfg.get("nhe", ())
         if k in cfg.get("chi_lua", ()): giu &= ngon_lua(a[y0:y1, x0:x1])
         mem = k in cfg.get("mem", ())
-        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=0 if k in cfg.get("giu_xam", ()) or vuong else cfg.get("lo_nho", 0), nhe=nhe, bong=not mem)
+        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=0 if k in cfg.get("giu_xam", ()) or vuong else cfg.get("lo_nho", 0), nhe=nhe, bong=not mem, lo_xam=cfg.get("lo_xam", 70))
         if k in cfg.get("xoa_quang", ()): img = xoa_quang(img)
         if k.endswith("-the") and cfg.get("khung_vuong"):
             # chân dung khung vuông: chỉ giữ các hàng/cột phủ kín phần lớn bề ngang (bỏ mẩu chữ nhãn sót dưới khung)
@@ -408,7 +415,8 @@ def _dat_theo_neo(img, mt, R=200):
 CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png", 82),
         "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100),
         "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua"),
-        "tran-rung": ("8-san-tran-rung.png", "vua"), "tran-mo": ("9-san-tran-mo.png", "vua")}
+        "tran-rung": ("8-san-tran-rung.png", "vua"), "tran-mo": ("9-san-tran-mo.png", "vua"),
+        "tran-cang": ("10-san-tran-cang.png", "vua")}
 
 
 def cat_canh(ten):

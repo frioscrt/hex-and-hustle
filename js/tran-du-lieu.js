@@ -119,6 +119,18 @@ export const DICH = {
   "tho-mo-bom": { he: "lua", mau: 70, cong: 0, nhip: 1, toc: 0.55, cao: 108, bom: { cong: 70 } },
   "phap-su-than": { he: "lua", mau: 90, cong: 13, nhip: 2.1, toc: 0.3, tam: 3, chayDan: 6, chayGiay: 3, cao: 112 },
   "quan-doc": { he: "lua", mau: 3000, cong: 48, nhip: 2.4, toc: 0.14, cao: 215, trum: true, vang: "lua-vang", dungNham: { nhip: 12, bao: 1.6, giay: 4, cong: 14 } },
+  // Vùng 5, Cảng Băng Trôi (hệ Nước mạnh), Đợt 4 phiên 3, hình ở tờ W. Số là BẢN NHÁP.
+  //   bangPhan: quân ta đánh gần nó (chắn, đánh vùng) thì bị đóng băng `giay` giây (đứng im, không đánh);
+  //        tan băng xong được miễn `mien` giây mới bị đóng lại
+  //   xuyen: lao bay xuyên, trúng tối đa `xuyen` quân ta trong hàng (người sau mất `sau` phần sát thương)
+  //   baoTuyet: mỗi đòn là một cơn bão tuyết: mọi quân ta ở hàng nó và hai hàng kề, cách nó ≤ tam ô, mất `cong`
+  //        và đánh chậm x`cham` trong `giay` giây (như sương vùng 2)
+  //   dongHang: trùm cứ `nhip` giây đóng băng hàng quân ta đông nhất (3 cột của ta); báo trước `bao` giây;
+  //        trúng thì mất `cong` máu và đứng im `giay` giây
+  "thuy-binh-bang": { he: "nuoc", mau: 480, cong: 17, nhip: 1.6, toc: 0.22, cao: 120, bangPhan: { giay: 1.5, mien: 2.5 } },
+  "linh-lao-moc": { he: "nuoc", mau: 105, cong: 18, nhip: 2.4, toc: 0.3, tam: 3, xuyen: 2, sau: 0.7, cao: 110 },
+  "phap-su-bao-tuyet": { he: "nuoc", mau: 120, cong: 8, nhip: 2.8, toc: 0.28, tam: 2.5, baoTuyet: { cham: 1.5, giay: 3 }, cao: 108 },
+  "do-doc-floe": { he: "nuoc", mau: 3200, cong: 50, nhip: 2.4, toc: 0.14, cao: 220, trum: true, vang: "bang-vang", dongHang: { nhip: 12, bao: 1.6, giay: 3, cong: 30 } },
 };
 // cách nhuộm hình tạm (bộ lọc canvas), chỉ dùng khi còn hinhTam; loại nào có locTam riêng thì dùng cái đó
 export const LOC_TAM = "hue-rotate(150deg) saturate(0.8) brightness(0.95)";
@@ -182,6 +194,18 @@ export const VUNG_TRAN = {
       { id: "kho-thuoc-no", dot: [{ sau: 3, ds: [["tho-mo-bom", 4], ["linh-lo-ren", 1]], cach: 2.5 }, { sau: 16, ds: [["linh-lo-ren", 3], ["phap-su-than", 2]], cach: 3 }, { sau: 16, ds: [["tho-mo-bom", 3], ["phap-su-than", 2], ["linh-lo-ren", 1]], cach: 2.5 }], thuong: { xu: 200, da: 35, quy: 1 } },
       { id: "lo-luyen", dot: [{ sau: 3, ds: [["linh-lo-ren", 3], ["phap-su-than", 2]], cach: 2.5 }, { sau: 16, ds: [["tho-mo-bom", 3], ["linh-lo-ren", 2], ["phap-su-than", 2]], cach: 2.5 }, { sau: 18, ds: [["linh-lo-ren", 3], ["tho-mo-bom", 2], ["phap-su-than", 3]], cach: 2 }], thuong: { xu: 250, da: 40, quy: 2 } },
       { id: "van-phong", trum: true, dot: [{ sau: 3, ds: [["linh-lo-ren", 3], ["phap-su-than", 2]], cach: 2.5 }, { sau: 16, ds: [["tho-mo-bom", 3], ["linh-lo-ren", 2], ["phap-su-than", 2]], cach: 2.5 }, { sau: 18, ds: [["quan-doc", 1], ["linh-lo-ren", 3], ["tho-mo-bom", 2], ["phap-su-than", 2]], cach: 3 }], thuong: { xu: 520, da: 120, quy: 3 } },
+    ],
+  },
+  // Vùng 5, Cảng Băng Trôi: toàn quân hệ Nước (Mộc khắc). Nền tờ X.
+  "vung-5": {
+    nen: "tran-cang",
+    quy: ["sen", "sen", "rong"],
+    tran: [
+      { id: "ben-tau", dot: [{ sau: 3, ds: [["thuy-binh-bang", 2], ["nem-sach", 2]], cach: 3.5 }, { sau: 16, ds: [["thuy-binh-bang", 2], ["linh-lao-moc", 2]], cach: 3 }], thuong: { xu: 200, da: 40, quy: 1 } },
+      { id: "kho-ca", dot: [{ sau: 3, ds: [["thuy-binh-bang", 2], ["phap-su-bao-tuyet", 2]], cach: 3 }, { sau: 16, ds: [["linh-lao-moc", 3], ["thuy-binh-bang", 2]], cach: 2.5 }], thuong: { xu: 220, da: 40, quy: 1 } },
+      { id: "hai-dang", dot: [{ sau: 3, ds: [["linh-lao-moc", 3], ["thuy-binh-bang", 1]], cach: 2.5 }, { sau: 16, ds: [["thuy-binh-bang", 3], ["phap-su-bao-tuyet", 2]], cach: 3 }, { sau: 16, ds: [["linh-lao-moc", 2], ["phap-su-bao-tuyet", 2], ["thuy-binh-bang", 1]], cach: 2.5 }], thuong: { xu: 240, da: 45, quy: 1 } },
+      { id: "xuong-tau", dot: [{ sau: 3, ds: [["thuy-binh-bang", 3], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 16, ds: [["linh-lao-moc", 3], ["thuy-binh-bang", 2], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 18, ds: [["thuy-binh-bang", 2], ["linh-lao-moc", 2], ["phap-su-bao-tuyet", 2]], cach: 2.5 }], thuong: { xu: 300, da: 50, quy: 2 } },
+      { id: "soai-ham", trum: true, dot: [{ sau: 3, ds: [["thuy-binh-bang", 3], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 16, ds: [["linh-lao-moc", 3], ["thuy-binh-bang", 2], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 18, ds: [["do-doc-floe", 1], ["thuy-binh-bang", 3], ["linh-lao-moc", 1], ["phap-su-bao-tuyet", 2]], cach: 3 }], thuong: { xu: 650, da: 150, quy: 3 } },
     ],
   },
 };
