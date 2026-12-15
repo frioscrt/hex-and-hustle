@@ -50,7 +50,7 @@ export function moKetQua(info, sau) {
     khoi.push(dongKN(k));
     if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-" + info.vung)));
     else if (!k.dau) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
-  } else khoi.push(el("p", "", chu("tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null);
+  } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null);
   if (info.kq?.no) khoi.push(el("p", "goi-y", chu("tran.doi-no").replace("{n}", ""), xu(info.kq.no)));
   const dung = Object.entries(info.daNem || {}).filter(([, n]) => n);
   if (dung.length) khoi.push(el("p", "goi-y", chu("tran.da-dung") + " ", ...dung.map(([id, n]) => el("span", "xu", img(anhThuoc(id)), "×" + n))));

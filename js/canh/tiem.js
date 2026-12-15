@@ -1,5 +1,6 @@
 // Cảnh Tiệm: quầy bán, phù thủy đứng sau quầy. Khách đứng trước quầy, bấm khách để xem đơn và giao thuốc.
 // Giao xong khách cười rồi đi ra cửa; bị lừa mà phát hiện thì khách giận dỗi bỏ đi.
+import { font } from "../phong-chu.js";
 import { nen, veHinh } from "../hinh.js";
 import { van } from "../luu.js";
 import { NHOM_KHACH, NHOM_ICON } from "../hinh-vat.js";
@@ -26,7 +27,7 @@ export default {
     const x = 1246, y = 78 + Math.sin(t / 300) * 3;
     g.fillStyle = "#1c1426"; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill();
     g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill();
-    g.fillStyle = "#1c1426"; g.font = "26px Tiny5, monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "#1c1426"; g.font = font(26); g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(String(con), x, y + 1);
   },
   truoc(g, t) {

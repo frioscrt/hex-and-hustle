@@ -5,7 +5,7 @@
 // Toạ độ: hàng 0–4 (trên → dưới), cột 0–8 (trái → phải). Quân ta đứng giữa ô (cot + 0.5), chỉ 3 cột trái.
 // Địch có x liên tục theo đơn vị cột, ra từ mép phải, đi sang trái. Phù thủy đứng sau cột 0 (x < 0).
 import { taoNgauNhien } from "./ngau-nhien.js";
-import { QUAN, DICH, PT_TRAN, DIEM, heSo, NEM, THUOC_TRAN, SKILL, CHIEU, DAN_QUAN } from "./tran-du-lieu.js";
+import { QUAN, DICH, PT_TRAN, DIEM, heSo, NEM, THUOC_TRAN, SKILL, CHIEU, DAN_QUAN, GIO_TRAN } from "./tran-du-lieu.js";
 
 export const BUOC = 0.05;
 export const HANG = 5, COT = 9, COT_TA = 3;
@@ -37,7 +37,7 @@ export function taoTran(tran, hat, tui = {}, nv = {}) {
   const ptc = { ...PT_TRAN, giap: 0, ...nv.pt };
   return {
     ptc, quanToiDa: nv.quanToiDa || DIEM.toiDaQuan, skc: nv.sk || { ...SKILL },
-    tran, hat, r, t: 0, pha: "xep", lich: lapLich(tran, r), iLich: 0, soDot: tran.dot.length,
+    tran, hat, r, t: 0, pha: "xep", gio: tran.trum ? GIO_TRAN.trum : GIO_TRAN.thuong, hetGio: false, lich: lapLich(tran, r), iLich: 0, soDot: tran.dot.length,
     diem: DIEM.dau, hoiDiem: 0, the: {}, // the[loai] = lúc thẻ dùng lại được
     quan: [], dich: [], dan: [], hieu: [], soId: 0, soChet: 0,
     pt: { mau: ptc.mau, mauMax: ptc.mau, hoi: 1.2, phep: -9, dau: -9, nem: -9 },
@@ -331,6 +331,7 @@ function buoc(s) {
   // thắng thua
   if (s.pt.mau <= 0) s.pha = "thua";
   else if (s.iLich >= s.lich.length && s.dich.every((d) => d.chet)) s.pha = "thang";
+  else if (s.t >= s.gio) { s.pha = "thua"; s.hetGio = true; }
 }
 
 // ---------- ném thuốc, skill ----------

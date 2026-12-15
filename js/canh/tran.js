@@ -1,5 +1,6 @@
 // Cảnh Sân trận (Đợt 2): lưới 5 hàng × 9 cột vẽ đè lên bãi cỏ. Quân ta xếp ở 3 cột trái, địch đi từ phải sang theo đợt.
 // Luật trận nằm ở tran-may.js; cảnh này chỉ vẽ và nhận bấm. Thẻ quân, điểm triệu hồi, nút Bắt đầu vẽ trên dải trời phía trên.
+import { font } from "../phong-chu.js";
 import { veHinh, boHinh } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
@@ -75,7 +76,7 @@ function thanhMau(g, x, y, w, p, mau = "#e0503a") {
 function huy(g, he, x, y, s = 0.15) { if (he) veHinh(g, IC, "he-" + he, x, y, s); }
 
 function chu1(g, s, x, y, co = 30, mau = "#f2e6c8", canh = "left") {
-  g.font = `${co}px Tiny5, monospace`; g.textAlign = canh; g.textBaseline = "alphabetic";
+  g.font = font(co); g.textAlign = canh; g.textBaseline = "alphabetic";
   g.lineWidth = 6; g.strokeStyle = VIEN; g.lineJoin = "round"; g.strokeText(s, x, y);
   g.fillStyle = mau; g.fillText(s, x, y);
 }
@@ -297,6 +298,9 @@ function veTren(g, t) {
   chu1(g, chu("tran." + s.tran.id), 1010, 60, 28, "#f2e6c8");
   const dot = s.pha === "xep" ? chu("tran.xep") : `${chu("tran.dot")} ${Math.max(1, TM.dotHien(s))}/${s.soDot}`;
   chu1(g, dot, 1010, 100, 26, "#b8a8d0");
+  // đồng hồ: giờ còn lại, đỏ khi dưới 30 giây
+  const con = Math.max(0, Math.ceil(s.gio - s.t));
+  chu1(g, `⏱ ${Math.floor(con / 60)}:${String(con % 60).padStart(2, "0")}`, 1196, 100, 26, s.pha === "danh" && con <= 30 ? "#ff7a6a" : "#b8a8d0");
   chu1(g, `${chu("tran.quan")} ${TM.soQuanSong(s)}/${s.quanToiDa}`, 1010, 136, 24, "#b8a8d0");
   // nút
   if (s.pha === "xep" || s.pha === "danh") {
@@ -515,7 +519,7 @@ function ketThuc() {
   } else {
     const kq = thua(s.no);
     ctx?.capNhat();
-    moKetQua({ thang: false, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
+    moKetQua({ thang: false, hetGio: s.hetGio, kq, vung, i, ten: chu("tran." + s.tran.id), daNem: s.daNem }, sauKetQua);
   }
 }
 // chọn ở bảng kết quả: "lai" đánh lại, "tiep" trận kế, "ve" về bản đồ

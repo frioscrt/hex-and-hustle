@@ -109,6 +109,8 @@ export const PT_TRAN = { mau: 300, cong: 18, nhip: 1.8 };
 export const DIEM = { dau: 8, hoi: 2.5, toiDa: 12, choThe: 4, toiDaQuan: 6 };
 // Đội hình: số loại thuộc hạ mang vào trận (thẻ trên dải trời).
 export const DOI_HINH = 5;
+// Giới hạn giờ một trận (giây, tính từ lúc bấm Bắt đầu): hết giờ mà còn địch thì thua. Số nháp.
+export const GIO_TRAN = { thuong: 180, trum: 240 };
 
 // Vùng 1, Làng Rêm Mốc: 4 trận nhỏ + 1 trận trùm, mở lần lượt.
 // dot = các đợt địch: sau = giây chờ từ khi đợt trước bắt đầu ra; ds = [loại, số con]; cach = giây giữa hai con.

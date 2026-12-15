@@ -1,14 +1,14 @@
 /* Hex & Hustle: giao diện tối, đậm, viền tím than chung #1c1426 (khác Fashionista pastel).
-   Chữ: Tiny5 (pixel, có đủ dấu tiếng Việt). */
+   Chữ: Baloo 2 (tròn, đậm, đủ dấu tiếng Việt; Clair đổi 15/12, bỏ chữ pixel). Đổi font: xem js/phong-chu.js. */
 :root {
   --vien: #1c1426; --dem: #2b1d3a; --tim: #3b2a58; --co: #6b3fa0; --vang: #f2c94c; --lua: #e0763a;
-  --chu: #f2e6c8; --chu2: #b8a8d0; --px: "Tiny5", monospace;
+  --chu: #f2e6c8; --chu2: #b8a8d0; --px: "Baloo 2", sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  background: #120c1a; color: var(--chu); font: 16px/1.3 var(--px);
+  background: #120c1a; color: var(--chu); font: 500 16px/1.3 var(--px);
   display: flex; flex-direction: column; overflow: hidden;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
