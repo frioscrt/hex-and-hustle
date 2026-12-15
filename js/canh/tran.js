@@ -1,6 +1,6 @@
 // Cảnh Sân trận (Đợt 2): lưới 5 hàng × 9 cột vẽ đè lên bãi cỏ. Quân ta xếp ở 3 cột trái, địch đi từ phải sang theo đợt.
 // Luật trận nằm ở tran-may.js; cảnh này chỉ vẽ và nhận bấm. Thẻ quân, điểm triệu hồi, nút Bắt đầu vẽ trên dải trời phía trên.
-import { veHinh } from "../hinh.js";
+import { veHinh, boHinh } from "../hinh.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
 import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, LOC_TAM, DOI_HINH, hinhQuan, locQuan } from "../tran-du-lieu.js";
@@ -16,7 +16,10 @@ const Q = "quan", D = "dich", IC = "tran-icon";
 const VIEN = "#1c1426", VANG = "#f2c94c", TIM = "#3b2a58";
 
 // cỡ vẽ: mỗi loại một hệ số, tính từ chiều cao dáng đứng trên tờ gốc
-const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268 };
+const CAO_GOC = { bu: 243, nhay: 187, qua: 231, "tap-su": 182, "nem-sach": 175, "dan-quan": 172, "truong-lang": 250, "khien-sen": 173, "phap-su-suong": 175, "y-si-dia": 172, "dam-truong": 268,
+  // Đợt 3: tờ N/O/P
+  "ma-choi": 132, "nam-lun": 139, "ech-suong": 143, "doi-no": 166, "khong-dau": 169, "buon-ran": 182, "co-bang": 182, "chuong-gio": 196, "nen-thanh": 203,
+  "hoang-hau-tro": 210, "re-co-thu": 195, "thuy-than": 185, "thien-su": 195, "bong-khong-ten": 210 };
 const coQuan = (l) => QUAN[l].cao / CAO_GOC[hinhQuan(l)];
 const HINH_QUAN = [...new Set(THU_TU_QUAN.map(hinhQuan))];
 // hình địch: loại chưa có tờ thì mượn hình loại khác (hinhTam), nhuộm bằng LOC_TAM
@@ -195,7 +198,9 @@ function veTren(g, t) {
     g.save(); if (!duoc) g.globalAlpha = 0.45;
     g.beginPath(); g.rect(th.x, th.y, th.w, 118); g.clip();
     const loc = locQuan(th.loai); if (loc !== "none") g.filter = loc;
-    veHinh(g, Q, hinhQuan(th.loai) + "-the", th.x + th.w / 2, th.y + 150, 0.46);
+    // chân dung: 3 quân có sẵn có dải tên vẽ dưới khung (đẩy xuống cho khuất), tờ N/O/P khung vuông không dải tên
+    const tenThe = hinhQuan(th.loai) + "-the", kh = boHinh(Q).khung?.[tenThe];
+    if (kh) { const sc = (th.w - 8) / kh.w; veHinh(g, Q, tenThe, th.x + th.w / 2, th.y + 4 + kh.h * sc * (QUAN[hinhQuan(th.loai)].bac === "san" ? 1.32 : 1), sc); }
     g.restore();
     const ten = chu("quan." + th.loai);
     chu1(g, ten, th.x + th.w / 2, th.y + 146, ten.length > 9 ? 16 : 20, duoc ? "#f2e6c8" : "#8a8098", "center");

@@ -1,5 +1,5 @@
 // Bảng Thuộc hạ (Đợt 3 phiên 1): thẻ Triệu hồi (banner, gọi 1 / 10) và thẻ Đội hình (chọn tối đa DOI_HINH loại mang vào trận).
-// Hình thuộc hạ chưa có tờ thì mượn chân dung 3 quân có sẵn, nhuộm theo hệ (giống trong trận).
+// Hình thuộc hạ: tờ N/O/P. Loại nào chưa có tờ (hinhTam) thì mượn chân dung 3 quân có sẵn, nhuộm theo hệ (giống trong trận).
 import { t as chu } from "./chu.js";
 import { el, moBang } from "./bang.js";
 import { van } from "./luu.js";
@@ -11,11 +11,11 @@ const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.ad
 const da = (n) => el("span", "xu da", img("hinh/tran-icon/da-hon.png"), String(n));
 const he = (h) => img(`hinh/tran-icon/he-${h}.png`, "icon he");
 // chân dung thuộc hạ (ảnh thật nếu đã có tờ, không thì ảnh tạm nhuộm màu)
-// Trả về khung (span) bọc ảnh; khung cắt bỏ dải tên tiếng Anh vẽ sẵn dưới chân dung.
+// Trả về khung (span) bọc ảnh. Chân dung 3 quân có sẵn có dải tên tiếng Anh vẽ dưới khung: lớp "cat" cắt bỏ.
 export function matQuan(id, cls = "th-mat", loc = locQuan(id)) {
   const i = img(`hinh/quan/${hinhQuan(id)}-the.png`, "");
   if (loc !== "none") i.style.filter = loc;
-  return el("span", "khung-mat " + cls, i);
+  return el("span", "khung-mat " + cls + (QUAN[hinhQuan(id)].bac === "san" ? " cat" : ""), i);
 }
 
 let the = "goi"; // "goi" | "doi"
@@ -35,7 +35,7 @@ export function moBangTH(capNhat) {
       const luoi = el("div", "th-ket");
       vuaGoi.forEach((x, k) => {
         const o = el("div", `th-the bac-${x.bac}`, matQuan(x.id), el("b", "", chu("quan." + x.id)),
-          el("small", x.moi ? "moi" : "", x.moi ? chu("th.moi") : chu("th.manh").replace("{n}", x.manh)), el("i", "bac", x.bac));
+          el("small", x.moi ? "moi" : "", x.moi ? chu("th.moi") : [img(`hinh/trieu-hoi/manh-${x.bac}.png`, "icon manh"), chu("th.manh").replace("{n}", x.manh)]), el("i", "bac", x.bac));
         o.style.animationDelay = k * 0.12 + "s";
         luoi.append(o);
       });
@@ -78,7 +78,7 @@ export function moBangTH(capNhat) {
         el("b", "", chu("quan." + id)),
         el("small", "", he(q.he), " " + chu("vai." + q.vai)),
         el("small", "", `${chu("cs.mau")} ${q.mau} · ${so} · ${chu("th.diem")} ${q.gia}`),
-        el("small", "", coRoi ? (dang ? "✓ " + chu("th.trong-doi") : m ? chu("th.manh-co").replace("{n}", m) : "") : chu("th.chua-co")),
+        el("small", "", coRoi ? (dang ? "✓ " + chu("th.trong-doi") : m ? [img(`hinh/trieu-hoi/manh-${q.bac}.png`, "icon manh"), chu("th.manh-co").replace("{n}", m)] : "") : chu("th.chua-co")),
         el("i", "bac", q.bac === "san" ? chu("bac.san") : q.bac));
       b.title = chu("thn." + id);
       b.addEventListener("click", () => {

@@ -89,6 +89,19 @@ BANG_TO = {
     # tờ M: 3 icon skill còn thiếu, vẽ to gấp ~3 tờ L nên thu 0.35 cho cùng cỡ
     "sk-them": dict(nguon="dot-2/to-m-skill.png", ra="sk-them", thu=0.35, giu_lo=True, lo_nho=150,
                     o=["sk-che-doi", "sk-phan-bon", "sk-giam-gia"]),
+    # Đợt 3 (15/12): tờ N/O/P thuộc hạ R/SR/SSR, nhìn sang phải như tờ H. Chân dung đầu hàng có nhãn tên ngay dưới nên khai như một ô thường.
+    **{k: dict(nguon=f"dot-3/{f}.png", ra="quan", giu_lo=True, lo_nho=150,
+               o=[f"{q}-{d}" for q in ds for d in ["the", "dung1", "dung2", "danh", "dau", "nga"]],
+               chi_than={f"{q}-{d}" for q in ds for d in ["dung1", "dung2"]}, khung_vuong=True,
+               giu_xam={f"thuy-than-{d}" for d in ["the", "dung1", "dung2", "danh", "dau", "nga"]},  # cá voi mây xám nhạt như nền: không xoá lỗ kín
+               nhom=[[f"{q}-dung1", f"{q}-dung2"] for q in ds], bo_nhan=bn, tach=tc, no=2 if k == "thuoc-ha-ssr" else 6)
+       for k, f, ds, bn, tc in [("thuoc-ha-r", "to-n-thuoc-ha-r", ["ma-choi", "nam-lun", "ech-suong", "doi-no"], [(937, 581)], []),  # vệt lưỡi ếch bị nhận nhầm là chữ
+                        ("thuoc-ha-sr", "to-o-thuoc-ha-sr", ["khong-dau", "buon-ran", "co-bang", "chuong-gio", "nen-thanh"], [], [(430, 686, 540, 690)]),
+                        ("thuoc-ha-ssr", "to-p-thuoc-ha-ssr", ["hoang-hau-tro", "re-co-thu", "thuy-than", "thien-su", "bong-khong-ten"], [], [(201, 750, 206, 960)])]},  # cánh Thiên Sứ sát khung chân dung
+    # tờ Q: vòng triệu hồi, thẻ, mảnh, sao
+    "trieu-hoi": dict(nguon="dot-3/to-q-trieu-hoi.png", ra="trieu-hoi", giu_lo=True, lo_nho=150,
+                      o=["vong", "vong-sang", "cot-R", "cot-SR", "cot-SSR", "lung-the", "khung-R", "khung-SR", "khung-SSR",
+                         "manh-R", "manh-SR", "manh-SSR", "sao", "sao-rong", "ve"]),
 }
 
 
@@ -122,7 +135,7 @@ def tim_nhan(a, m, gop_dong=False, khe=28):
             dong.append(dict(x0=c[0], y0=c[1], x1=c[2], y1=c[3], day=c[3], ids=[c[4]], n=1))
     # nhãn có chữ dính liền thành một mảng ("seed"): nhận nếu cùng hàng với một nhãn khác (đáy lệch ≤ 12)
     nhieu = [d for d in dong if d["n"] >= 2 and d["x1"] - d["x0"] > 40]
-    dong = nhieu + [d for d in dong if d["n"] == 1 and d["x1"] - d["x0"] > 40 and d["y1"] - d["y0"] < 36
+    dong = nhieu + [d for d in dong if d["n"] == 1 and d["x1"] - d["x0"] >= 40 and d["y1"] - d["y0"] < 36
                     and any(abs(d["day"] - e["day"]) <= 12 for e in nhieu)]
     if gop_dong:
         # nhãn hai dòng ("Frost Lotus" / "(Rare)"): dòng dưới sát ngay dưới và chồng theo chiều ngang thì gộp vào dòng trên
@@ -264,6 +277,8 @@ def cat_to(ten, cfg):
     a = np.array(im).astype(int)
     bg = nen_cua(a)
     m = np.abs(a - bg).sum(2) > 40
+    # tach: (x0, y0, x1, y1) dải mỏng giữa bóng chân và nhãn bị dính nhau (nét mờ nối liền), cắt rời ra
+    for x0, y0, x1, y1 in cfg.get("tach", ()): m[y0:y1, x0:x1] = False
     the = {}
     for k, hop in cfg.get("the", {}).items():
         x0, y0, x1, y1 = hop[:4]
@@ -285,9 +300,9 @@ def cat_to(ten, cfg):
         for d in sai: dong.remove(d); bo[d["y0"] - 8:d["y1"] + 2, d["x0"] - 2:d["x1"] + 2] = False
     names = cfg["o"]
     if len(dong) != len(names):
-        raise SystemExit(f"{ten}: thấy {len(dong)} nhãn, cần {len(names)}: " + str([(d['x0'], d['y1']) for d in dong]))
+        raise SystemExit(f"{ten}: thấy {len(dong)} nhãn, cần {len(names)}: " + str([(d["x0"], d["y0"], d["y1"]) for d in dong]))
     hinh = m & ~bo
-    lab, n = nd.label(nd.binary_dilation(hinh, iterations=6))
+    lab, n = nd.label(nd.binary_dilation(hinh, iterations=cfg.get("no", 6)))  # no: nới mảng; tờ vẽ sát nhau thì nới ít
     sls = nd.find_objects(lab)
     o = {k: [] for k in names}
     for i, sl in enumerate(sls):
@@ -313,6 +328,8 @@ def cat_to(ten, cfg):
         x0 = min(t[2][1].start for t in mang); x1 = max(t[2][1].stop for t in mang)
         y0, x0 = max(0, y0 - 4), max(0, x0 - 4); y1, x1 = min(a.shape[0], y1 + 4), min(a.shape[1], x1 + 4)
         giu = np.isin(lab[y0:y1, x0:x1], ids) & ~bo[y0:y1, x0:x1]
+        vuong = k.endswith("-the") and cfg.get("khung_vuong")  # chân dung khung kín: không có lỗ nền nào
+        if k in cfg.get("giu_xam", ()) or vuong: giu = nd.binary_fill_holes(giu)
         if k in cfg.get("chi_than", ()):
             # chỉ giữ mảng liền lớn nhất (nới 2 điểm ảnh), bỏ dấu vẽ rời quanh nhân vật
             ll, nn = nd.label(nd.binary_dilation(giu & hinh[y0:y1, x0:x1], iterations=2))
@@ -322,8 +339,13 @@ def cat_to(ten, cfg):
         nhe = k in cfg.get("nhe", ())
         if k in cfg.get("chi_lua", ()): giu &= ngon_lua(a[y0:y1, x0:x1])
         mem = k in cfg.get("mem", ())
-        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=cfg.get("lo_nho", 0), nhe=nhe, bong=not mem)
+        img = xoa_nen(a[y0:y1, x0:x1], bg, giu, eat=0 if (nhe or mem) else 2, lo_kin=not (nhe or mem or cfg.get("giu_lo")), lo_nho=0 if k in cfg.get("giu_xam", ()) or vuong else cfg.get("lo_nho", 0), nhe=nhe, bong=not mem)
         if k in cfg.get("xoa_quang", ()): img = xoa_quang(img)
+        if k.endswith("-the") and cfg.get("khung_vuong"):
+            # chân dung khung vuông: chỉ giữ các hàng/cột phủ kín phần lớn bề ngang (bỏ mẩu chữ nhãn sót dưới khung)
+            op = img[..., 3] > 0
+            hang = np.where(op.mean(1) > 0.6)[0]; cot = np.where(op.mean(0) > 0.6)[0]
+            if len(hang) and len(cot): img = img[hang[0]:hang[-1] + 1, cot[0]:cot[-1] + 1]
         bx0, by0, bx1, by1 = sat_hop(img)
         anh[k] = img[by0:by1, bx0:bx1]
     anh.update(the)
