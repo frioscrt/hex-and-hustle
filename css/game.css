@@ -362,3 +362,32 @@ i.bac { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 
 .goi-hc[data-pha="3"] .gc-day { visibility: visible; }
 .gc-goi-y { margin: 0; color: var(--chu2); font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .gc-the { animation: none; } .gc-trong { transition: none; } }
+
+/* ---------- Đợt 4 phiên 4: thoại cốt truyện, màn kết truyện, Tháp Vô Tận ---------- */
+.thoai { position: fixed; inset: 0; z-index: 9; background: rgba(13, 9, 20, .55); touch-action: manipulation; cursor: pointer; }
+.thoai-anh { position: absolute; bottom: calc(min(30vh, 190px) - 10px); left: max(4vw, env(safe-area-inset-left)); height: min(46vh, 300px); max-width: 40vw; object-fit: contain; filter: drop-shadow(0 4px 0 #0a0610); }
+.thoai[data-phe="dich"] .thoai-anh { left: auto; right: max(4vw, env(safe-area-inset-right)); border: 4px solid var(--vien); border-radius: 6px; height: min(36vh, 220px); }
+.thoai[data-phe="ta"] .thoai-anh { animation: th-vao .25s ease-out; }
+.thoai-hop { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(900px, 94vw); min-height: min(30vh, 180px);
+  background: var(--tim); border: 4px solid var(--vien); border-radius: 8px; padding: 12px 18px 28px; box-shadow: inset 0 2px 0 rgba(255,255,255,.16), 0 4px 0 #0a0610; }
+.thoai-ten { display: block; color: var(--vang); font-size: 22px; margin-bottom: 4px; }
+.thoai[data-phe="dich"] .thoai-ten { color: #ff9a8a; text-align: right; }
+.thoai-cau { margin: 0; font-size: clamp(17px, 2.6vw, 24px); line-height: 1.4; }
+.thoai[data-phe="ke"] .thoai-cau { font-style: italic; color: var(--chu2); text-align: center; padding-top: 10px; }
+.thoai-tiep { position: absolute; right: 14px; bottom: 6px; color: var(--chu2); font-size: 14px; animation: gc-nhay .7s ease-in-out infinite alternate; }
+.thoai-bo { position: absolute; top: max(56px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+@keyframes th-vao { from { transform: translateX(-30px); opacity: 0; } }
+
+.ket-truyen { position: fixed; inset: 0; z-index: 9; background: #0d0914 url("../hinh/canh/tran-thu-do.webp") center / cover; }
+.ket-truyen::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(13,9,20,.35), rgba(13,9,20,.8)); }
+.kt-canh { position: absolute; inset: 0; }
+.kt-pt { position: absolute; left: 26%; bottom: 34%; height: 38vh; filter: drop-shadow(0 6px 0 rgba(0,0,0,.4)); }
+.kt-solenne { position: absolute; right: 24%; bottom: 34%; height: 24vh; filter: drop-shadow(0 6px 0 rgba(0,0,0,.4)); }
+.kt-the { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 92vw); max-height: 92vh; overflow: auto; padding: 16px 20px; text-align: center; z-index: 1; }
+.kt-the h2 { color: var(--vang); margin: 4px 0 8px; font-size: 30px; }
+.kt-so { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.kt-so li { background: var(--dem); border: 3px solid var(--vien); border-radius: 4px; padding: 4px 10px; color: var(--vang); }
+.kt-the .hang { justify-content: center; display: flex; }
+
+.bang .vo-tan { background: var(--dem); border: 3px solid var(--vien); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+.bang .vo-tan > b { color: var(--vang); font-size: 20px; }

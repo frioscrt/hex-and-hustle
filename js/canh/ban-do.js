@@ -3,7 +3,8 @@
 import { font } from "../phong-chu.js";
 import { oKhoa } from "../hinh.js";
 import { t as chu } from "../chu.js";
-import { daChiem, dsTran, moVung, THU_TU_VUNG } from "../chiem.js";
+import { daChiem, dsTran, moVung, THU_TU_VUNG, moVoTan, tangVoTan, tranVoTan } from "../chiem.js";
+import { moThoai } from "../truyen.js";
 import { lucChienTa, lucChienTran } from "../phu-thuy-cap.js";
 import { moChonTran } from "../bang-tran.js";
 import { chonTran } from "./tran.js";
@@ -64,11 +65,20 @@ export default {
     if (dang) {
       const dich = Math.max(...dsTran(dang.id).map(lucChienTran));
       bien(g, dang.x + 40, dang.y - 96, chu("lc.vung"), String(dich), dich > ta ? "#ff8a7a" : "#9be08a");
+    } else if (moVoTan()) {
+      // đã kết truyện: biển Tháp Vô Tận cạnh Thủ Đô, vòng sáng mời leo
+      const v6 = VUNG[5], n = tangVoTan(), lc = lucChienTran(tranVoTan(n));
+      vong(v6);
+      bien(g, v6.x - 330, v6.y + 40, chu("vt.ten") + " · " + chu("vt.tang").replace("{n}", n), String(lc), lc > ta ? "#ff8a7a" : "#9be08a");
     }
   },
   lam(v, c) {
     const vung = v.vung;
-    if (THU_TU_VUNG.includes(vung) && moVung(vung)) moChonTran(vung, (i) => { chonTran(vung, i); c.sang("tran"); });
+    // lần đầu bấm vào vùng: thoại mở chương trước, rồi mới mở bảng chọn trận. Bảng vùng 6 có thêm nút Tháp Vô Tận ("vo-tan").
+    if (THU_TU_VUNG.includes(vung) && moVung(vung)) moThoai("mo-" + vung, () => moChonTran(vung, (i) => {
+      if (i === "vo-tan") chonTran("vo-tan", tangVoTan()); else chonTran(vung, i);
+      c.sang("tran");
+    }));
     else {
       // vùng chưa có trận: nếu vùng trước đã chiếm thì báo "Đợt sau", không thì báo khoá
       const truoc = VUNG[VUNG.findIndex((k) => k.id === vung) - 1];

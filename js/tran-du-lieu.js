@@ -131,6 +131,22 @@ export const DICH = {
   "linh-lao-moc": { he: "nuoc", mau: 105, cong: 18, nhip: 2.4, toc: 0.3, tam: 3, xuyen: 2, sau: 0.7, cao: 110 },
   "phap-su-bao-tuyet": { he: "nuoc", mau: 120, cong: 8, nhip: 2.8, toc: 0.28, tam: 2.5, baoTuyet: { cham: 1.5, giay: 3 }, cao: 108 },
   "do-doc-floe": { he: "nuoc", mau: 3200, cong: 50, nhip: 2.4, toc: 0.14, cao: 220, trum: true, vang: "bang-vang", dongHang: { nhip: 12, bao: 1.6, giay: 3, cong: 30 } },
+  // Vùng 6, Thủ Đô Hội Pháp Sư (cả 5 hệ), Đợt 4 phiên 4, hình ở tờ Y. Số là BẢN NHÁP.
+  //   khienBan: cứ `nhip` giây phủ khiên `khien` điểm lên mình và đồng bọn ở hàng mình + hai hàng kề, cách ≤ `tam` ô; khiên tan sau `giay` giây
+  //   hutDan: đạn nguyền, trúng quân ta thì người bắn hồi lại `hutDan` phần sát thương đã gây
+  //   doiHe: mỗi phát bắn xong thì đổi sang hệ kế trong vòng (hệ đang mang = hệ của phát bắn và hệ khi bị đánh)
+  //   goiTapSu: đứng trên sân thì cứ `nhip` giây gọi `so` Tập Sự ra trước mặt (hàng trên và dưới mình), tối đa `toiDa` con
+  //   giaiDoan: trùm cuối. Máu xuống dưới `duoi` thì quỳ `quy` giây (không ăn đòn, gỡ hết hiệu ứng xấu), đứng dậy đổi sang hệ `he2`,
+  //        đánh và thi phép nhanh hơn (nhịp x`nhip2`). Một đòn to không đánh lọt qua mốc này được.
+  //   nguHanh: trùm cuối thi phép theo vòng Lửa → Mộc → Nước, cứ `nhip` giây (giai đoạn 2: `nhip2`), báo trước `bao` giây:
+  //        Lửa = dung nham hàng quân ta đông nhất (như vùng 4), Mộc = gai cột đông nhất (vùng 3), Nước = đóng băng hàng đông nhất (vùng 5)
+  "hiep-si": { he: "sang", mau: 520, cong: 16, nhip: 1.6, toc: 0.22, cao: 124, khienBan: { nhip: 8, khien: 70, giay: 4, tam: 1.6 } },
+  "tin-do-dem": { he: "toi", mau: 115, cong: 17, nhip: 2.2, toc: 0.3, tam: 3, hutDan: 0.6, cao: 112 },
+  "lang-kinh": { he: "lua", mau: 120, cong: 21, nhip: 2.2, toc: 0.3, tam: 3, doiHe: ["lua", "moc", "nuoc"], cao: 110 },
+  "truong-lao": { he: null, mau: 260, cong: 14, nhip: 2.6, toc: 0.2, tam: 3, goiTapSu: { nhip: 9, so: 2, toiDa: 6 }, cao: 118 },
+  "solenne": { he: "sang", mau: 4400, cong: 52, nhip: 2.4, toc: 0.13, cao: 250, trum: true, vang: "ngu-sac-vang",
+    giaiDoan: { duoi: 0.5, quy: 2.5, he2: "toi", nhip2: 0.75 },
+    nguHanh: { nhip: 11, nhip2: 8, bao: 1.6, lua: { giay: 4, cong: 14 }, moc: { cong: 40 }, nuoc: { giay: 3, cong: 30 } } },
 };
 // cách nhuộm hình tạm (bộ lọc canvas), chỉ dùng khi còn hinhTam; loại nào có locTam riêng thì dùng cái đó
 export const LOC_TAM = "hue-rotate(150deg) saturate(0.8) brightness(0.95)";
@@ -206,6 +222,18 @@ export const VUNG_TRAN = {
       { id: "hai-dang", dot: [{ sau: 3, ds: [["linh-lao-moc", 3], ["thuy-binh-bang", 1]], cach: 2.5 }, { sau: 16, ds: [["thuy-binh-bang", 3], ["phap-su-bao-tuyet", 2]], cach: 3 }, { sau: 16, ds: [["linh-lao-moc", 2], ["phap-su-bao-tuyet", 2], ["thuy-binh-bang", 1]], cach: 2.5 }], thuong: { xu: 240, da: 45, quy: 1 } },
       { id: "xuong-tau", dot: [{ sau: 3, ds: [["thuy-binh-bang", 3], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 16, ds: [["linh-lao-moc", 3], ["thuy-binh-bang", 2], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 18, ds: [["thuy-binh-bang", 2], ["linh-lao-moc", 2], ["phap-su-bao-tuyet", 2]], cach: 2.5 }], thuong: { xu: 300, da: 50, quy: 2 } },
       { id: "soai-ham", trum: true, dot: [{ sau: 3, ds: [["thuy-binh-bang", 3], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 16, ds: [["linh-lao-moc", 3], ["thuy-binh-bang", 2], ["phap-su-bao-tuyet", 2]], cach: 2.5 }, { sau: 18, ds: [["do-doc-floe", 1], ["thuy-binh-bang", 3], ["linh-lao-moc", 1], ["phap-su-bao-tuyet", 2]], cach: 3 }], thuong: { xu: 650, da: 150, quy: 3 } },
+    ],
+  },
+  // Vùng 6, Thủ Đô Hội Pháp Sư: đủ 5 hệ (Sáng, Tối, Lăng Kính đổi hệ, Trưởng Lão trộn). Nền tờ Z. Trùm cuối Solenne 2 giai đoạn.
+  "vung-6": {
+    nen: "tran-thu-do",
+    quy: ["sen", "ot", "gai", "rong", "nam", "co"],
+    tran: [
+      { id: "cong-thanh", dot: [{ sau: 3, ds: [["hiep-si", 2], ["tap-su", 3]], cach: 3 }, { sau: 16, ds: [["hiep-si", 2], ["tin-do-dem", 2]], cach: 3 }], thuong: { xu: 250, da: 50, quy: 1 } },
+      { id: "dai-lo", dot: [{ sau: 3, ds: [["hiep-si", 2], ["lang-kinh", 2]], cach: 3 }, { sau: 16, ds: [["tin-do-dem", 2], ["lang-kinh", 1], ["hiep-si", 2]], cach: 2.5 }], thuong: { xu: 270, da: 50, quy: 1 } },
+      { id: "thu-vien", dot: [{ sau: 3, ds: [["truong-lao", 1], ["hiep-si", 2]], cach: 3 }, { sau: 16, ds: [["lang-kinh", 2], ["tin-do-dem", 2], ["hiep-si", 1]], cach: 2.5 }, { sau: 16, ds: [["truong-lao", 1], ["hiep-si", 2], ["tin-do-dem", 1]], cach: 2.5 }], thuong: { xu: 300, da: 55, quy: 1 } },
+      { id: "hoi-truong", dot: [{ sau: 3, ds: [["hiep-si", 3], ["lang-kinh", 2]], cach: 2.5 }, { sau: 16, ds: [["truong-lao", 1], ["tin-do-dem", 2], ["hiep-si", 2]], cach: 2.5 }, { sau: 18, ds: [["hiep-si", 2], ["lang-kinh", 2], ["tin-do-dem", 2], ["truong-lao", 1]], cach: 2.5 }], thuong: { xu: 360, da: 60, quy: 2 } },
+      { id: "thap-solenne", trum: true, dot: [{ sau: 3, ds: [["hiep-si", 3], ["tin-do-dem", 2]], cach: 2.5 }, { sau: 16, ds: [["lang-kinh", 2], ["truong-lao", 1], ["hiep-si", 2]], cach: 2.5 }, { sau: 18, ds: [["solenne", 1], ["hiep-si", 2], ["tin-do-dem", 2], ["lang-kinh", 1]], cach: 3 }], thuong: { xu: 900, da: 200, quy: 4 } },
     ],
   },
 };

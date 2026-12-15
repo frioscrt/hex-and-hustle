@@ -100,6 +100,14 @@ BANG_TO = {
                    the={"thuy-binh-bang-the": (12, 12, 224, 204), "linh-lao-moc-the": (12, 250, 224, 440), "phap-su-bao-tuyet-the": (12, 486, 224, 667), "do-doc-floe-the": (10, 712, 224, 947)},
                    o=[f"{q}-{d}" for q in ["thuy-binh-bang", "linh-lao-moc", "phap-su-bao-tuyet", "do-doc-floe"] for d in ["di1", "di2", "danh", "dau", "nga"]],
                    nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["thuy-binh-bang", "linh-lao-moc", "phap-su-bao-tuyet", "do-doc-floe"]]),
+    # tờ Y (Đợt 4 phiên 4): địch vùng 6 (cả 5 hệ) + trùm cuối Solenne. Vẽ nhìn sang PHẢI nên lật; xoá nhãn tên dưới chân dung.
+    # Hàng trùm có 7 dáng: thêm "quy" (dáng "down": quỳ, lúc đổi giai đoạn), "gd2" (giai đoạn 2), "nga" (dáng "defeated": ngồi dỗi).
+    "dich-6": dict(nguon="dot-4/to-y-dich-vung-6.png", ra="dich", giu_lo=True, lo_nho=150, sat_chu=55, no=3, lat=True,
+                   tach=[(0, 164, 205, 192), (0, 345, 205, 375), (0, 516, 205, 547), (0, 695, 205, 722), (0, 949, 205, 1004), (927, 378, 939, 515), (752, 726, 760, 950)],  # dải cuối: tách tia cầu vồng của Pháp Sư Lăng Kính khỏi dáng đau (chạm nhau)
+                   the={"hiep-si-the": (6, 6, 200, 164), "tin-do-dem-the": (6, 192, 200, 345), "lang-kinh-the": (6, 374, 200, 516), "truong-lao-the": (6, 546, 200, 695), "solenne-the": (6, 732, 200, 949)},
+                   o=[f"{q}-{d}" for q in ["hiep-si", "tin-do-dem", "lang-kinh", "truong-lao"] for d in ["di1", "di2", "danh", "dau", "nga"]]
+                     + [f"solenne-{d}" for d in ["di1", "di2", "danh", "dau", "quy", "gd2", "nga"]],
+                   nhom=[[f"{q}-di1", f"{q}-di2"] for q in ["hiep-si", "tin-do-dem", "lang-kinh", "truong-lao", "solenne"]]),
     "tran-icon": dict(nguon="dot-2/to-l-icon.png", ra="tran-icon", gop_dong=True, giu_lo=True, lo_nho=150,
                       the={"vo-lo1": (612, 790, 754, 914, True), "vo-lo2": (783, 795, 926, 914, True), "bo-mui-ten": (755, 835, 782, 890, True)},
                       bo={"bo-vo-lo", "bo-mui-ten"}, chi_than={"trung-don"}, bo_nhan=[(201, 876)],  # vệt bay của sách
@@ -416,7 +424,7 @@ CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png"
         "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100),
         "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua"),
         "tran-rung": ("8-san-tran-rung.png", "vua"), "tran-mo": ("9-san-tran-mo.png", "vua"),
-        "tran-cang": ("10-san-tran-cang.png", "vua")}
+        "tran-cang": ("10-san-tran-cang.png", "vua"), "tran-thu-do": ("11-san-tran-thu-do.png", "vua")}
 
 
 def cat_canh(ten):
