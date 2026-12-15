@@ -98,9 +98,19 @@ export const DICH = {
   "phap-su-suong": { he: "nuoc", mau: 70, cong: 12, nhip: 2.2, toc: 0.32, tam: 3, cham: 1.6, chamGiay: 3, cao: 112 },
   "y-si-dia": { he: "nuoc", mau: 110, cong: 6, nhip: 1.4, toc: 0.3, hoi: 28, hoiNhip: 3, hoiTam: 2, cao: 108 },
   "dam-truong": { he: "nuoc", mau: 2000, cong: 40, nhip: 2.4, toc: 0.14, cao: 210, trum: true, song: true },
+  // Vùng 3, Rừng Gai Đen (hệ Mộc), Đợt 4 phiên 1. Hình chờ tờ S: đang mượn hình vùng 1–2, nhuộm xanh lá bằng locTam.
+  //   gai: thuộc hạ đánh gần trúng nó thì bị gai đâm lại (phần sát thương của đòn đó)
+  //   docDan/docGiay: tên tẩm độc, quân ta trúng mất docDan máu mỗi giây trong docGiay giây
+  //   noChet: chết thì nổ bào tử, quân ta trong `tam` ô dính độc `doc`/giây trong `giay` giây
+  //   gaiDam: trùm cứ `nhip` giây cho gai trồi lên ở cột quân ta đông nhất; báo trước `bao` giây; trúng mọi quân ở cột đó `cong` sát thương
+  "linh-gai": { he: "moc", mau: 380, cong: 15, nhip: 1.5, toc: 0.24, cao: 118, gai: 0.25, hinhTam: "khien-sen", locTam: "hue-rotate(-70deg) saturate(1.3) brightness(0.85)" },
+  "cung-doc": { he: "moc", mau: 85, cong: 12, nhip: 2.0, toc: 0.32, tam: 3, docDan: 5, docGiay: 4, cao: 112, hinhTam: "nem-sach", locTam: "hue-rotate(-90deg) saturate(1.4) brightness(0.9)" },
+  "thay-bao-tu": { he: "moc", mau: 140, cong: 10, nhip: 1.6, toc: 0.28, cao: 110, noChet: { doc: 8, giay: 4, tam: 1.6 }, hinhTam: "y-si-dia", locTam: "hue-rotate(-110deg) saturate(1.2) brightness(0.9)" },
+  "lam-chu": { he: "moc", mau: 2600, cong: 45, nhip: 2.4, toc: 0.14, cao: 210, trum: true, gaiDam: { nhip: 10, bao: 1.6, cong: 40 }, hinhTam: "truong-lang", locTam: "hue-rotate(-20deg) saturate(1.3) brightness(0.75)" },
 };
-// cách nhuộm hình tạm (bộ lọc canvas), chỉ dùng khi còn hinhTam
+// cách nhuộm hình tạm (bộ lọc canvas), chỉ dùng khi còn hinhTam; loại nào có locTam riêng thì dùng cái đó
 export const LOC_TAM = "hue-rotate(150deg) saturate(0.8) brightness(0.95)";
+export const locDich = (l) => (DICH[l].hinhTam ? DICH[l].locTam || LOC_TAM : "none");
 
 // Phù thủy đứng mép trái sân: hết máu là thua. Tự bắn phép vào địch gần nhất.
 export const PT_TRAN = { mau: 300, cong: 18, nhip: 1.8 };
@@ -136,6 +146,18 @@ export const VUNG_TRAN = {
       { id: "bai-dia", dot: [{ sau: 3, ds: [["khien-sen", 2], ["y-si-dia", 1], ["phap-su-suong", 1]], cach: 3 }, { sau: 16, ds: [["khien-sen", 3], ["y-si-dia", 2]], cach: 3 }, { sau: 16, ds: [["phap-su-suong", 3], ["khien-sen", 2]], cach: 2.5 }], thuong: { xu: 110, da: 25, quy: 1 } },
       { id: "choi-san", dot: [{ sau: 3, ds: [["khien-sen", 3], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 16, ds: [["khien-sen", 2], ["y-si-dia", 2], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 18, ds: [["khien-sen", 4], ["y-si-dia", 1], ["phap-su-suong", 3]], cach: 2 }], thuong: { xu: 140, da: 30, quy: 2 } },
       { id: "don-suong", trum: true, dot: [{ sau: 3, ds: [["khien-sen", 3], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 16, ds: [["khien-sen", 2], ["y-si-dia", 2], ["phap-su-suong", 2]], cach: 2.5 }, { sau: 18, ds: [["dam-truong", 1], ["khien-sen", 3], ["y-si-dia", 2], ["phap-su-suong", 2]], cach: 3 }], thuong: { xu: 300, da: 80, quy: 3 } },
+    ],
+  },
+  // Vùng 3, Rừng Gai Đen: toàn quân hệ Mộc (Lửa khắc). Nền tạm: cảnh đầm nhuộm xanh lá (locNen) tới khi có tờ T.
+  "vung-3": {
+    nen: "tran-dam", locNen: "hue-rotate(40deg) saturate(1.1) brightness(0.75)",
+    quy: ["gai", "gai", "nam"],
+    tran: [
+      { id: "bia-rung", dot: [{ sau: 3, ds: [["linh-gai", 2], ["tap-su", 2]], cach: 3.5 }, { sau: 16, ds: [["linh-gai", 2], ["cung-doc", 2]], cach: 3 }], thuong: { xu: 120, da: 25, quy: 1 } },
+      { id: "loi-day-leo", dot: [{ sau: 3, ds: [["linh-gai", 2], ["cung-doc", 2]], cach: 3 }, { sau: 16, ds: [["thay-bao-tu", 2], ["linh-gai", 2], ["cung-doc", 1]], cach: 3 }], thuong: { xu: 140, da: 25, quy: 1 } },
+      { id: "hang-nam", dot: [{ sau: 3, ds: [["thay-bao-tu", 3], ["linh-gai", 1]], cach: 3 }, { sau: 16, ds: [["linh-gai", 3], ["cung-doc", 2]], cach: 3 }, { sau: 16, ds: [["thay-bao-tu", 3], ["cung-doc", 2], ["linh-gai", 1]], cach: 2.5 }], thuong: { xu: 160, da: 30, quy: 1 } },
+      { id: "choi-kiem-lam", dot: [{ sau: 3, ds: [["linh-gai", 3], ["cung-doc", 2]], cach: 2.5 }, { sau: 16, ds: [["thay-bao-tu", 2], ["linh-gai", 2], ["cung-doc", 2]], cach: 2.5 }, { sau: 18, ds: [["linh-gai", 4], ["thay-bao-tu", 2], ["cung-doc", 3]], cach: 2 }], thuong: { xu: 200, da: 35, quy: 2 } },
+      { id: "den-gai", trum: true, dot: [{ sau: 3, ds: [["linh-gai", 3], ["cung-doc", 2]], cach: 2.5 }, { sau: 16, ds: [["thay-bao-tu", 2], ["linh-gai", 2], ["cung-doc", 2]], cach: 2.5 }, { sau: 18, ds: [["lam-chu", 1], ["linh-gai", 3], ["thay-bao-tu", 2], ["cung-doc", 2]], cach: 3 }], thuong: { xu: 420, da: 100, quy: 3 } },
     ],
   },
 };
