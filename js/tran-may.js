@@ -31,12 +31,13 @@ function lapLich(tran, r) {
 }
 
 // tui = { "hoi-mau": 3, ... }: thuốc mang vào trận (đã giới hạn ở ngoài)
-// nv = phù thủy mang vào trận: { pt: { mau, cong, nhip, giap }, quanToiDa, sk: { "mua-lua": { cong, cho, he } } } (thiếu thì lấy số gốc)
+// nv = phù thủy mang vào trận: { pt: { mau, cong, nhip, giap }, quanToiDa, sk: { "mua-lua": { cong, cho, he } }, hs: { bu: 1.3 } } (thiếu thì lấy số gốc)
+//   hs = hệ số nhân máu, công, hồi của từng loại thuộc hạ theo sao + cấp (Đợt 3 phiên 3)
 export function taoTran(tran, hat, tui = {}, nv = {}) {
   const r = taoNgauNhien(hat);
   const ptc = { ...PT_TRAN, giap: 0, ...nv.pt };
   return {
-    ptc, quanToiDa: nv.quanToiDa || DIEM.toiDaQuan, skc: nv.sk || { ...SKILL },
+    ptc, quanToiDa: nv.quanToiDa || DIEM.toiDaQuan, skc: nv.sk || { ...SKILL }, hs: nv.hs || {},
     tran, hat, r, t: 0, pha: "xep", gio: tran.trum ? GIO_TRAN.trum : GIO_TRAN.thuong, hetGio: false, lich: lapLich(tran, r), iLich: 0, soDot: tran.dot.length,
     diem: DIEM.dau, hoiDiem: 0, the: {}, // the[loai] = lúc thẻ dùng lại được
     quan: [], dich: [], dan: [], hieu: [], soId: 0, soChet: 0,
@@ -60,6 +61,13 @@ export function giaQuan(s, loai, tru = null) {
 // Lúc xếp quân chưa hồi điểm: điểm còn = điểm đầu trừ giá hiện tại của mọi quân đã đặt (gỡ Buôn Rắn thì giá quân khác quay về giá gốc).
 const diemXep = (s, tru = null) => DIEM.dau - s.quan.filter((q) => q !== tru).reduce((a, q) => a + giaQuan(s, q.loai, tru), 0);
 
+// Chỉ số một loại thuộc hạ trong trận này: số gốc trong QUAN nhân hệ số sao + cấp
+export function chiSoQuan(s, loai) {
+  const q = QUAN[loai], k = s.hs[loai] || 1;
+  if (k === 1) return q;
+  return { ...q, mau: Math.round(q.mau * k), ...(q.cong ? { cong: q.cong * k } : {}), ...(q.hoi ? { hoi: q.hoi * k } : {}) };
+}
+
 // Đặt / gỡ quân. Trả về true nếu được.
 export function coTheDat(s, loai) {
   if (s.pha !== "xep" && s.pha !== "danh") return false;
@@ -67,10 +75,10 @@ export function coTheDat(s, loai) {
 }
 export function datQuan(s, loai, hang, cot) {
   if (cot < 0 || cot >= COT_TA || hang < 0 || hang >= HANG || quanTai(s, hang, cot) || !coTheDat(s, loai)) return false;
-  const q = QUAN[loai];
+  const q = chiSoQuan(s, loai);
   s.diem -= giaQuan(s, loai);
   if (s.pha === "danh") s.the[loai] = s.t + DIEM.choThe;
-  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, dat: s.t, luc: 1, lucDen: -9, khien: 0, khienDen: -9, nguDen: -9, nguCho: 0 });
+  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, m: q, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, dat: s.t, luc: 1, lucDen: -9, khien: 0, khienDen: -9, nguDen: -9, nguCho: 0 });
   if (s.pha === "xep") s.diem = diemXep(s);
   return true;
 }
@@ -205,7 +213,7 @@ function buoc(s) {
   // quân ta
   for (const q of s.quan) {
     if (q.chet) continue;
-    const m = QUAN[q.loai];
+    const m = q.m || QUAN[q.loai];
     if (q.loai === "re-co-thu") q.mau = Math.min(q.mauMax, q.mau + CHIEU["re-co-thu"].tuHoi * dt); // rễ hút nước, tự hồi
     if (s.t < q.nguDen) continue; // Ếch Sương đang ngủ bù
     q.hoi -= s.t < (q.chamDen || -9) ? dt / q.cham : dt; // dính sương: đánh chậm

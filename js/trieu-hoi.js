@@ -4,6 +4,8 @@ import { van, sua } from "./luu.js";
 import { QUAN, THU_TU_QUAN, DOI_HINH } from "./tran-du-lieu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
+import { SK_CAP } from "./pt-du-lieu.js";
+import { heSoTH } from "./th-du-lieu.js";
 
 export const BANNER = {
   gia1: 100, gia10: 900, // Đá cho 1 lượt / 10 lượt
@@ -20,7 +22,10 @@ export const daCo = (id) => !!nha().th?.[id];
 export const manh = (id) => nha().th?.[id]?.manh || 0;
 export const conBaoHiem = () => BANNER.baoHiem - (nha().goi?.bh || 0);
 export const coQua = () => !nha().goi?.qua;
-export const giaGoi = (n) => (n === 10 ? BANNER.gia10 : BANNER.gia1 * n);
+// skill Giảm Giá Summon (nhánh Buôn): bớt phần trăm giá gọi
+export const botGia = () => { const k = nha().pt?.sk?.["giam-gia"] || 0; return k ? SK_CAP["giam-gia"].bot[k - 1] : 0; };
+export const giaGoc = (n) => (n === 10 ? BANNER.gia10 : BANNER.gia1 * n);
+export const giaGoi = (n) => Math.round(giaGoc(n) * (100 - botGia()) / 100);
 export const duDa = (n) => (nha().da || 0) >= giaGoi(n);
 
 export function nhanQua() {
@@ -56,7 +61,7 @@ export function goi(n) {
       if (bac === "SSR") g.bh = 0;
       const id = r.chon(dsBac(bac));
       const moi = !th[id];
-      if (moi) th[id] = { manh: 0 };
+      if (moi) th[id] = { manh: 0, sao: 1, cap: 1, kn: 0 };
       else th[id].manh += BANNER.manh[bac];
       kq.push({ id, bac, moi, manh: moi ? 0 : BANNER.manh[bac] });
     }
@@ -64,6 +69,11 @@ export function goi(n) {
   phat(kq.some((x) => x.bac === "SSR") ? "quy" : "mua");
   return kq;
 }
+
+// sao, cấp của thuộc hạ đã có; hệ số nhân máu, công, hồi (chưa có thì 1)
+export const saoTH = (id) => nha().th?.[id]?.sao || 1;
+export const capTH = (id) => nha().th?.[id]?.cap || 1;
+export const heSoQuan = (id) => (daCo(id) ? heSoTH(saoTH(id), capTH(id)) : 1);
 
 // ---------- đội hình ----------
 export const doiHinh = () => (van().thanh.doiHinh || []).filter((l) => QUAN[l] && daCo(l));

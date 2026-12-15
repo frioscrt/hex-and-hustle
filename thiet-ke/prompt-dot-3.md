@@ -66,6 +66,16 @@ Row 2, cards (portrait-card size, tall rectangle): "card back" (dark purple card
 Row 3, small icons (about 1/6 of the witch's height): "shard R" (a blue crystal shard) · "shard SR" (purple shard) · "shard SSR" (gold shard) · "star" (gold star) · "star empty" (grey star outline) · "summon ticket" (a small paper ticket with a purple seal).
 ```
 
+## Tờ R. Lọ Thuốc Kinh Nghiệm (phiên 3.3)
+
+Gửi trong cuộc chat đã vẽ tờ D (icon nguyên liệu, thuốc Đợt 1), để lọ cùng cỡ, cùng nét với 8 lọ cũ. Dán khối STYLE rồi dán:
+
+```
+SHEET: one more potion icon for the same game, same size and style as the 8 potion bottles in the icon sheet above. Plain flat light-grey background, label under it.
+"exp potion": a round-bottomed glass flask filled with glowing golden liquid with tiny floating stars and an upward arrow-shaped bubble inside, cork stopper wrapped with a purple ribbon, a small paper tag with a gold star. Looks like "knowledge in a bottle".
+No other items.
+```
+
 ## Chưa xin ở đợt này
 
 - Hoạt cảnh triệu hồi dài (người khác vẽ từng khung): game tự ghép từ vòng + cột sáng + thẻ lật.

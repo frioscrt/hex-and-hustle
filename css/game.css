@@ -267,3 +267,27 @@ i.bac { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 
 .icon.manh { width: 16px; height: 16px; vertical-align: middle; }
 .th-o small.chieu { color: var(--vang); font-size: 12px; }
 .th-o small.chieu-mo { display: block; font-size: 11px; line-height: 1.25; text-align: left; padding: 0 2px; }
+
+/* ---------- Đợt 3 phiên 3: sao, cấp thuộc hạ ---------- */
+.hang-sao { display: flex; gap: 1px; justify-content: center; }
+.hang-sao .icon.sao { width: 14px; height: 14px; }
+.hang-sao.to { justify-content: flex-start; }
+.hang-sao.to .icon.sao { width: 22px; height: 22px; }
+.th-o small.du-sao { color: var(--vang); }
+/* khung chân dung đổi theo sao */
+.khung-mat.sao-3, .khung-mat.sao-4 { box-shadow: 0 0 0 2px #d8e0f0, 0 0 8px 1px rgba(216,224,240,.6); }
+.khung-mat.sao-5 { box-shadow: 0 0 0 3px var(--vang), 0 0 12px 3px rgba(242,201,76,.8); animation: sao-5 2.4s linear infinite; }
+@keyframes sao-5 { 0%, 100% { filter: none; } 50% { filter: brightness(1.18) saturate(1.2); } }
+.th-xem { position: relative; display: flex; gap: 12px; align-items: center; padding: 8px; margin: 8px 0; background: var(--dem); border: 3px solid var(--vien); border-radius: 4px; }
+.th-xem.bac-SSR { background: #3a2a18; }
+.th-xem .bac { position: static; font-size: 14px; margin-left: 6px; }
+.khung-mat.xem-mat { width: 110px; height: 110px; border: 3px solid var(--vien); border-radius: 4px; }
+.th-xem-chu { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.th-xem-chu .ten-to { font-weight: 400; font-size: 22px; color: var(--vang); display: inline; }
+.th-xem-chu small { color: var(--chu2); font-size: 13px; display: flex; align-items: center; gap: 3px; }
+.th-xem-chu .he { width: 16px; height: 16px; }
+.cs-th small.len { color: #8ad06a; margin-left: 6px; }
+.chieu-xem { font-size: 13px; color: var(--chu2); }
+.chieu-xem b { color: var(--vang); font-weight: 400; }
+.giam { color: #8ad06a; }
+.cap-th { justify-content: space-between; gap: 10px; } .cap-th small { color: #c8a8f8; }

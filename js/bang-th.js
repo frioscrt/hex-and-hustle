@@ -8,6 +8,9 @@ import { QUAN, THU_TU_QUAN, DOI_HINH, CHIEU, hinhQuan, locQuan } from "./tran-du
 // mô tả chiêu riêng: {ten} lấy số trong CHIEU, {ten%} đổi ra phần trăm
 export const moChieu = (id) => chu("chieu-mo." + id).replace(/\{(\w+)(%?)\}/g, (_, k, pt) => { const v = CHIEU[id][k]; return pt ? Math.round(v * 100) : v; });
 import * as TH from "./trieu-hoi.js";
+import * as TC from "./th-cap.js";
+import { SAO, CAP_TH } from "./th-du-lieu.js";
+import { anhThuoc } from "./hinh-vat.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
@@ -21,15 +24,25 @@ export function matQuan(id, cls = "th-mat", loc = locQuan(id)) {
   return el("span", "khung-mat " + cls + (QUAN[hinhQuan(id)].bac === "san" ? " cat" : ""), i);
 }
 
+// hàng sao: sao vàng đã có, sao rỗng còn lại tới 5
+const hangSao = (n, cls = "hang-sao") => el("span", cls, ...Array.from({ length: SAO.toiDa }, (_, k) => img(`hinh/trieu-hoi/${k < n ? "sao" : "sao-rong"}.png`, "icon sao")));
+// khung chân dung đổi theo sao: 3 sao viền bạc, 5 sao viền cầu vồng (lớp sao-N trên khung)
+const lopSao = (id) => (TH.daCo(id) ? " sao-" + TH.saoTH(id) : "");
+
 let the = "goi"; // "goi" | "doi"
+let manTruoc = ""; // màn vừa vẽ (để biết lúc nào cuộn về đầu)
+let xem = null; // thuộc hạ đang xem chi tiết trong thẻ Đội hình (null = lưới)
 let vuaGoi = null; // kết quả lần gọi gần nhất, hiện trên đầu thẻ Triệu hồi
 
 export function moBangTH(capNhat) {
   const ve = () => {
     const tab = el("div", "pt-tab",
       nut(chu("th.goi"), () => { the = "goi"; ve(); }, the === "goi" ? "chinh" : ""),
-      nut(chu("th.doi"), () => { the = "doi"; vuaGoi = null; ve(); }, the === "doi" ? "chinh" : ""));
-    moBang(chu("bang.th"), [tab, ...(the === "goi" ? theGoi(ve) : theDoi(ve))], () => { vuaGoi = null; });
+      nut(chu("th.doi"), () => { the = "doi"; vuaGoi = null; xem = null; ve(); }, the === "doi" ? "chinh" : ""));
+    moBang(chu("bang.th"), [tab, ...(the === "goi" ? theGoi(ve) : xem ? theXem(ve) : theDoi(ve))], () => { vuaGoi = null; xem = null; });
+    // đổi giữa lưới và chi tiết thì cuộn về đầu bảng
+    const man = `${the}:${xem}`;
+    if (man !== manTruoc) { for (let e = document.getElementById("bang-than"); e; e = e.parentElement) e.scrollTop = 0; manTruoc = man; }
   };
 
   const theGoi = (lai) => {
@@ -55,6 +68,7 @@ export function moBangTH(capNhat) {
       el("p", "goi-y", chu("th.banner-mo")),
       el("p", "goi-y nho", chu("th.ti-le").replace("{ssr}", pc(tl.SSR)).replace("{sr}", pc(tl.SR)).replace("{r}", pc(1 - tl.SSR - tl.SR))),
       el("p", "goi-y nho", chu("th.bao-hiem").replace("{n}", TH.conBaoHiem())),
+      TH.botGia() ? el("p", "goi-y nho giam", chu("th.giam-gia").replace("{n}", TH.botGia())) : null,
       el("p", "", chu("th.co-da") + " ", da(n.da || 0)),
       el("div", "hang",
         ...[1, 10].map((k) => nut([chu("th.goi-" + k) + " ", da(TH.giaGoi(k))], () => {
@@ -74,22 +88,23 @@ export function moBangTH(capNhat) {
     const ds = el("div", "th-luoi");
     for (const id of THU_TU_QUAN) {
       const q = QUAN[id], dang = doi.includes(id), coRoi = TH.daCo(id), m = TH.manh(id);
-      const so = q.vai === "ho-tro" ? `${chu("th.hoi")} ${q.hoi}` : `${chu("th.cong")} ${q.cong}`;
-      const mat = matQuan(id, "th-mat", coRoi ? locQuan(id) : "brightness(0) opacity(0.55)"); // chưa có: chỉ thấy bóng
+      const cs = coRoi ? TC.chiSoTH(id) : q;
+      const so = q.vai === "ho-tro" ? `${chu("th.hoi")} ${cs.hoi}` : `${chu("th.cong")} ${cs.cong}`;
+      const mat = matQuan(id, "th-mat" + lopSao(id), coRoi ? locQuan(id) : "brightness(0) opacity(0.55)"); // chưa có: chỉ thấy bóng
+      const duSao = coRoi && q.bac !== "san" && !TC.chanSao(id);
       const b = el("button", `th-o bac-${q.bac}` + (dang ? " dang" : "") + (coRoi ? "" : " chua"),
         mat,
         el("b", "", chu("quan." + id)),
-        el("small", "", he(q.he), " " + chu("vai." + q.vai)),
-        el("small", "", `${chu("cs.mau")} ${q.mau} · ${so} · ${chu("th.diem")} ${q.gia}`),
+        coRoi ? hangSao(TH.saoTH(id)) : null,
+        el("small", "", he(q.he), " " + chu("vai." + q.vai) + (coRoi ? " · " + chu("th.cap").replace("{n}", TH.capTH(id)) : "")),
+        el("small", "", `${chu("cs.mau")} ${cs.mau} · ${so} · ${chu("th.diem")} ${q.gia}`),
         CHIEU[id] ? el("small", "chieu", "✦ " + chu("chieu." + id)) : null,
-        CHIEU[id] ? el("small", "chieu-mo", moChieu(id)) : null,
-        el("small", "", coRoi ? (dang ? "✓ " + chu("th.trong-doi") : m ? [img(`hinh/trieu-hoi/manh-${q.bac}.png`, "icon manh"), chu("th.manh-co").replace("{n}", m)] : "") : chu("th.chua-co")),
+        el("small", duSao ? "du-sao" : "", coRoi ? (duSao ? "★ " + chu("th.du-sao") : dang ? "✓ " + chu("th.trong-doi") : m ? [img(`hinh/trieu-hoi/manh-${q.bac}.png`, "icon manh"), chu("th.manh-co").replace("{n}", m)] : "") : chu("th.chua-co")),
         el("i", "bac", q.bac === "san" ? chu("bac.san") : q.bac));
       b.title = chu("thn." + id);
       b.addEventListener("click", () => {
-        const ly = TH.doiQuan(id);
-        if (ly) { bao.textContent = chu("th." + (ly === "chua-co" ? "chua-goi" : ly)).replace("{n}", DOI_HINH); bao.hidden = false; return; }
-        capNhat?.(); lai();
+        if (!coRoi) { bao.textContent = chu("th.chua-goi"); bao.hidden = false; return; }
+        xem = id; lai();
       });
       ds.append(b);
     }
@@ -101,6 +116,66 @@ export function moBangTH(capNhat) {
       el("p", "goi-y nho", chu("th.bo-suu-tap").replace("{co}", co).replace("{tong}", THU_TU_QUAN.length)),
       ds,
     ];
+  };
+  // chi tiết một thuộc hạ: sao, cấp, chỉ số, chiêu; nút vào/rút đội, lên sao, cho uống Thuốc Kinh Nghiệm
+  const theXem = (lai) => {
+    const id = xem, q = QUAN[id], cs = TC.chiSoTH(id), sao = TH.saoTH(id), cap = TH.capTH(id);
+    const dang = TH.doiHinh().includes(id);
+    const bao = el("p", "canh-bao"); bao.hidden = true;
+    const baoLoi = (k) => { bao.textContent = chu(k).replace("{n}", DOI_HINH); bao.hidden = false; };
+    const dong = (ten, gt, sau) => el("div", "dong", el("span", "ten", ten), el("b", "", String(gt)), sau != null ? el("small", "len", "→ " + sau) : null);
+    // số sau khi lên sao kế (nếu còn lên được)
+    const g = TC.giaSao(id), csSau = g ? TC.chiSoTH(id, sao + 1, cap) : null;
+    const kn = TC.knTH(id), can = TC.knCanTH(id), tran = TC.chamTran(id);
+    const khoi = [
+      nut("‹ " + chu("th.ve-luoi"), () => { xem = null; lai(); }, "nho"),
+      el("div", "th-xem bac-" + q.bac,
+        matQuan(id, "xem-mat" + lopSao(id)),
+        el("div", "th-xem-chu",
+          el("b", "ten-to", chu("quan." + id)), el("i", "bac", q.bac === "san" ? chu("bac.san") : q.bac),
+          hangSao(sao, "hang-sao to"),
+          el("small", "", he(q.he), " " + chu("vai." + q.vai) + " · " + chu("th.diem") + " " + q.gia),
+          el("small", "", chu("thn." + id)))),
+      // cấp + thanh KN
+      el("div", "dong cap-th", el("span", "ten", chu("th.cap").replace("{n}", cap) + " / " + TC.capToiDaTH(id)),
+        el("small", "", tran && kn >= can ? chu("th.cham-tran") : `${kn}/${can} ${chu("pt.kn")}`)),
+      el("div", "thanh-kn", Object.assign(el("i"), { style: `width:${Math.min(100, Math.round((kn / can) * 100))}%` })),
+      el("div", "danh-sach cs-th",
+        dong(chu("cs.mau"), cs.mau, csSau?.mau),
+        q.vai === "ho-tro" ? dong(chu("th.hoi"), cs.hoi, csSau?.hoi) : dong(chu("th.cong"), cs.cong, csSau?.cong)),
+      CHIEU[id] ? el("p", "chieu-xem", el("b", "", "✦ " + chu("chieu." + id)), " ", moChieu(id)) : null,
+    ];
+    // lên sao
+    const ch = TC.chanSao(id);
+    let giaChu;
+    if (!g) giaChu = chu("th.sao-toi-da");
+    else if (g.manh != null) giaChu = [img(`hinh/trieu-hoi/manh-${q.bac}.png`, "icon manh"), ` ${TH.manh(id)}/${g.manh}`];
+    else giaChu = da(g.da);
+    khoi.push(el("h3", "", chu("th.len-sao")),
+      el("p", "goi-y nho", g ? chu(q.bac === "san" ? "th.sao-goi-san" : "th.sao-goi").replace("{p}", Math.round(SAO.them * 100)).replace("{c}", SAO.capToiDa[sao]) : chu("th.sao-toi-da")),
+      g ? el("div", "hang", nut([chu("th.len-sao") + " ", ...[].concat(giaChu)], () => {
+        const len = TC.lenSao(id);
+        if (len == null) return baoLoi("th." + ch);
+        capNhat?.(); lai();
+      }, "to-nut" + (ch ? " tat" : " chinh"))) : null);
+    // Thuốc Kinh Nghiệm
+    const sl = TC.soThuocKN(), chU = TC.chanUong(id);
+    khoi.push(el("h3", "", chu("thuoc." + TC.THUOC_KN)),
+      el("p", "goi-y nho", chu("th.uong-goi").replace("{n}", CAP_TH.thuoc)),
+      el("div", "hang", nut([img(anhThuoc(TC.THUOC_KN)), " " + chu("th.uong") + ` (×${sl})`], () => {
+        const len = TC.choUong(id);
+        if (len == null) return baoLoi("th.uong-" + chU);
+        capNhat?.(); lai();
+      }, "to-nut" + (chU ? " tat" : ""))));
+    // vào / rút đội
+    khoi.push(el("h3", "", chu("th.doi")),
+      el("div", "hang", nut(dang ? chu("th.rut") : chu("th.vao"), () => {
+        const ly = TH.doiQuan(id);
+        if (ly) return baoLoi("th." + ly);
+        capNhat?.(); lai();
+      }, "to-nut" + (dang ? "" : " chinh"))),
+      bao);
+    return khoi;
   };
   ve();
 }
