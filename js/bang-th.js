@@ -11,6 +11,7 @@ import * as TH from "./trieu-hoi.js";
 import * as TC from "./th-cap.js";
 import { SAO, CAP_TH } from "./th-du-lieu.js";
 import { anhThuoc } from "./hinh-vat.js";
+import { hoatCanhGoi } from "./hoat-canh-goi.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
@@ -33,8 +34,11 @@ let the = "goi"; // "goi" | "doi"
 let manTruoc = ""; // màn vừa vẽ (để biết lúc nào cuộn về đầu)
 let xem = null; // thuộc hạ đang xem chi tiết trong thẻ Đội hình (null = lưới)
 let vuaGoi = null; // kết quả lần gọi gần nhất, hiện trên đầu thẻ Triệu hồi
+let bn = null; // banner đang xem (id vùng hoặc TH.BANNER_THUONG); null = banner vùng nếu có
 
 export function moBangTH(capNhat) {
+  // banner vùng mới mở: lần đầu mở bảng thì nhảy thẳng vào banner đó
+  if (TH.coBannerMoi()) { the = "goi"; bn = null; }
   const ve = () => {
     const tab = el("div", "pt-tab",
       nut(chu("th.goi"), () => { the = "goi"; ve(); }, the === "goi" ? "chinh" : ""),
@@ -52,7 +56,8 @@ export function moBangTH(capNhat) {
       vuaGoi.forEach((x, k) => {
         const o = el("div", `th-the bac-${x.bac}`, matQuan(x.id), el("b", "", chu("quan." + x.id)),
           el("small", x.moi ? "moi" : "", x.moi ? chu("th.moi") : [img(`hinh/trieu-hoi/manh-${x.bac}.png`, "icon manh"), chu("th.manh").replace("{n}", x.manh)]), el("i", "bac", x.bac));
-        o.style.animationDelay = k * 0.12 + "s";
+        if (x.noiBat) o.append(el("i", "noi-bat-nho", "★"));
+        o.style.animationDelay = k * 0.04 + "s";
         luoi.append(o);
       });
       khoi.push(el("h3", "", chu("th.ket-qua")), luoi);
@@ -62,21 +67,45 @@ export function moBangTH(capNhat) {
         nut(chu("th.nhan"), () => { if (TH.nhanQua()) { capNhat?.(); lai(); } }, "nho chinh")));
     }
     const tl = TH.BANNER.tiLe, pc = (x) => +(x * 100).toFixed(1);
-    khoi.push(el("div", "banner",
+    const ds = TH.dsBanner();
+    if (!ds.includes(bn)) bn = ds[0];
+    const vung = bn !== TH.BANNER_THUONG ? bn : null, bv = vung && TH.BANNER_VUNG[vung];
+    const moiMo = TH.coBannerMoi();
+    if (vung && moiMo) { TH.daXemBanner(); capNhat?.(); }
+    // chọn banner (chỉ hiện khi đã có banner vùng)
+    if (ds.length > 1) khoi.push(el("div", "chon-banner", ...ds.map((b) => {
+      const ten = b === TH.BANNER_THUONG ? chu("th.banner") : chu("bn." + b);
+      const k = nut(ten, () => { bn = b; vuaGoi = null; ve(); }, "nho" + (b === bn ? " chinh" : "") + (b !== TH.BANNER_THUONG && moiMo ? " moi-mo" : ""));
+      return k;
+    })));
+    const dauBanner = bv ? [
+      el("span", "gioi-han", chu("th.gioi-han").replace("{vung}", chu("vat." + vung))),
+      el("b", "", chu("bn." + vung)),
+      el("div", "banner-noi-bat", matQuan(bv.noiBat, "noi-bat-mat"),
+        el("div", "chu-nb", el("b", "", "★ " + chu("quan." + bv.noiBat)), el("small", "", chu("bn-mo." + vung)))),
+      el("p", "goi-y nho", chu("th.noi-bat").replaceAll("{ten}", chu("quan." + bv.noiBat)).replace("{p}", Math.round(bv.tiLe * 100)).replace("{ssr}", pc(tl.SSR))),
+      TH.chacNoiBat() ? el("p", "goi-y nho giam", chu("th.chac-noi-bat").replace("{ten}", chu("quan." + bv.noiBat))) : null,
+    ] : [
       el("div", "banner-anh", ...TH.dsBac("SSR").slice(0, 3).map((id) => matQuan(id, "banner-mat"))),
       el("b", "", chu("th.banner")),
       el("p", "goi-y", chu("th.banner-mo")),
+    ];
+    khoi.push(el("div", "banner" + (bv ? " vung" : ""),
+      ...dauBanner,
       el("p", "goi-y nho", chu("th.ti-le").replace("{ssr}", pc(tl.SSR)).replace("{sr}", pc(tl.SR)).replace("{r}", pc(1 - tl.SSR - tl.SR))),
       el("p", "goi-y nho", chu("th.bao-hiem").replace("{n}", TH.conBaoHiem())),
       TH.botGia() ? el("p", "goi-y nho giam", chu("th.giam-gia").replace("{n}", TH.botGia())) : null,
       el("p", "", chu("th.co-da") + " ", da(n.da || 0)),
       el("div", "hang",
         ...[1, 10].map((k) => nut([chu("th.goi-" + k) + " ", da(TH.giaGoi(k))], () => {
-          const kq = TH.goi(k);
+          const kq = TH.goi(k, bn);
           if (!kq) return;
-          vuaGoi = kq; capNhat?.(); lai();
+          capNhat?.();
+          // hoạt cảnh trước, xong mới hiện kết quả trong bảng
+          hoatCanhGoi(kq, () => { vuaGoi = kq; lai(); });
         }, "to-nut" + (TH.duDa(k) ? (k === 10 ? " chinh" : "") : " tat")))),
-      TH.duDa(1) ? null : el("p", "goi-y nho", chu("th.thieu-da"))));
+      TH.duDa(1) ? null : el("p", "goi-y nho", chu("th.thieu-da")),
+      !vung && ds.length === 1 ? el("p", "goi-y nho", chu("th.banner-vung-sau")) : null));
     return khoi;
   };
 

@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 10;
+export const PHIEN_BAN = 11;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -87,10 +87,11 @@ function nhaPT() {
 // th[id] = { manh } thuộc hạ đã có (3 quân có sẵn có từ đầu); manh = mảnh do gọi trùng (Đợt 3 phiên 3 dùng để lên sao).
 // goi = { luot (số lượt đã gọi, làm hạt giống), bh (lượt từ lần ra SSR gần nhất, bảo hiểm), qua (đã nhận quà khai trương) }
 // Đội hình mang vào trận nằm ở thanh.doiHinh (phần "thành", bạn bè sẽ đánh vào ở bản online).
+// Phiên bản 11 (Đợt 3 phiên 4): goi thêm nb (lần SSR sau trên banner vùng chắc chắn là SSR nổi bật), xem (banner vùng đã xem, cho chấm đỏ).
 // Phiên bản 10 (Đợt 3 phiên 3): mỗi thuộc hạ thêm sao (1–5), cap, kn: th[id] = { manh, sao, cap, kn }.
 const thMoi = () => ({ manh: 0, sao: 1, cap: 1, kn: 0 });
 function nhaDot3() {
-  return { th: Object.fromEntries(QUAN_SAN.map((l) => [l, thMoi()])), goi: { luot: 0, bh: 0, qua: false } };
+  return { th: Object.fromEntries(QUAN_SAN.map((l) => [l, thMoi()])), goi: { luot: 0, bh: 0, qua: false, nb: false, xem: null } };
 }
 
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
@@ -125,6 +126,10 @@ const NANG_CAP = {
   9: (v) => {
     for (const id in v.nha.th || {}) v.nha.th[id] = { ...thMoi(), ...v.nha.th[id] };
     v.phienBan = 10; return v;
+  },
+  10: (v) => {
+    v.nha.goi = { nb: false, xem: null, ...v.nha.goi };
+    v.phienBan = 11; return v;
   },
 };
 function nangCap(v) {

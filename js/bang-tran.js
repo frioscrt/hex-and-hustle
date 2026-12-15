@@ -1,4 +1,5 @@
 // Bảng của phần đánh chiếm: chọn trận trong vùng, kết quả trận.
+import { BANNER_VUNG } from "./trieu-hoi.js";
 import { t as chu } from "./chu.js";
 import { el, moBang, dongBang } from "./bang.js";
 import { dsTran, saoCua, moTran, daChiem, dsCoThuoc, loaiMang, datLoaiMang, daLai } from "./chiem.js";
@@ -53,6 +54,7 @@ export function moKetQua(info, sau) {
       el("div", "hang thuong", xu(k.xu), k.da ? da(k.da) : null, ...k.quy.map((id) => el("span", "xu", img(anhNL(id, true)), "★"))));
     khoi.push(dongKN(k), dongKNTH(k.th));
     if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-" + info.vung)));
+    if (k.chiemVung && BANNER_VUNG[info.vung]) khoi.push(el("p", "chiem", chu("tran.banner-moi").replace("{ten}", chu("bn." + info.vung))));
     else if (!k.dau) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
   } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu("tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
   if (info.kq?.no) khoi.push(el("p", "goi-y", chu("tran.doi-no").replace("{n}", ""), xu(info.kq.no)));
