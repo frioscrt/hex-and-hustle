@@ -1,5 +1,6 @@
 // Cảnh Bản đồ: tấm bản đồ trọn vẹn (lâu đài sát mép trên), 6 vòng tròn = chỗ cắm cờ / ổ khoá của 6 vùng.
 // Vùng có trận (vùng 1, 2) bấm được khi vùng trước đã chiếm: mở bảng chọn trận. Vùng đã chiếm cắm cờ tím. Vùng 3–6: Đợt sau.
+import { font } from "../phong-chu.js";
 import { oKhoa } from "../hinh.js";
 import { t as chu } from "../chu.js";
 import { daChiem, dsTran, moVung, THU_TU_VUNG } from "../chiem.js";
@@ -22,13 +23,13 @@ function co(g, x, y, t) {
 
 // biển nhỏ ghi lực chiến: nhãn trên, số dưới
 function bien(g, x, y, nhan, so, mau) {
-  g.font = "24px Tiny5, monospace";
+  g.font = font(24);
   const w = Math.max(g.measureText(nhan).width, g.measureText("⚔ " + so).width * 1.35) + 28;
   g.fillStyle = "rgba(43,29,58,0.92)"; g.strokeStyle = "#1c1426"; g.lineWidth = 5;
   g.beginPath(); g.roundRect(x, y, w, 82, 8); g.fill(); g.stroke();
   g.textAlign = "left"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
   g.fillStyle = "#b8a8d0"; g.fillText(nhan, x + 14, y + 30);
-  g.font = "34px Tiny5, monospace"; g.lineWidth = 6; g.strokeText("⚔ " + so, x + 14, y + 70);
+  g.font = font(34); g.lineWidth = 6; g.strokeText("⚔ " + so, x + 14, y + 70);
   g.fillStyle = mau; g.fillText("⚔ " + so, x + 14, y + 70);
 }
 

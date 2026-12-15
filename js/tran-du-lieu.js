@@ -38,6 +38,40 @@ export const QUAN = {
   "thien-su": { bac: "SSR", he: "sang", vai: "ho-tro", mau: 180, hoi: 36, nhip: 1.8, gia: 5, cao: 136 },
   "bong-khong-ten": { bac: "SSR", he: "toi", vai: "xa", mau: 150, cong: 42, nhip: 1.5, gia: 5, cao: 130 },
 };
+// Chiêu riêng của 14 thuộc hạ gọi được (Đợt 3 phiên 2). Số là BẢN NHÁP. Luật ở tran-may.js, mô tả ở chu.js (`chieu.*`, `chieu-mo.*`:
+// chỗ {ten} trong mô tả lấy số ở đây, {ten%} đổi ra phần trăm).
+//   ma-choi: hồi xong thì quét: gỡ sương chậm cho quân ô kề, quét bay đạn địch trong `quet` ô quanh mình
+//   nam-lun: địch trúng bào tử dính độc `doc`/giây trong `giay` giây
+//   ech-suong: máu dưới `duoi` thì ngủ bù `ngu` giây (không đánh), hồi `hoi` máu tối đa; `cho` giây mới ngủ lại được
+//   doi-no: mỗi đồng xu trúng địch đòi được `xu` xu, tối đa `toiDa` xu mỗi trận (thắng hay thua đều giữ)
+//   khong-dau: bị đánh gần thì phản lại `phan` sát thương của đòn đó
+//   buon-ran: còn đứng trên sân thì thẻ thuộc hạ khác rẻ `giam` điểm (ít nhất 1 điểm, nhiều Buôn Rắn không cộng dồn)
+//   co-bang: đạn băng làm địch đi và đánh chậm còn `cham` tốc độ trong `giay` giây
+//   chuong-gio: hồi mọi quân bị thương ở 8 ô quanh (và chính mình), mỗi người `quanh` lượng hồi
+//   nen-thanh: địch trúng giảng đạo thì "ăn năn", đánh còn `yeu` sát thương trong `giay` giây
+//   hoang-hau-tro: địch trúng bị cháy `chay`/giây (hệ Lửa) trong `giay` giây
+//   re-co-thu: đòn đánh lan sang địch ở hai hàng kề trước mặt (nửa sát thương) và trói chân chúng `troi` giây; tự hồi `tuHoi` máu/giây
+//   thuy-than: hồi cả đội trên sân, mỗi người `caDoi` lượng hồi; người yếu nhất được đủ
+//   thien-su: hồi cả đội `caDoi` lượng hồi, gỡ sương chậm; quân ta đầu tiên ngã được hồi sinh với `hoiSinh` máu (một lần mỗi Thiên Sứ)
+//   bong-khong-ten: phù thủy dùng skill thì `tre` giây sau Bóng nhại lại skill đó, sức `nhai`, nhắm địch gần nhất ở hàng của Bóng
+export const CHIEU = {
+  "ma-choi": { quet: 1.5 },
+  "nam-lun": { doc: 4, giay: 3 },
+  "ech-suong": { duoi: 0.4, ngu: 3, hoi: 0.3, cho: 20 },
+  "doi-no": { xu: 1, toiDa: 30 },
+  "khong-dau": { phan: 0.3 },
+  "buon-ran": { giam: 1 },
+  "co-bang": { cham: 0.6, giay: 2 },
+  "chuong-gio": { quanh: 0.6 },
+  "nen-thanh": { yeu: 0.75, giay: 3 },
+  "hoang-hau-tro": { chay: 6, giay: 3 },
+  "re-co-thu": { troi: 1.5, tuHoi: 6 },
+  "thuy-than": { caDoi: 0.4 },
+  "thien-su": { caDoi: 0.5, hoiSinh: 0.5 },
+  "bong-khong-ten": { nhai: 0.5, tre: 0.8 },
+};
+// đạn riêng của quân đánh xa (vẽ ở cảnh Sân trận)
+export const DAN_QUAN = { nhay: "cau-lua", "doi-no": "xu", "co-bang": "bang", "bong-khong-ten": "trang-khuyet" };
 export const THU_TU_QUAN = Object.keys(QUAN);
 export const QUAN_SAN = THU_TU_QUAN.filter((l) => QUAN[l].bac === "san");
 export const hinhQuan = (l) => QUAN[l].hinhTam || l;
@@ -75,6 +109,8 @@ export const PT_TRAN = { mau: 300, cong: 18, nhip: 1.8 };
 export const DIEM = { dau: 8, hoi: 2.5, toiDa: 12, choThe: 4, toiDaQuan: 6 };
 // Đội hình: số loại thuộc hạ mang vào trận (thẻ trên dải trời).
 export const DOI_HINH = 5;
+// Giới hạn giờ một trận (giây, tính từ lúc bấm Bắt đầu): hết giờ mà còn địch thì thua. Số nháp.
+export const GIO_TRAN = { thuong: 180, trum: 240 };
 
 // Vùng 1, Làng Rêm Mốc: 4 trận nhỏ + 1 trận trùm, mở lần lượt.
 // dot = các đợt địch: sau = giây chờ từ khi đợt trước bắt đầu ra; ds = [loại, số con]; cach = giây giữa hai con.
