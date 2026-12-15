@@ -86,6 +86,8 @@ BANG_TO = {
                          "mu", "ao", "gay", "bua", "giay",
                          "sk-mua-lua", "sk-xieng-gai", "sk-hut-mau", "sk-tay-vang", "sk-mui-thinh", "sk-mieng-ngot",
                          "cau-lua", "sach-bay", "lap-lanh", "trung-don", "bo-vo-lo", "may-doc", "khien-bong", "ngu-zzz"]),
+    # tờ R (Đợt 3 phiên 3): lọ Thuốc Kinh Nghiệm, vẽ to gấp ~4.7 lọ tờ D nên thu cho cùng cỡ
+    "thuoc-kn": dict(nguon="dot-3/to-r-thuoc-kn.png", ra="icon", thu=0.215, giu_lo=True, lo_nho=150, o=["kinh-nghiem"]),
     # tờ M: 3 icon skill còn thiếu, vẽ to gấp ~3 tờ L nên thu 0.35 cho cùng cỡ
     "sk-them": dict(nguon="dot-2/to-m-skill.png", ra="sk-them", thu=0.35, giu_lo=True, lo_nho=150,
                     o=["sk-che-doi", "sk-phan-bon", "sk-giam-gia"]),
