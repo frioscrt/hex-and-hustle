@@ -253,6 +253,10 @@ const CHU = {
     "sks.tay-vang": "bớt {bot}% nổ lò", "sks.mui-thinh": "báo khi lệch quá {nguong}%", "sks.mieng-ngot": "khách trả thêm {them}%", "sks.che-doi": "{ti}% ra gấp đôi", "sks.phan-bon": "cây lớn nhanh hơn {nhanh}%", "sks.giam-gia": "bớt {bot}% giá summon",
     "lc.ta": "Lực chiến của ta", "lc.vung": "Lực chiến vùng",
     "lo.mui-thinh": "Mũi Thính: nồi khịt khịt... lệch quá {p}% rồi, coi chừng nổ!",
+    // Đợt 6.2: chế thuốc ngay trên nồi
+    "lo.goi-tha": "Bấm nguyên liệu để thả vào nồi", "nut.so": "Sổ", "lo.day": "Nồi đầy rồi! Nấu thôi.", "lo.goi-vo": "Nồi vỡ rồi. Bấm vào nồi để sửa.",
+    "lo.goi-khuay": "Bấm vào nồi (hay nút Khuấy!) khi que nằm trong vùng vàng", "lo.goi-nau": "Đủ rồi thì bấm Nấu! bên cạnh.",
+    "lo.goi-tha-noi": "Nồi trống trơn. Bấm nguyên liệu bên dưới để thả vào.", "goi.so": "Mấy tờ công thức dán trên tường. Bấm một lọ để xem cách pha.",
     // ---- Đợt 3: thuộc hạ, banner summon ----
     "quan.ma-choi": "Ma Chổi", "quan.nam-lun": "Nấm Lùn", "quan.ech-suong": "Ếch Sương", "quan.doi-no": "Dơi Nợ",
     "quan.khong-dau": "Không Đầu", "quan.buon-ran": "Buôn Rắn", "quan.co-bang": "Cô Băng", "quan.chuong-gio": "Chuông Gió", "quan.nen-thanh": "Nến Thánh",
@@ -548,6 +552,9 @@ const CHU = {
     "sks.tay-vang": "{bot}% fewer explosions", "sks.mui-thinh": "warns past {nguong}% off", "sks.mieng-ngot": "customers pay {them}% more", "sks.che-doi": "{ti}% chance of double", "sks.phan-bon": "plants grow {nhanh}% faster", "sks.giam-gia": "{bot}% off summons",
     "lc.ta": "Our power", "lc.vung": "Region power",
     "lo.mui-thinh": "Keen Nose: sniff sniff... over {p}% off, it might blow!",
+    "lo.goi-tha": "Tap an ingredient to drop it in", "nut.so": "Book", "lo.day": "The pot is full! Time to brew.", "lo.goi-vo": "The pot is broken. Tap it to repair.",
+    "lo.goi-khuay": "Tap the pot (or Stir!) when the spoon is in the gold zone", "lo.goi-nau": "Ready? Hit Brew! next to me.",
+    "lo.goi-tha-noi": "Empty pot. Tap ingredients below to drop them in.", "goi.so": "Recipes pinned on the wall. Tap a bottle to see the mix.",
     // ---- Phase 3: minions, summon banner ----
     "quan.ma-choi": "Broom Spirit", "quan.nam-lun": "Shroom Trio", "quan.ech-suong": "Mist Frog", "quan.doi-no": "Debt Bat",
     "quan.khong-dau": "Headless Knight", "quan.buon-ran": "Snake Merchant", "quan.co-bang": "Ice Girl", "quan.chuong-gio": "Wind Chime", "quan.nen-thanh": "Holy Candle",

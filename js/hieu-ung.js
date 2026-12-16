@@ -118,3 +118,6 @@ export function thaVi(tu) {
   if (!giu) { if (tu) datNguon(tu); khiTha?.(); }
 }
 export const datKhiThaVi = (f) => { khiTha = f; };
+
+// Một hình bay vòng cung từ tu (phần tử hay điểm màn hình) tới den (Đợt 6.2: nguyên liệu rơi vào nồi). Promise khi tới.
+export const bayToi = (src, tu, den, { co = 48, cao = 150 } = {}) => bay1(src, diem(tu), diem(den), 0, { co, cao, tung: 18 });

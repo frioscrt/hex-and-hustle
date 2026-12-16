@@ -174,6 +174,7 @@ const canTai = (id) => [[CANH[id].nen], [...CANH[id].tai, ...(CANH[id].phuThuy ?
 function sangCanh(id, ngay = false) {
   if (!CANH[id] || (canh && canh.id === id)) return;
   const doi = () => {
+    canh?.ra?.();
     canh = CANH[id];
     no.den = 0; cham = {}; tamPT = null;
     bong.hidden = true;
