@@ -430,3 +430,24 @@ i.bac { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 
 .thanh-xem { display: flex; gap: 12px; align-items: center; margin: 8px 0; }
 .thanh-xem > div { display: flex; flex-direction: column; gap: 2px; }
 .manh-hon { color: #ff8a7a; } .yeu-hon { color: #9be08a; }
+
+/* ---------- Điện thoại (Clair báo 16/12) ---------- */
+/* Chạm nhanh 2 lần không phóng to màn hình (vẫn chụm 2 ngón để phóng được). */
+html, body, * { touch-action: manipulation; }
+/* Điện thoại ngang: thanh trên thành cột trái, thanh dưới thành cột phải (chỉ hình),
+   để khung cảnh cao hết màn hình thay vì bị kẹp giữa hai thanh. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { flex-direction: row; align-items: stretch; }
+  .hud { order: 0; flex-direction: column; justify-content: center; padding: 4px 4px 4px 2px; width: 76px; flex: none; }
+  .hud > .the { display: none; }
+  .hang-hud { flex-direction: column; align-items: stretch; gap: 5px; width: 100%; }
+  .hang-hud > * { width: 100%; min-width: 0; min-height: 32px; font-size: 14px; padding: 2px 4px; justify-content: center; line-height: 1.05; }
+  .the.so .icon { width: 20px; height: 20px; }
+  #san { order: 1; }
+  .nav { order: 2; flex-direction: column; justify-content: center; padding: 4px 2px 4px 4px; gap: 8px; flex: none; }
+  .nav button { padding: 0; width: 52px; min-height: 52px; justify-content: center; }
+  .nav button span { display: none; }
+  .nav button img { width: 34px; height: 34px; }
+  #nut-pt[data-diem]:not([data-diem=""])::after, #nut-th[data-diem]:not([data-diem=""])::after { right: -9px; top: -10px; }
+  .hop .bang { max-height: 96vh; }
+}
