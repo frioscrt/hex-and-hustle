@@ -56,3 +56,6 @@ Mọi file trong thư mục này là **CC0** (tặng công cộng, dùng tự do
 - `hu/thua.mp3`: "Sound effects Pack 2" của (xem trang gốc) · https://opengameart.org/content/sound-effects-pack-2
 - `hu/sao.mp3`: "Bell dings/chimes" của PWL · https://opengameart.org/content/bell-dingschimes
 - `hu/dem.mp3`: "Interface Sounds" của Kenney · https://opengameart.org/content/interface-sounds
+- `hu/tom.mp3`: "Bubble Sound Effects" của BMacZero · https://opengameart.org/content/bubble-sound-effects
+- `hu/soi.mp3`: "Bubble Sound Effects" của BMacZero · https://opengameart.org/content/bubble-sound-effects
+- `hu/up-noi.mp3`: "Waterflow Sound" của TyberiusGames · https://opengameart.org/content/waterflow-sound

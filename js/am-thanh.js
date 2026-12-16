@@ -96,12 +96,14 @@ const HU = ["bam", "khong", "mo", "dong", "chuyen", "gieo", "tuoi", "thu", "quy"
   "khuay-giua", "khuay-vung", "khuay-truot", "nau-dung", "nau-hong", "no", "sua", "khach-toi", "khach-di", "bi-bat",
   "don-xong", "qua", "bu-nhin", "phu-thuy", "gieng",
   // Đợt 6.1: trận đánh + thưởng
-  "tha", "danh-gan", "ban-xa", "trung", "trung-to", "nga", "nem", "skill", "hoi", "chan", "trum", "thang", "thua", "sao", "dem"];
+  "tha", "danh-gan", "ban-xa", "trung", "trung-to", "nga", "nem", "skill", "hoi", "chan", "trum", "thang", "thua", "sao", "dem",
+  // Đợt 6.2: chế thuốc trên nồi
+  "tom", "soi", "up-noi"];
 // Giới hạn để trận đông quân không ồn: mỗi tiếng cách nhau tối thiểu (giây) và tối đa mấy bản cùng kêu.
-const GIAN = { trung: 0.06, "danh-gan": 0.07, "ban-xa": 0.07, hoi: 0.15, chan: 0.08, nga: 0.08, xu: 0.045, dem: 0.03 };
+const GIAN = { trung: 0.06, "danh-gan": 0.07, "ban-xa": 0.07, hoi: 0.15, chan: 0.08, nga: 0.08, xu: 0.045, dem: 0.03, tom: 0.05, soi: 0.12 };
 const TOI_DA_CUNG = 3, TOI_DA_TONG = 10;
 // tiếng hay lặp thì đổi cao độ một chút mỗi lần nghe cho đỡ nhàm
-const LECH = { trung: 0.12, "trung-to": 0.08, "danh-gan": 0.1, "ban-xa": 0.1, xu: 0.1, nga: 0.1, tha: 0.08, sao: 0, dem: 0.15 };
+const LECH = { trung: 0.12, "trung-to": 0.08, "danh-gan": 0.1, "ban-xa": 0.1, xu: 0.1, nga: 0.1, tha: 0.08, sao: 0, dem: 0.15, tom: 0.15, soi: 0.2 };
 const dangKeu = {}; let tongKeu = 0; const lanCuoi = {};
 const dem = {}; // tên -> AudioBuffer (đã tải xong)
 let daTai = false;

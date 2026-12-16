@@ -42,6 +42,8 @@ NGUON = {
   "coin1": (SE + "-9", "12-coin-sound-effects/coins_-_starninjas/coin.1.ogg", "12 Coin Sound Effects", "StarNinjas", "12-coin-sound-effects"),
   "bubble2": (SE + "-9", "bubble-sound-effects/bubbles-single2.wav", "Bubble Sound Effects", "BMacZero", "bubble-sound-effects"),
   "bubbleloop": (SE + "-9", "bubble-sound-effects/bubbles-loop1-amp.wav", "Bubble Sound Effects", "BMacZero", "bubble-sound-effects"),
+  "bubble1": (SE + "-9", "bubble-sound-effects/bubbles-single1.wav", "Bubble Sound Effects", "BMacZero", "bubble-sound-effects"),
+  "bubble3": (SE + "-9", "bubble-sound-effects/bubbles-single3.wav", "Bubble Sound Effects", "BMacZero", "bubble-sound-effects"),
   "magic1": (SE + "-11", "magic-spell-sfx/magical_1_0.ogg", "Magic Spell SFX", "JaggedStone", "magic-spell-sfx"),
   "magic3": (SE + "-11", "magic-spell-sfx/magical_3.ogg", "Magic Spell SFX", "JaggedStone", "magic-spell-sfx"),
   "magic5": (SE + "-11", "magic-spell-sfx/magical_5.ogg", "Magic Spell SFX", "JaggedStone", "magic-spell-sfx"),
@@ -141,6 +143,10 @@ HU = {
   "thua": ("lose", 3.0, "", -3),
   "sao": ("bell", 0.9, "asetrate=44100*1.5,aresample=44100", -4),
   "dem": ("click", None, "asetrate=44100*1.4,aresample=44100", -12),
+  # Đợt 6.2: chế thuốc trên nồi
+  "tom": ("bubble1", 0.6, "asetrate=44100*0.7,aresample=44100", -4),
+  "soi": ("bubble3", 0.8, "", -9),
+  "up-noi": ("water", 1.1, "afade=t=in:d=0.05,asetrate=44100*0.85,aresample=44100", -4),
 }
 
 
