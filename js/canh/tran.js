@@ -1,7 +1,9 @@
 // Cảnh Sân trận (Đợt 2): lưới 5 hàng × 9 cột vẽ đè lên bãi cỏ. Quân ta xếp ở 3 cột trái, địch đi từ phải sang theo đợt.
 // Luật trận nằm ở tran-may.js; cảnh này chỉ vẽ và nhận bấm. Thẻ quân, điểm triệu hồi, nút Bắt đầu vẽ trên dải trời phía trên.
 import { font } from "../phong-chu.js";
-import { veHinh, boHinh, nen as anhNen } from "../hinh.js";
+import { veHinh, veTrang, boHinh, nen as anhNen } from "../hinh.js";
+import { phat } from "../am-thanh.js";
+import { giuVi } from "../hieu-ung.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
 import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, locDich, DOI_HINH, CHIEU, hinhQuan, locQuan } from "../tran-du-lieu.js";
@@ -51,6 +53,53 @@ let chon = null; // loại quân đang cầm để đặt
 let chonX = null; // { k: "thuoc" | "sk", id } đang cầm để ném / dùng
 let toc = 1, lucTruoc = 0, ctx = null;
 let ptPhep = -9, ptDau = -9, ptNem = -9;
+let dungDen = 0; // dừng hình tới lúc này (performance.now)
+
+// ---------- tiếng + rung màn theo việc vừa xảy ra trong trận ----------
+// Máy trận ghi việc vào s.hieu / s.dan / s.quan / s.dich; mỗi khung xem cái nào mới thì kêu (mỗi việc kêu một lần).
+const daNghe = new WeakSet(), daNga = new WeakSet(), danhCu = new WeakMap();
+const RUNG = { // loại hiệu ứng -> [tiếng, độ rung, dừng hình ms]
+  vo: ["bi-bat", 7, 0], set: ["trung-to", 12, 60], bom: ["no", 14, 60], "giai-doan": ["trum", 16, 90],
+  "gai-dam": ["trung-to", 8, 0], "dung-nham": ["trung-to", 8, 0], "dong-hang": ["trung-to", 8, 0], song: ["trung-to", 6, 0],
+  "hoi-sinh": ["quy", 0, 0], chan: ["chan", 0, 0], "noi-dien": ["trum", 6, 0], "goi-tap-su": ["tha", 0, 0],
+};
+function rungMan(manh, ms, dung = 0) {
+  if (manh) ctx?.rung(manh, ms);
+  if (dung) dungDen = Math.max(dungDen, performance.now() + dung);
+}
+function nghe(s, bay) {
+  for (const h of s.hieu) {
+    if (daNghe.has(h)) continue;
+    daNghe.add(h);
+    if (h.loai === "trung") {
+      const to = h.khac > 1 || h.x < 0; // đánh khắc hệ, hay phù thủy bị đánh
+      phat(to ? "trung-to" : "trung");
+      if (h.x < 0) rungMan(6, 180);
+      else if (h.so >= 80) rungMan(4, 160);
+    } else if (h.loai === "hoi" || h.loai === "hoi-dich") phat("hoi");
+    else if (h.loai.startsWith("sk-")) { phat("skill"); rungMan(9, 260, 60); }
+    else if (RUNG[h.loai]) { const [ti, r, d] = RUNG[h.loai]; phat(ti); rungMan(r, 240, d); }
+  }
+  // đạn mới bay ra: tiếng bắn xa (đạn phù thủy cũng vậy)
+  const hangBan = new Set();
+  for (const b of s.dan) if (!daNghe.has(b)) { daNghe.add(b); phat("ban-xa"); hangBan.add(b.hang); }
+  // quân vừa đặt, quân/địch vừa đánh gần, vừa ngã; trùm vừa ra sân
+  for (const [ds, laQuan] of [[s.quan, true], [s.dich, false]]) for (const u of ds) {
+    if (!daNghe.has(u)) {
+      daNghe.add(u); danhCu.set(u, u.danh);
+      if (laQuan) phat("tha");
+      else if (DICH[u.loai]?.trum) { phat("trum"); rungMan(10, 400); }
+      continue;
+    }
+    if (u.chet) { if (!daNga.has(u)) { daNga.add(u); phat("nga"); } continue; }
+    if (u.danh !== danhCu.get(u)) {
+      danhCu.set(u, u.danh);
+      if (!hangBan.has(u.hang) && !(laQuan && QUAN[u.loai]?.vai === "ho-tro")) phat("danh-gan");
+    }
+  }
+  // lọ thuốc vừa ném
+  for (const l of s.bayLo) if (!daNghe.has(l)) { daNghe.add(l); phat("nem"); }
+}
 
 // bảng chọn trận gọi: nạp trận mới ngay (kể cả khi đang đứng ở Sân trận)
 export function chonTran(vung, i) { nap(vung, i); }
@@ -117,9 +166,11 @@ function veLinh(g, s, u, laQuan) {
   if (u.chet) {
     const p = (st - u.chetLuc) / 1.2;
     if (p >= 1) return;
-    g.save(); g.globalAlpha = 1 - p; if (tam) g.filter = loc;
+    g.save(); g.globalAlpha = Math.max(0, 1 - p * 1.6); if (tam) g.filter = loc;
     veHinh(g, nhom, khung("nga"), x, y, co, lat);
-    g.restore(); return;
+    g.restore();
+    veKhoi(g, x, y - 40, p, u.id);
+    return;
   }
   if (st - u.danh < 0.3) dang = "danh";
   else if (st - u.dau < 0.18) dang = "dau";
@@ -148,8 +199,19 @@ function veLinh(g, s, u, laQuan) {
     g.save(); g.globalAlpha = 0.5; g.strokeStyle = "#e0503a"; g.lineWidth = 5;
     g.beginPath(); g.ellipse(x, y - 4, 40, 11, 0, 0, Math.PI * 2); g.stroke(); g.restore();
   }
-  veHinh(g, nhom, laQuan ? `${ten}-${dang}` : khung(dang), x + lech, y, co, lat);
+  // trúng đòn: giật lùi vài điểm ảnh (quân ta lùi trái, địch lùi phải) rồi về chỗ
+  const sauDau = st - u.dau, giat = sauDau >= 0 && sauDau < 0.16 ? (laQuan ? -1 : 1) * 12 * (1 - sauDau / 0.16) : 0;
+  const tenKhung = laQuan ? `${ten}-${dang}` : khung(dang);
+  veHinh(g, nhom, tenKhung, x + lech + giat, y, co, lat);
   if (tam || dien || loeDau) g.restore();
+  // chớp trắng ~80 ms
+  if (sauDau >= 0 && sauDau < 0.08) veTrang(g, nhom, tenKhung, x + lech + giat, y, co, lat, 0.85 * (1 - sauDau / 0.08));
+  // vừa đặt quân: vòng bụi toả dưới chân
+  if (laQuan && st - u.dat < 0.35 && st >= u.dat) {
+    const q = (st - u.dat) / 0.35;
+    g.save(); g.globalAlpha = 0.7 * (1 - q); g.strokeStyle = "#f2e6c8"; g.lineWidth = 6;
+    g.beginPath(); g.ellipse(x, y - 4, 30 + q * 50, 9 + q * 14, 0, 0, Math.PI * 2); g.stroke(); g.restore();
+  }
   const cao = laQuan ? QUAN[loai].cao : DICH[loai].cao;
   if (u.mau < u.mauMax) thanhMau(g, x, y - cao - 10, laQuan ? 70 : DICH[loai].trum ? 140 : 70, u.mau / u.mauMax, laQuan ? "#5ad06a" : "#e0503a");
   huy(g, u.he, x + (laQuan ? -44 : 40), y - cao + 6, 0.15);
@@ -235,6 +297,37 @@ function veDan(g, b) {
   else veHinh(g, IC, "sach-bay", xO(b.x), y + 20, 0.4, true);
 }
 
+// số nảy: bật to rồi co về, vọt lên rồi rơi xuống, mờ dần cuối đời. nhan = chữ nhỏ phía trên (vd "Khắc!")
+function soNay(g, chuSo, x, y, p, het, co, mau, hat = 0, nhan = null) {
+  const q = p / het;
+  const phong = q < 0.1 ? 0.5 + (q / 0.1) * 0.9 : q < 0.22 ? 1.4 - ((q - 0.1) / 0.12) * 0.4 : 1;
+  const lech = (((hat * 997) % 1) - 0.5) * 50; // mỗi số lệch ngang một chút cho đỡ chồng nhau
+  const dy = -(220 * q - 200 * q * q) * 1.1; // lên rồi xuống
+  g.save(); g.globalAlpha = q > 0.65 ? (1 - q) / 0.35 : 1;
+  g.translate(x + lech * q, y + dy); g.scale(phong, phong);
+  g.font = font(co); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  g.lineWidth = Math.max(7, co * 0.2); g.strokeStyle = VIEN; g.strokeText(chuSo, 0, 0);
+  g.fillStyle = mau; g.fillText(chuSo, 0, 0);
+  if (nhan) {
+    g.font = font(co * 0.45); g.lineWidth = 6; g.strokeText(nhan, 0, -co * 0.72);
+    g.fillStyle = "#fff3c0"; g.fillText(nhan, 0, -co * 0.72);
+  }
+  g.restore();
+}
+// quân ngã: mấy cụm khói xám toả ra rồi tan
+function veKhoi(g, x, y, p, id) {
+  if (p > 0.7) return;
+  const q = p / 0.7;
+  g.save(); g.globalAlpha = 0.75 * (1 - q);
+  for (let k = 0; k < 7; k++) {
+    const a = k * 0.9 + id, r = 18 + q * 70 * (0.7 + (k % 3) * 0.2);
+    const cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r * 0.55 - q * 40, rr = 16 + q * 26 * (1 + (k % 2) * 0.4);
+    g.fillStyle = k % 2 ? "#cfc6d8" : "#a89eb8"; g.strokeStyle = VIEN; g.lineWidth = 3;
+    g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+  g.restore();
+}
+
 function veHieu(g, s) {
   for (const h of s.hieu) {
     const p = (s.t - h.luc), x = xO(h.x), y = h.x < 0 ? 560 : chanY(h.hang);
@@ -245,14 +338,13 @@ function veHieu(g, s) {
 function veHieu1(g, s, h, p, x, y) {
   {
     if (h.loai === "trung") {
-      if (p < 0.2) veHinh(g, IC, "trung-don", x, y - 40, 0.42);
+      if (p < 0.2) veHinh(g, IC, "trung-don", x, y - 40, 0.42 * (h.khac > 1 ? 1.3 : 1));
       if (p < 0.9) {
-        g.save(); g.globalAlpha = 1 - p / 0.9;
         const manh = h.khac > 1, yeu = h.khac < 1;
-        chu1(g, "-" + h.so + (manh ? "!" : ""), x + 10, y - 70 - p * 50, manh ? 34 : 26, manh ? VANG : yeu ? "#b8a8d0" : "#ff9a8a", "center");
-        g.restore();
+        soNay(g, "-" + h.so, x + 10, y - 105, p, 0.9, manh ? 60 : yeu ? 32 : 44, manh ? VANG : yeu ? "#a898c0" : "#ff8a78", h.luc, manh ? chu("tran.khac") : null);
       }
     } else if (h.loai === "hoi-dich" && p < 0.8) {
+      if (h.so) soNay(g, "+" + h.so, x, y - 150, p, 0.8, 34, "#7fe0a0", h.luc);
       // y sĩ đỉa hồi máu địch: giọt nước xanh bay lên + số
       g.save(); g.globalAlpha = 1 - p / 0.8;
       g.fillStyle = "#7fd8e0"; g.strokeStyle = VIEN; g.lineWidth = 3;
@@ -330,10 +422,9 @@ function veHieu1(g, s, h, p, x, y) {
       g.restore();
     } else if (h.loai === "nhai" && p < 0.6) {
       g.save(); g.globalAlpha = 1 - p / 0.6; chu1(g, chu("tran.nhai"), x, y - 150 - p * 20, 22, "#c8a0ff", "center"); g.restore();
-    } else if (h.loai === "hoi" && p < 0.7) {
-      g.save(); g.globalAlpha = 1 - p / 0.7;
-      veHinh(g, IC, "lap-lanh", x, y - 50 - p * 40, 0.55);
-      g.restore();
+    } else if (h.loai === "hoi" && p < 0.8) {
+      if (p < 0.7) { g.save(); g.globalAlpha = 1 - p / 0.7; veHinh(g, IC, "lap-lanh", x, y - 50 - p * 40, 0.55); g.restore(); }
+      if (h.so) soNay(g, "+" + h.so, x, y - 130, p, 0.8, 38, "#7fe0a0", h.luc);
     } else if (h.loai === "vo" && p < 0.7) {
       // lọ vỡ: vùng 3×3 loé màu, mảnh chai bắn
       const ta = THUOC_TRAN[h.thuoc].phe === "ta";
@@ -742,7 +833,9 @@ export default {
     if (!cur?.s) nap();
     const s = cur.s;
     const dt = lucTruoc ? (t - lucTruoc) / 1000 : 0; lucTruoc = t;
-    TM.chay(s, dt * toc);
+    // dừng hình ~60 ms sau đòn to (skill, thuốc nổ, trùm đổi giai đoạn) cho thấy lực
+    if (t >= dungDen) TM.chay(s, dt * toc);
+    nghe(s, t);
     // dáng phù thủy theo trận
     if (s.pt.phep !== ptPhep) { ptPhep = s.pt.phep; ctx?.kieuPT("phep", 420); }
     if (s.pt.dau !== ptDau && s.pt.dau > 0) { ptDau = s.pt.dau; ctx?.kieuPT("dau", 300); }
@@ -837,6 +930,9 @@ export default {
 function ketThuc() {
   const s = cur.s, vung = cur.vung, i = cur.i;
   toc = 1;
+  phat(s.pha === "thang" ? "thang" : "thua");
+  // tiền thưởng đã cộng vào ván, nhưng ví chờ bảng kết quả diễn xong mới đếm (bang-tran.js thả ra)
+  if (s.pha === "thang") giuVi();
   if (s.pha === "thang") {
     const sao = TM.saoTran(s);
     const kq = vung === "ban" ? thangBan(s.tran, s.r, s.no) : vung === "vo-tan" ? thangVoTan(i, s.r, s.no) : i === "noi-loan" ? depLoan(vung, s.r, s.no) : thang(vung, i, sao, s.r, s.no);

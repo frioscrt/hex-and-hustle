@@ -61,3 +61,30 @@ export function oKhoa(g, cx, cy) {
   g.beginPath(); g.rect(cx - 15, cy - 8, 30, 24); g.fill(); g.stroke();
   g.fillStyle = "#1c1426"; g.fillRect(cx - 2, cy, 4, 9);
 }
+
+// Bóng trắng của một hình (chớp trắng khi trúng đòn). Làm một lần cho mỗi hình rồi giữ lại,
+// không dùng g.filter vì Safari đời cũ trên iPhone không có.
+const trang = new Map();
+function hinhTrang(url, im) {
+  let c = trang.get(url);
+  if (!c) {
+    c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = "source-in"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    trang.set(url, c);
+  }
+  return c;
+}
+// Vẽ bóng trắng đè đúng chỗ veHinh vẽ, độ đậm a (0..1)
+export function veTrang(g, nhom, ten, x, y, s = 1, lat = false, a = 1) {
+  const k = boHinh(nhom).khung?.[ten], url = `hinh/${nhom}/${ten}.png`, im = taiAnh(url);
+  if (!k || !xong(im)) return;
+  const w = k.w * s, h = k.h * s;
+  const x0 = lat ? x - (k.w - k.ax) * s : x - k.ax * s, y0 = y - k.ay * s;
+  g.save(); g.globalAlpha *= a;
+  if (lat) { g.translate(x0 + w, y0); g.scale(-1, 1); g.drawImage(hinhTrang(url, im), 0, 0, w, h); }
+  else g.drawImage(hinhTrang(url, im), x0, y0, w, h);
+  g.restore();
+}

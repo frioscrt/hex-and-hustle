@@ -52,6 +52,18 @@ NGUON = {
   "crow": (SE, "crow/crow_0.ogg", "Crow", "fvcalderan", "crow"),
   "laugh1": (SE + "-11", "evil-laughter/qubodupevillaughter.flac", "Evil laughter", "qubodup", "evil-laughter"),
   "laugh2": (SE + "-11", "evil-laughter-0/eviljest.flac", "evil laughter", "VennStone", "evil-laughter-0"),
+  # Đợt 6.1: tiếng trận
+  "drop": (KN, RPG + "dropLeather.ogg", "50 RPG sound effects", "Kenney", "50-rpg-sound-effects"),
+  "slice": (SE, "150-combat-sound-effects/150gameeffectsounds/01_combat_melee/knife_slice_48kHz_16bit_0.51s_9438a1db_s03.wav", "150 Combat Sound Effects", "(nhiều tác giả, gom lại)", "150-combat-sound-effects"),
+  "punch": (SE, "150-combat-sound-effects/150gameeffectsounds/01_combat_melee/impact_punch_medium_001_48kHz_16bit_0.35s_bfeb7339_s02.wav", "150 Combat Sound Effects", "(nhiều tác giả, gom lại)", "150-combat-sound-effects"),
+  "punch-heavy": (SE, "150-combat-sound-effects/150gameeffectsounds/01_combat_melee/impact_punch_heavy_000_48kHz_16bit_0.65s_8fb58ba7_s02.wav", "150 Combat Sound Effects", "(nhiều tác giả, gom lại)", "150-combat-sound-effects"),
+  "fire-spell": (SE, "150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Fire Spell Impact 1_s06.wav", "150 Combat Sound Effects", "(nhiều tác giả, gom lại)", "150-combat-sound-effects"),
+  "heal-spell": (SE, "150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Healing Spell Impact 1_s08.wav", "150 Combat Sound Effects", "(nhiều tác giả, gom lại)", "150-combat-sound-effects"),
+  "block": (SE + "-9", "10-impactshield-blocks/impact_-_starninjas/impact.1.ogg", "10 Impact/Shield Blocks", "StarNinjas", "10-impactshield-blocks"),
+  "growl": (SE + "-9", "16-monster-growls/monster_-_starninjas/monster.1.ogg", "16 Monster Growls", "StarNinjas", "16-monster-growls"),
+  "poof": (SE + "-12", "sound-effects-from-monster-rpg-2/Monster RPG 2 Sound Effects - OGG/Monster RPG 2 Sound Effects - OGG/staff_poof.ogg", "Sound effects from Monster RPG 2", "Nooskewl Games", "sound-effects-from-monster-rpg-2"),
+  "win": (SE + "-9", "win-jingle/winjingle/WinBrass.ogg", "Win jingle", "Spring Spring", "win-jingle"),
+  "lose": (SE + "-10", "sound-effects-pack-2/Sound effects Pack 2/Sound effects Pack 2/Lose/OGG/Lose 1 - Sound effects Pack 2.ogg", "Sound effects Pack 2", "(xem trang gốc)", "sound-effects-pack-2"),
 }
 # ---------- nhạc ứng viên: khoá -> (kho, đường dẫn, tên bài, tác giả, trang gốc) ----------
 M = "opengameart-music-"
@@ -113,6 +125,22 @@ HU = {
   "bu-nhin": ("laugh2", 1.8, "asetrate=44100*1.25,aresample=44100", -4),
   "phu-thuy": ("laugh1", 2.6, "", -3),
   "gieng": ("bubble2", None, "aecho=0.8:0.6:180|360:0.5|0.3,apad=pad_dur=0.6", -4),
+  # Đợt 6.1: trận đánh + thưởng
+  "tha": ("drop", None, "", -4),
+  "danh-gan": ("slice", 0.4, "", -8),
+  "ban-xa": ("whoosh", 0.35, "asetrate=44100*1.6,aresample=44100", -9),
+  "trung": ("punch", 0.35, "", -7),
+  "trung-to": ("punch-heavy", 0.6, "", -3),
+  "nga": ("poof", 0.9, "", -5),
+  "nem": ("whoosh", 0.5, "asetrate=44100*0.85,aresample=44100", -6),
+  "skill": ("fire-spell", 1.4, "", -3),
+  "hoi": ("heal-spell", 0.9, "", -8),
+  "chan": ("block", 0.5, "", -6),
+  "trum": ("growl", 2.0, "", -2),
+  "thang": ("win", 4.0, "", -2),
+  "thua": ("lose", 3.0, "", -3),
+  "sao": ("bell", 0.9, "asetrate=44100*1.5,aresample=44100", -4),
+  "dem": ("click", None, "asetrate=44100*1.4,aresample=44100", -12),
 }
 
 

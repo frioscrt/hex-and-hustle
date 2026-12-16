@@ -8,6 +8,8 @@ import { NEM } from "./tran-du-lieu.js";
 import { dangNoiLoan, tranNoiLoan } from "./noi-loan.js";
 import { van } from "./luu.js";
 import { lucChienTa, lucChienTran, capPT } from "./phu-thuy-cap.js";
+import { phat } from "./am-thanh.js";
+import { demSo, thaVi } from "./hieu-ung.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
@@ -69,11 +71,17 @@ export function moKetQua(info, sau) {
   let chon = "lai";
   const xong = (lam) => { chon = lam; dongBang(); };
   const khoi = [];
+  let hangThuong = null;
   if (info.thang) {
     const k = info.kq;
-    khoi.push(el("p", "ket-sao", sao(info.sao)),
+    // sao bật ra từng cái có tiếng, rồi Xu/Đá đếm lên, rồi bay vào ví (xem dien() dưới)
+    saoBat = Array.from({ length: 3 }, () => el("span", "s-sao", "★"));
+    soXu = el("span", "", "0"); soDa = k.da ? el("span", "", "0") : null;
+    hangThuong = el("div", "hang thuong", el("span", "xu", img(anhXu()), soXu), soDa ? el("span", "xu da", img("hinh/tran-icon/da-hon.png"), soDa) : null,
+      ...k.quy.map((id) => el("span", "xu", img(anhNL(id, true)), "★")));
+    khoi.push(el("p", "ket-tieu", chu("tran.ket-thang")), el("p", "ket-sao", ...saoBat),
       el("p", "", chu(info.sao === 3 ? "tran.sao-3" : info.sao === 2 ? "tran.sao-2" : "tran.sao-1")),
-      el("div", "hang thuong", xu(k.xu), k.da ? da(k.da) : null, ...k.quy.map((id) => el("span", "xu", img(anhNL(id, true)), "★"))));
+      hangThuong);
     khoi.push(dongKN(k), dongKNTH(k.th));
     if (k.chiemVung) khoi.push(el("p", "chiem", chu("tran.chiem-" + info.vung)));
     if (k.depLoan) khoi.push(el("p", "chiem", chu("nl.da-dep").replace("{vung}", chu("vat." + info.vung))));
@@ -81,7 +89,7 @@ export function moKetQua(info, sau) {
     else if (k.cuaTa) khoi.push(el("p", "goi-y", chu("ban.thang-ta")));
     else if (info.vung === "ban") khoi.push(el("p", k.dau ? "chiem" : "goi-y", chu(k.dau ? "ban.thang-dau" : "ban.thang-lai")));
     else if (!k.dau && !k.depLoan) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
-  } else khoi.push(el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu(info.vung === "vo-tan" ? "tran.thua-goi-vo-tan" : info.vung === "ban" ? "ban.thua-goi" : "tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
+  } else khoi.push(el("p", "ket-tieu thua", chu("tran.ket-thua")), el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu(info.vung === "vo-tan" ? "tran.thua-goi-vo-tan" : info.vung === "ban" ? "ban.thua-goi" : "tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
   if (info.kq?.no) khoi.push(el("p", "goi-y", chu("tran.doi-no").replace("{n}", ""), xu(info.kq.no)));
   if (info.noMat) khoi.push(el("p", "goi-y", chu("tran.no-mat-tong").replace("{n}", info.noMat)));
   if (info.maKQ) khoi.push(...khoiMaKQ(info.maKQ));
@@ -94,8 +102,21 @@ export function moKetQua(info, sau) {
     coTiep ? nut(chu(vt ? "tran.tiep-vt" : "tran.tiep"), () => xong("tiep"), "chinh") : null,
     (vt || info.i === "noi-loan") && info.thang ? null : nut(chu("tran.lai"), () => xong("lai")),
     nut(chu("tran.ve"), () => xong("ve"))));
-  moBang(info.ten + " · " + chu(info.thang ? "tran.thang" : "tran.thua"), khoi, () => sau(chon));
+  // đóng bảng sớm thì thôi diễn, tiền bay vào ví ngay
+  let hen = [], dungDem = [], daTha = false;
+  const tha = () => { if (daTha || !info.thang) return; daTha = true; thaVi(hangThuong?.isConnected ? hangThuong : null); };
+  moBang(info.ten + " · " + chu(info.thang ? "tran.thang" : "tran.thua"), khoi, () => { hen.forEach(clearTimeout); dungDem.forEach((f) => f()); tha(); sau(chon); });
+  if (!info.thang) return;
+  const k = info.kq, T = 380;
+  for (let i = 0; i < info.sao; i++) hen.push(setTimeout(() => { saoBat[i].classList.add("bat"); phat("sao", 1 + i * 0.12); }, 350 + i * T));
+  const t1 = 350 + info.sao * T + 100;
+  hen.push(setTimeout(() => {
+    dungDem.push(demSo(0, k.xu, 700, (n) => { soXu.textContent = n; }, true));
+    if (soDa) dungDem.push(demSo(0, k.da, 700, (n) => { soDa.textContent = n; }));
+  }, t1));
+  hen.push(setTimeout(tha, t1 + 950));
 }
+let saoBat = [], soXu = null, soDa = null;
 
 // Chọn thuốc mang vào trận (tối đa 3 loại). xong() sau khi đổi.
 export function moChonThuoc(xong) {
