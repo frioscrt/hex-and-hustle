@@ -40,6 +40,22 @@ const no = { dang: false, tu: 0, den: 0 }; // nổ lò thử
 let cham = {}; // vật vừa bị bấm → lúc bấm (cho bù nhìn cười, quạ kêu)
 let hopPT = null; // hộp phù thủy vừa vẽ, để bấm
 
+// ---------- chặn phóng to trên iPhone (Clair chơi bằng web app ngoài màn hình chính) ----------
+// iPhone vẫn phóng to khi chạm nhanh 2 lần dù CSS đã cấm, nhất là khi mở từ màn hình chính.
+// Lần chạm thứ hai sát lần trước: chặn phóng to rồi tự bấm hộ nút đó, để bấm nhanh vẫn ăn.
+let chamCuoi = 0;
+document.addEventListener("touchend", (ev) => {
+  const bay = performance.now(), sat = bay - chamCuoi < 350;
+  chamCuoi = bay;
+  if (!sat || ev.touches.length) return;
+  const dich = ev.target instanceof Element ? ev.target : null;
+  if (dich?.closest("input, textarea, select")) return;
+  ev.preventDefault();
+  (dich?.closest("button, a, label, [role=button]") || dich)?.click?.();
+}, { passive: false });
+// chụm hai ngón cũng không phóng to (phóng rồi khó thu lại trong web app)
+for (const ten of ["gesturestart", "gesturechange"]) document.addEventListener(ten, (ev) => ev.preventDefault(), { passive: false });
+
 // ---------- co giãn theo màn hình ----------
 function coGian() {
   const s = Math.min(san.clientWidth / W, san.clientHeight / H);
@@ -161,8 +177,10 @@ function sangCanh(id, ngay = false) {
   if (ngay) return taiTruoc(...canTai(id)).then(doi);
   dangChuyen = true;
   mo.classList.add("toi");
-  Promise.all([taiTruoc(...canTai(id)), new Promise((ok) => setTimeout(ok, 220))]).then(() => {
-    doi(); mo.classList.remove("toi"); dangChuyen = false;
+  // tải lâu quá 4 giây hay hỏng thì vẫn sang cảnh, hình nào tới sau thì hiện sau (trước đây kẹt màn tối, không bấm được)
+  const tai = Promise.race([taiTruoc(...canTai(id)).catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]);
+  Promise.all([tai, new Promise((ok) => setTimeout(ok, 220))]).then(doi).catch(() => {}).finally(() => {
+    mo.classList.remove("toi"); dangChuyen = false;
   });
 }
 

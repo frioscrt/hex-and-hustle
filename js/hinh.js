@@ -19,7 +19,8 @@ export const nen = (ten) => taiAnh(`hinh/canh/${ten}.webp`);
 const bo = new Map();
 export function boHinh(nhom) {
   if (!bo.has(nhom)) {
-    const b = { khung: null, san: fetch(`hinh/${nhom}/khung.json`).then((r) => r.json()).then((k) => (b.khung = k)) };
+    // tải hỏng (mạng chập chờn) thì quên đi để lần sau tải lại, không làm kẹt cả cảnh
+    const b = { khung: null, san: fetch(`hinh/${nhom}/khung.json`).then((r) => r.json()).then((k) => (b.khung = k)).catch(() => { bo.delete(nhom); }) };
     bo.set(nhom, b);
   }
   return bo.get(nhom);
