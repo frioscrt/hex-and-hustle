@@ -4,6 +4,22 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 16/12 · **LÀM GAME CUỐN HƠN (Đợt 6).** Clair thấy game "không hấp dẫn gì hết". Tớ chơi thử từ đầu trên khung iPhone ngang, thấy 6 chỗ: (1) vào game không có mở đầu, không có mục tiêu, mọi thứ mở hết một lúc; (2) trồng–chế–bán chậm và lời ít hơn đánh trận (Nấm chờ 2 phút thật, thuốc rẻ nhất 18 xu; trận Cổng làng chưa tới 1 phút cho 30 xu + 10 Đá); (3) khách đầu hay đòi thuốc cần hạt lái buôn; (4) chế thuốc là bảng 10 ô che mất cái nồi; (5) trận không có tiếng đòn nào, số sát thương nhỏ, trúng đòn không chớp không giật; (6) thưởng chỉ là dòng chữ. Đưa 5 cách A–E; **Clair chốt 16/12 17h58: làm C rồi D trước** ("C D trước cơ"). A (dẫn dắt 10 phút đầu + nhiệm vụ + mở dần), B (cân lại tiền), E (mục tiêu mỗi ngày) để sau, chưa bác. Mỗi phiên một PR, không đổi cấu trúc ván trừ khi ghi rõ.
+  1. **6.1 "Đã tay" (cách C), không cần hình mới.**
+     - Ví: xu/Đá bay từ chỗ kiếm được (khách, luống thu, bảng thắng trận, bán ở Túi) theo vòng cung vào ô Xu/Đá ở thanh trên; số trong ô đếm lên dần, ô nảy nhẹ, có tiếng xu rơi theo từng đồng.
+     - Thu cây: nguyên liệu bật lên khỏi luống rồi bay vào nút Túi; Quý thì có tia sáng vàng.
+     - Bán thuốc: "+xu" nảy lên trên đầu khách, khách vui nhún một cái.
+     - Trận: số sát thương to, viền đậm, nảy lên rồi rơi; đánh khắc hệ thì số vàng to hơn kèm chữ "Khắc!", bị khắc thì số xám nhỏ; quân trúng đòn chớp trắng ~80 ms và giật lùi vài điểm ảnh; quân ngã thì tan khói; đòn trùm, skill, thuốc nổ thì rung màn nhẹ + dừng hình ~60 ms; hồi máu số xanh.
+     - Tiếng trận (hiện chưa có tiếng nào): thả quân, đánh gần, bắn xa, trúng đòn, quân ngã, ném thuốc, skill, trùm ra sân, thắng, thua. Lấy CC0 như lần trước (bản lưu Kenney/OpenGameArt trên GitHub, khai trong `NGUON` của `thiet-ke/am-thanh/lam-am.py`), ghi nguồn ở `am-thanh/NGUON.md`. Nhiều tiếng trùng một lúc thì giới hạn số tiếng cùng phát để không ồn.
+     - Bảng kết quả trận: sao bật ra từng cái có tiếng, xu/Đá đếm lên.
+     - Kiểm: Playwright iPhone 13 ngang, chụp từng hiệu ứng; đếm tiếng tải đủ; ca cố ý sai (bỏ một file tiếng thì máy kiểm báo thiếu).
+  2. **6.2 Chế thuốc ngay trên nồi (cách D).**
+     - Bỏ bảng 10 ô khi chế. Ở cảnh Lò hiện một dải nguyên liệu dưới màn (icon + số còn), bấm một cái là nguyên liệu bay vòng cung rơi tõm vào nồi, nước bắn, có tiếng.
+     - Mặt nước trong nồi đổi màu dần theo hỗn hợp (lớp màu phủ miệng nồi), sủi to dần theo số đã bỏ; quanh miệng nồi có vạch nhỏ x/10 (x/20 với nồi lớn). Vạc Đồng trở lên vẫn hiện số từng loại như luật cũ.
+     - Nút Nấu to trong cảnh; khuấy nồi (minigame có sẵn) chơi ngay trên nồi thay vì trong bảng, vẫn có Bỏ qua. Kết quả: ra thuốc thì lọ bật lên + loé sáng (đã có lọ bay, làm to hơn), hỏng thì bùn phọt, nổ giữ như cũ. Nút "Đổ hết" = úp nồi. Sổ công thức mở bằng cuốn sổ nhỏ trong cảnh.
+     - Hình: thử bằng hình có sẵn trước. Nếu mặt nước đổi màu trông giả thì xin Clair một tờ ChatGPT (miệng nồi nhìn nghiêng có mặt nước trống, giọt bắn, bong bóng to nhỏ); viết prompt lúc đó.
+     - Luật chế (độ lệch, tỉ lệ, Quý, bí mật, Chế Đôi) giữ nguyên, chỉ đổi cách bấm và cách hiện.
+
 - [ ] 15/12 · **ĐÁNH THÀNH BẠN QUA MÃ (Cách 1 trong tài liệu, sau Đợt 4).** Clair chốt 15/12: thành = **thuộc hạ của mình đi thành 3 đợt** từ phải sang (lật hình, giữ sao + cấp), **phù thủy mình làm trùm cuối**. Nháp tớ nêu, Clair chưa phản đối: mã là một dòng chữ, sao chép dán qua Messenger, sai/cắt thì báo "mã hỏng"; thắng được Xu + Đá, mỗi thành chỉ lấy thưởng lần đầu (thành bạn mạnh lên thì có thưởng lại), đánh mã của chính mình thì không thưởng; có "mã kết quả" gửi lại khoe (phiên 5.2). Không cần hình mới. Chia 2 phiên:
   1. ✅ **5.1 Xếp thành + xuất/dán mã + trận thành bạn** (PR nháp, xem Bàn giao gần nhất) (thuộc hạ phía địch chỉ đánh theo vai: chắn, bắn xa, đánh vùng, hồi máu đồng bọn).
   2. ✅ **5.2 Chiêu riêng thuộc hạ phía địch + phù thủy trùm dùng skill + mã kết quả** (PR nháp, xem Bàn giao gần nhất).
