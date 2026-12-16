@@ -94,7 +94,15 @@ const NOI = {
 // Mỗi tên một file am-thanh/hu/<tên>.mp3. Tải hết sau lần chạm đầu (tổng chừng 300 KB).
 const HU = ["bam", "khong", "mo", "dong", "chuyen", "gieo", "tuoi", "thu", "quy", "xu", "xu-to", "tra", "mua", "don-dat",
   "khuay-giua", "khuay-vung", "khuay-truot", "nau-dung", "nau-hong", "no", "sua", "khach-toi", "khach-di", "bi-bat",
-  "don-xong", "qua", "bu-nhin", "phu-thuy", "gieng"];
+  "don-xong", "qua", "bu-nhin", "phu-thuy", "gieng",
+  // Đợt 6.1: trận đánh + thưởng
+  "tha", "danh-gan", "ban-xa", "trung", "trung-to", "nga", "nem", "skill", "hoi", "chan", "trum", "thang", "thua", "sao", "dem"];
+// Giới hạn để trận đông quân không ồn: mỗi tiếng cách nhau tối thiểu (giây) và tối đa mấy bản cùng kêu.
+const GIAN = { trung: 0.06, "danh-gan": 0.07, "ban-xa": 0.07, hoi: 0.15, chan: 0.08, nga: 0.08, xu: 0.045, dem: 0.03 };
+const TOI_DA_CUNG = 3, TOI_DA_TONG = 10;
+// tiếng hay lặp thì đổi cao độ một chút mỗi lần nghe cho đỡ nhàm
+const LECH = { trung: 0.12, "trung-to": 0.08, "danh-gan": 0.1, "ban-xa": 0.1, xu: 0.1, nga: 0.1, tha: 0.08, sao: 0, dem: 0.15 };
+const dangKeu = {}; let tongKeu = 0; const lanCuoi = {};
 const dem = {}; // tên -> AudioBuffer (đã tải xong)
 let daTai = false;
 const docFile = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
@@ -105,15 +113,24 @@ function taiHU() {
   for (const ten of HU) docFile(`am-thanh/hu/${ten}.mp3`).then((b) => { dem[ten] = b; }).catch(() => {});
 }
 
-// phat("xu"), phat("noi", 1.3) — số thứ hai là độ cao giọng (chỉ cho tiếng nói)
+// phat("xu"), phat("noi", 1.3) — số thứ hai là độ cao giọng (tiếng nói) hay tốc độ phát (tiếng file, 1.2 = cao hơn)
 export function phat(ten, them) {
   if (!san() || caiDat().tat) return;
   try {
     if (NOI[ten]) return NOI[ten](ac.currentTime + 0.01, them);
     const b = dem[ten];
     if (!b) return; // chưa tải xong thì thôi, không chờ
+    const bay = ac.currentTime;
+    if (bay - (lanCuoi[ten] ?? -9) < (GIAN[ten] || 0)) return;
+    if ((dangKeu[ten] || 0) >= TOI_DA_CUNG || tongKeu >= TOI_DA_TONG) return;
+    lanCuoi[ten] = bay;
     const s = ac.createBufferSource();
-    s.buffer = b; s.connect(kenhHU); s.start();
+    s.buffer = b;
+    const l = LECH[ten] || 0;
+    s.playbackRate.value = (typeof them === "number" ? them : 1) * (1 + (Math.random() * 2 - 1) * l);
+    s.connect(kenhHU); s.start();
+    dangKeu[ten] = (dangKeu[ten] || 0) + 1; tongKeu++;
+    s.onended = () => { dangKeu[ten]--; tongKeu--; };
   } catch { /* máy không đủ tính năng: im lặng */ }
 }
 

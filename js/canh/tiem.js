@@ -53,10 +53,23 @@ export default {
     const b = performance.now();
     diRa = diRa.filter((d) => b - d.tu < 2200);
     for (const d of diRa) {
-      const p = Math.max(0, (b - d.tu - 800) / 1400);
+      const p = Math.max(0, (b - d.tu - 800) / 1400), q = (b - d.tu) / 800;
+      // khách vui nhún một cái trước khi đi
+      const nhun = d.dang === "vui" && q < 1 ? Math.abs(Math.sin(q * Math.PI * 2)) * 26 * (1 - q * 0.5) : 0;
       g.globalAlpha = 1 - p;
-      veHinh(g, "khach", `${d.kieu}-${d.dang}`, d.x + (CUA - d.x) * p, CHAN - Math.abs(Math.sin(p * 12)) * 10 * (p > 0), CO, p > 0);
+      veHinh(g, "khach", `${d.kieu}-${d.dang}`, d.x + (CUA - d.x) * p, CHAN - nhun - Math.abs(Math.sin(p * 12)) * 10 * (p > 0), CO, p > 0);
       g.globalAlpha = 1;
+      // "+xu" nảy lên trên đầu khách
+      const r = (b - d.tu) / 1300;
+      if (d.xu && r < 1) {
+        const co = r < 0.12 ? 0.5 + (r / 0.12) * 0.8 : r < 0.24 ? 1.3 - ((r - 0.12) / 0.12) * 0.3 : 1;
+        g.save(); g.globalAlpha = r > 0.7 ? (1 - r) / 0.3 : 1;
+        g.translate(d.x, CHAN - 400 - r * 70); g.scale(co, co);
+        g.font = font(56); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+        g.lineWidth = 10; g.strokeStyle = "#1c1426"; g.strokeText("+" + d.xu, 0, 0);
+        g.fillStyle = "#f2c94c"; g.fillText("+" + d.xu, 0, 0);
+        g.restore();
+      }
     }
   },
   diemDong() {
@@ -72,8 +85,10 @@ export default {
       if (kq.duoi) c.bong(v, chu("bao.duoi"));
       else if (kq.bit) c.bong(v, chu("bao.bi-bat"));
       else c.bong(v, chu(kq.lua ? "bao.lua-xong" : "bao.ban").replace("{xu}", kq.gia + kq.bo) + (kq.bo ? " " + chu("bao.bo").replace("{bo}", kq.bo) : ""));
-      diRa.push({ kieu: k.kieu, dang: kq.bit || kq.duoi ? "gian" : "vui", x: CHO[k.cho ?? i], tu: performance.now() });
+      const x = CHO[k.cho ?? i], vui = !(kq.bit || kq.duoi);
+      diRa.push({ kieu: k.kieu, dang: vui ? "vui" : "gian", x, tu: performance.now(), xu: vui ? kq.gia + kq.bo : 0 });
       if (!kq.duoi) c.kieuPT("dua", 1200);
+      if (vui) c.nguonXu(x, CHAN - 300); // xu bay từ khách vào ví
       c.capNhat();
     }, c.capNhat);
   },

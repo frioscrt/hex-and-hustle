@@ -300,7 +300,7 @@ function hoTro(s, q, m) {
     for (const b of s.dan) if (b.phe === "dich" && !b.het && Math.abs(b.hang - q.hang) <= 1 && Math.abs(b.x - (q.cot + 0.5)) <= c.quet) { b.het = true; lam = true; }
   }
   if (!lam) return;
-  for (const [b, n] of ds) { b.mau = Math.min(b.mauMax, b.mau + n); s.hieu.push({ loai: "hoi", hang: b.hang, x: b.cot + 0.5, luc: s.t }); }
+  for (const [b, n] of ds) { const c0 = b.mau; b.mau = Math.min(b.mauMax, b.mau + n); s.hieu.push({ loai: "hoi", hang: b.hang, x: b.cot + 0.5, luc: s.t, so: Math.round(b.mau - c0) }); }
   if (q.loai !== "qua" && q.loai !== "buon-ran") s.hieu.push({ loai: "ht-" + q.loai, hang: q.hang, x: q.cot + 0.5, luc: s.t });
   q.hoi = m.nhip; q.danh = s.t;
 }
@@ -508,8 +508,8 @@ function buoc(s) {
         const b = s.dich.filter((b) => !b.chet && b.mau < b.mauMax && Math.abs(b.hang - d.hang) <= 1 && Math.abs(b.x - d.x) <= m.hoiTam)
           .sort((a, c) => a.mau / a.mauMax - c.mau / c.mauMax)[0];
         if (b) {
-          b.mau = Math.min(b.mauMax, b.mau + m.hoi); d.hoiCho = m.hoiNhip; d.danh = s.t;
-          s.hieu.push({ loai: "hoi-dich", hang: b.hang, x: b.x, luc: s.t });
+          const c0 = b.mau; b.mau = Math.min(b.mauMax, b.mau + m.hoi); d.hoiCho = m.hoiNhip; d.danh = s.t;
+          s.hieu.push({ loai: "hoi-dich", hang: b.hang, x: b.x, luc: s.t, so: Math.round(b.mau - c0) });
         }
       }
     }
@@ -636,7 +636,7 @@ function hoTroDich(s, d, m) {
     for (const b of s.dan) if ((b.phe === "ta" || b.phe === "pt") && !b.het && Math.abs((b.y ?? b.hang) - d.hang) <= 1 && Math.abs(b.x - d.x) <= c.quet) { b.het = true; lam = true; }
   }
   if (!lam) return;
-  for (const [b, n] of ds) { b.mau = Math.min(b.mauMax, b.mau + n); s.hieu.push({ loai: "hoi-dich", hang: b.hang, x: b.x, luc: s.t }); }
+  for (const [b, n] of ds) { const c0 = b.mau; b.mau = Math.min(b.mauMax, b.mau + n); s.hieu.push({ loai: "hoi-dich", hang: b.hang, x: b.x, luc: s.t, so: Math.round(b.mau - c0) }); }
   if (m.quan !== "qua") s.hieu.push({ loai: "ht-" + m.quan, hang: d.hang, x: d.x, luc: s.t, dich: true });
   d.hoiCho = m.hoiNhip; d.danh = s.t;
 }
@@ -707,7 +707,7 @@ function voLo(s, l) {
   if (m.phe === "ta") {
     for (const q of s.quan) {
       if (q.chet || !trongVung(q, l.hang, l.cot, true)) continue;
-      if (m.hoi) { q.mau = Math.min(q.mauMax, q.mau + m.hoi); s.hieu.push({ loai: "hoi", hang: q.hang, x: q.cot + 0.5, luc: s.t }); }
+      if (m.hoi) { const c0 = q.mau; q.mau = Math.min(q.mauMax, q.mau + m.hoi); s.hieu.push({ loai: "hoi", hang: q.hang, x: q.cot + 0.5, luc: s.t, so: Math.round(q.mau - c0) }); }
       if (m.luc) { q.luc = m.luc; q.lucDen = s.t + m.giay; }
       if (m.khien) { q.khien = m.khien; q.khienDen = s.t + m.giay; }
     }

@@ -41,3 +41,18 @@ Mọi file trong thư mục này là **CC0** (tặng công cộng, dùng tự do
 - `hu/bu-nhin.mp3`: "evil laughter" của VennStone · https://opengameart.org/content/evil-laughter-0
 - `hu/phu-thuy.mp3`: "Evil laughter" của qubodup · https://opengameart.org/content/evil-laughter
 - `hu/gieng.mp3`: "Bubble Sound Effects" của BMacZero · https://opengameart.org/content/bubble-sound-effects
+- `hu/tha.mp3`: "50 RPG sound effects" của Kenney · https://opengameart.org/content/50-rpg-sound-effects
+- `hu/danh-gan.mp3`: "150 Combat Sound Effects" của (nhiều tác giả, gom lại) · https://opengameart.org/content/150-combat-sound-effects
+- `hu/ban-xa.mp3`: "Air whoosh" của pyranostudios · https://opengameart.org/content/air-whoosh
+- `hu/trung.mp3`: "150 Combat Sound Effects" của (nhiều tác giả, gom lại) · https://opengameart.org/content/150-combat-sound-effects
+- `hu/trung-to.mp3`: "150 Combat Sound Effects" của (nhiều tác giả, gom lại) · https://opengameart.org/content/150-combat-sound-effects
+- `hu/nga.mp3`: "Sound effects from Monster RPG 2" của Nooskewl Games · https://opengameart.org/content/sound-effects-from-monster-rpg-2
+- `hu/nem.mp3`: "Air whoosh" của pyranostudios · https://opengameart.org/content/air-whoosh
+- `hu/skill.mp3`: "150 Combat Sound Effects" của (nhiều tác giả, gom lại) · https://opengameart.org/content/150-combat-sound-effects
+- `hu/hoi.mp3`: "150 Combat Sound Effects" của (nhiều tác giả, gom lại) · https://opengameart.org/content/150-combat-sound-effects
+- `hu/chan.mp3`: "10 Impact/Shield Blocks" của StarNinjas · https://opengameart.org/content/10-impactshield-blocks
+- `hu/trum.mp3`: "16 Monster Growls" của StarNinjas · https://opengameart.org/content/16-monster-growls
+- `hu/thang.mp3`: "Win jingle" của Spring Spring · https://opengameart.org/content/win-jingle
+- `hu/thua.mp3`: "Sound effects Pack 2" của (xem trang gốc) · https://opengameart.org/content/sound-effects-pack-2
+- `hu/sao.mp3`: "Bell dings/chimes" của PWL · https://opengameart.org/content/bell-dingschimes
+- `hu/dem.mp3`: "Interface Sounds" của Kenney · https://opengameart.org/content/interface-sounds

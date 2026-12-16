@@ -451,3 +451,19 @@ html, body, * { touch-action: manipulation; }
   #nut-pt[data-diem]:not([data-diem=""])::after, #nut-th[data-diem]:not([data-diem=""])::after { right: -9px; top: -10px; }
   .hop .bang { max-height: 96vh; }
 }
+
+/* ---------- Đợt 6.1: hiệu ứng "đã tay" ---------- */
+#lop-bay { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+#lop-bay .bay { position: absolute; object-fit: contain; will-change: transform; filter: drop-shadow(0 2px 0 #1c1426); }
+#lop-bay .bay.vang { filter: drop-shadow(0 0 6px #ffe27a) drop-shadow(0 0 2px #fff6c0); }
+#lop-bay .tia { position: absolute; color: #ffe27a; font-style: normal; font-size: 22px; text-shadow: 0 0 6px #fff2a0, 0 2px 0 #1c1426; }
+.nay { animation: nay .28s cubic-bezier(.3,1.8,.5,1); }
+@keyframes nay { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.so-vi { display: inline-block; min-width: 1ch; }
+/* bảng kết quả trận: sao bật ra từng cái, số thưởng đếm lên */
+.ket-sao .s-sao { display: inline-block; color: rgba(242,230,200,.18); transform: scale(1); }
+.ket-sao .s-sao.bat { color: var(--vang); animation: sao-bat .42s cubic-bezier(.2,1.9,.4,1); text-shadow: 0 0 10px rgba(255,226,122,.7); }
+@keyframes sao-bat { 0% { transform: scale(.2) rotate(-40deg); } 60% { transform: scale(1.5) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+.hang.thuong .xu { transition: transform .2s; }
+.ket-tieu { text-align: center; font-size: 26px; color: var(--vang); margin: 2px 0 4px; animation: sao-bat .5s cubic-bezier(.2,1.9,.4,1); }
+.ket-tieu.thua { color: #c8b8e0; animation: none; }

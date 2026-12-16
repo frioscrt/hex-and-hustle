@@ -1,11 +1,12 @@
 // Cảnh Vườn: chòi, 9 luống đất, bù nhìn Bù Bì trên cọc, biển chỉ đường, đầm nhỏ. Toạ độ theo ảnh nền 1536×864.
 // Đợt 1: bấm luống trống = gieo hạt; luống chưa tưới = tưới; cây chín = thu. Cây lớn theo phút thật.
 import { veHinh } from "../hinh.js";
-import { NHOM_CAY } from "../hinh-vat.js";
 import { trangLuong, tuoi, thu, laiBuonHetHang } from "../the-gioi.js";
 import { chonHat, fmtPhut, moLaiBuon } from "../bang.js";
 import { t as chu } from "../chu.js";
 import { phat } from "../am-thanh.js";
+import { bayTui, diemMan } from "../hieu-ung.js";
+import { anhNL, NHOM_CAY } from "../hinh-vat.js";
 
 const BN = "do/qua-bu-nhin";
 // Lái buôn hạt đứng trên bãi cỏ trước vườn, xe đẩy bên cạnh. Bán hết hàng thì đẩy xe đi, mai quay lại.
@@ -69,6 +70,8 @@ export function lamLuong(i, v, c) {
   if (!o) return chonHat(i, (cay) => { c.bong(v, chu("bao.da-gieo").replace("{cay}", chu("cay." + cay))); c.capNhat(); });
   if (o.chin) {
     const kq = thu(i);
+    // nguyên liệu bật lên khỏi luống rồi bay vào nút Túi (Quý: tia sáng vàng)
+    bayTui(anhNL(kq.cay, kq.quy > 0), diemMan(v.x + v.w / 2, v.y + v.h * 0.6), Math.min(kq.so, 3), kq.quy > 0);
     c.bong(v, `+${kq.so} ${chu("cay." + kq.cay)}` + (kq.quy ? ` (${kq.quy} ★${chu("quy")}!)` : ""));
     return;
   }

@@ -15,6 +15,7 @@ import { nhipTiem } from "./the-gioi.js";
 import { nhipNoiLoan, vungNoiLoan } from "./noi-loan.js";
 import { anhXu } from "./hinh-vat.js";
 import { phat, nhacCanh } from "./am-thanh.js";
+import { bayVi, demSo, layNguon, dangGiuVi, datKhiThaVi, datNguon, diemMan } from "./hieu-ung.js";
 import { moBangAm, veNutAm } from "./bang-am.js";
 import { moBangPT } from "./bang-pt.js";
 import { moBangTH } from "./bang-th.js";
@@ -37,6 +38,7 @@ let tamPT = null; // dáng tạm của phù thủy: { kieu, den }
 
 let canh = null, tiaSang = null, dangChuyen = false;
 const no = { dang: false, tu: 0, den: 0 }; // nổ lò thử
+const rung = { manh: 0, den: 0, dai: 1 }; // rung màn: độ mạnh (điểm ảnh khung vẽ), lúc hết
 let cham = {}; // vật vừa bị bấm → lúc bấm (cho bù nhìn cười, quạ kêu)
 let hopPT = null; // hộp phù thủy vừa vẽ, để bấm
 
@@ -67,8 +69,10 @@ addEventListener("resize", coGian);
 // ---------- vẽ ----------
 function khung1(t) {
   no.dang = t < no.den;
-  const rung = no.dang && t - no.tu < 600 ? (Math.floor(t / 40) % 2 ? 8 : -8) : 0;
-  g.setTransform(1, 0, 0, 1, rung, 0);
+  let rx = no.dang && t - no.tu < 600 ? (Math.floor(t / 40) % 2 ? 8 : -8) : 0, ry = 0;
+  // rung màn nhẹ (trận: đòn to, skill, thuốc nổ), tắt dần
+  if (t < rung.den) { const k = rung.manh * ((rung.den - t) / rung.dai); rx += Math.sin(t * 0.09) * k; ry += Math.cos(t * 0.113) * k * 0.6; }
+  g.setTransform(1, 0, 0, 1, rx, ry);
   g.fillStyle = M.vien; g.fillRect(-10, 0, W + 20, H);
   veNen(g, canh.nen);
   canh.ve?.(g, t, cham, no);
@@ -158,6 +162,10 @@ const CTX = {
   kieuPT: (kieu, ms) => { tamPT = { kieu, den: performance.now() + ms }; },
   no: () => { const b = performance.now(); no.tu = b; no.den = b + 3000; },
   capNhat: () => capNhatHud(),
+  // rung màn: manh điểm ảnh, ms; rung to hơn đè rung nhỏ đang chạy
+  rung: (manh, ms = 220) => { const b = performance.now(); if (b < rung.den && rung.manh * ((rung.den - b) / rung.dai) > manh) return; rung.manh = manh; rung.dai = ms; rung.den = b + ms; },
+  // tiền kiếm ở lần cộng kế tiếp bay ra từ điểm (x, y) trên khung vẽ
+  nguonXu: (x, y) => datNguon(diemMan(x, y)),
   sang: (id) => sangCanh(id),
 };
 
@@ -215,16 +223,41 @@ function capNhatChu() {
     b.classList.toggle("dang", b.dataset.canh === canh?.id);
   });
 }
+// ---------- ví (Xu, Đá): tiền tăng thì đồng xu bay vào ô rồi số đếm lên dần; tiêu tiền thì đổi ngay ----------
+const vi = {
+  xu: { so: null, muc: null, dung: null, anh: anhXu() },
+  da: { so: null, muc: null, dung: null, anh: "hinh/tran-icon/da-hon.png" },
+};
+for (const loai of ["xu", "da"]) {
+  const o = $("#" + loai), so = document.createElement("span");
+  so.className = "so-vi";
+  o.replaceChildren(Object.assign(new Image(), { src: vi[loai].anh, alt: "", className: "icon" }), so);
+  vi[loai].o = so;
+}
+const veVi = (loai, so) => { vi[loai].so = so; vi[loai].o.textContent = String(so); };
+function capNhatVi(loai, moi) {
+  const v = vi[loai];
+  if (v.muc == null || moi < v.muc) { v.dung?.(); v.dung = null; v.muc = moi; veVi(loai, moi); return; }
+  if (moi === v.muc || dangGiuVi()) return;
+  const them = moi - v.muc;
+  v.muc = moi;
+  bayVi(loai, layNguon(), them, () => {
+    v.dung?.();
+    v.dung = demSo(v.so, v.muc, Math.min(900, 300 + them * 6), (so) => veVi(loai, so));
+  });
+}
+datKhiThaVi(() => capNhatHud());
+
 // tiền, sao tiệm, số khách đang chờ (chấm đỏ trên nút Tiệm)
 function capNhatHud() {
   const n = van().nha;
-  $("#xu").replaceChildren(Object.assign(new Image(), { src: anhXu(), alt: "", className: "icon" }), String(n.xu));
+  capNhatVi("xu", n.xu);
   $("#xu").title = chu("hud.xu");
   $("#sao").textContent = "★ " + n.sao.toFixed(1);
   $("#sao").title = chu("hud.sao");
   // Đá Linh Hồn: chỉ hiện khi đã có (thắng trận đầu)
-  $("#da").hidden = !n.da;
-  $("#da").replaceChildren(Object.assign(new Image(), { src: "hinh/tran-icon/da-hon.png", alt: "", className: "icon" }), String(n.da || 0));
+  $("#da").hidden = !n.da && !vi.da.muc;
+  capNhatVi("da", n.da || 0);
   $("#da").title = chu("hud.da");
   $("#nut-tui").textContent = chu("nut.tui");
   // nút Phù thủy: cấp + chấm đỏ khi còn điểm skill chưa dùng
@@ -306,4 +339,4 @@ if (!v0.nha.ngonNgu) {
   hop.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { doiNgonNgu(b.dataset.nn); hop.hidden = true; moChonPT(); }));
 } else moChonPT();
 // để kiểm tra bằng máy: window.__hh.sang("lo")
-window.__hh = { sang: (id) => sangCanh(id, true), canh: () => canh?.id, van, sua, hud: capNhatHud };
+window.__hh = { sang: (id) => sangCanh(id, true), canh: () => canh?.id, van, sua, hud: capNhatHud, vi: () => ({ xu: vi.xu.so, da: vi.da.so }) };
