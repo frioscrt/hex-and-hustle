@@ -121,6 +121,10 @@ export function moTui(capNhat) {
     }
     khoi.push(el("h3", "", chu("tui.thuoc")), coTh ? th : el("p", "goi-y", chu("tui.thuoc-trong")));
     // Đợt 8.1: mồi câu mang về từ đi làm (dùng ở câu cá, 8.3)
+    // Đợt 8.2: món đã nấu (cho ăn ở Căng tin)
+    const mon = Object.entries(k.mon || {}).flatMap(([m, o]) => [[m, true, o.n], [m, false, o.t]]).filter((x) => x[2]);
+    if (mon.length) khoi.push(el("h3", "", chu("tui.mon")), el("div", "danh-sach", ...mon.map(([m, ngon, so]) =>
+      el("div", "dong", img(`hinh/bep/${m}.png`), el("span", "ten", chu("mon." + m) + (ngon ? " ★" : ""), el("br"), el("small", "", chu("tui.mon-mo"))), el("b", "", "×" + so)))));
     if (k.moi) khoi.push(el("h3", "", chu("tui.khac")), el("div", "danh-sach", el("div", "dong", img("hinh/viec-lam/moi-cau.png"), el("span", "ten", chu("tui.moi"), el("br"), el("small", "", chu("tui.moi-mo"))), el("b", "", "×" + k.moi))));
     khoi.push(el("p", "goi-y", chu("goi.cho")));
     than.replaceChildren(...khoi);
