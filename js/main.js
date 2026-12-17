@@ -22,6 +22,7 @@ import { moBangTH } from "./bang-th.js";
 import { coQua, coBannerMoi } from "./trieu-hoi.js";
 import { coTheLenSao } from "./th-cap.js";
 import { capPT, diemSk, datKhiLenCap } from "./phu-thuy-cap.js";
+import { moCanh, chiDiem, canhCan, nhipDanDat, khoiDanDat, moDau } from "./dan-dat.js";
 
 const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong };
 const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
@@ -85,7 +86,15 @@ function khung1(t) {
   canh.truoc?.(g, t, cham, no);
   // mũi tên nhấp nhô trên lối ra
   const nh = Math.sin(t / 220) * 6;
-  for (const v of diemCanh()) if (v.toi && v.muiTen !== false) muiTen(g, v.x + v.w / 2, Math.max(8, v.y - 34 + nh));
+  for (const v of diemCanh()) if (v.toi && v.muiTen !== false && moCanh(v.toi)) muiTen(g, v.x + v.w / 2, Math.max(8, v.y - 34 + nh));
+  // dẫn dắt (Đợt 6.4): vòng sáng + mũi tên to trên vật cần bấm cho việc đang làm
+  const c = chiDiem(canh.id, diemCanh());
+  if (c) {
+    const p = (t % 1100) / 1100, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    g.strokeStyle = `rgba(242,201,76,${0.35 + 0.65 * (1 - p)})`; g.lineWidth = 7;
+    g.beginPath(); g.ellipse(cx, cy, c.w * (0.35 + p * 0.25), c.h * (0.35 + p * 0.25), 0, 0, Math.PI * 2); g.stroke();
+    g.save(); g.translate(cx, Math.max(30, c.y - 50 + nh * 1.6)); g.scale(1.6, 1.6); muiTen(g, 0, 0); g.restore();
+  }
   // góc sáng quanh vật vừa bấm
   if (tiaSang && t - tiaSang.luc < 350) {
     const { x, y, w, h } = tiaSang.v, L = 26;
@@ -141,7 +150,8 @@ man.addEventListener("pointerdown", (ev) => {
   const bay = performance.now();
   tiaSang = { v, luc: bay };
   cham[v.khoa] = bay;
-  if (v.toi) { hienBong(v, chu(v.khoa)); phat("chuyen"); setTimeout(() => sangCanh(v.toi), 220); }
+  if (v.toi && !moCanh(v.toi)) { hienBong(v, chu("dd.khoa"), "noi"); phat("qua"); }
+  else if (v.toi) { hienBong(v, chu(v.khoa)); phat("chuyen"); setTimeout(() => sangCanh(v.toi), 220); }
   else if (v.lam) canh.lam(v, CTX);
   else if (v.tui) moTui(capNhatHud);
   else if (v.noi) { hienBong(v, ngauNhienTu(chu(v.noi)), "noi"); phat(TIENG_NOI[v.khoa] || "noi"); }
@@ -172,10 +182,11 @@ const CTX = {
 // ---------- chuyển cảnh ----------
 const canTai = (id) => [[CANH[id].nen], [...CANH[id].tai, ...(CANH[id].phuThuy ? [nhomPhuThuy(PT)] : [])]];
 function sangCanh(id, ngay = false) {
-  if (!CANH[id] || (canh && canh.id === id)) return;
+  if (!CANH[id] || (canh && canh.id === id) || !moCanh(id)) return;
   const doi = () => {
     canh?.ra?.();
     canh = CANH[id];
+    man.dataset.canh = id;
     no.den = 0; cham = {}; tamPT = null;
     bong.hidden = true;
     sua((v) => { v.nha.canh = id; });
@@ -223,6 +234,17 @@ function capNhatChu() {
     b.querySelector("span").textContent = chu("canh." + b.dataset.canh);
     b.classList.toggle("dang", b.dataset.canh === canh?.id);
   });
+  capNhatKhoa();
+}
+// dẫn dắt (Đợt 6.4): nút cảnh chưa mở thì ẩn; nút cảnh việc đang làm cần tới thì sáng lên
+function capNhatKhoa() {
+  let can = canhCan();
+  if (can && !THU_TU.includes(can)) can = "vuon"; // Ruộng không có nút: chỉ về Vườn, lối ra ruộng ở đó
+  nav.querySelectorAll("button").forEach((b) => {
+    b.hidden = !moCanh(b.dataset.canh);
+    b.classList.toggle("chi-dd", b.dataset.canh === can && b.dataset.canh !== canh?.id);
+  });
+  $("#nut-th").hidden = !moCanh("th");
 }
 // ---------- ví (Xu, Đá): tiền tăng thì đồng xu bay vào ô rồi số đếm lên dần; tiêu tiền thì đổi ngay ----------
 const vi = {
@@ -271,6 +293,7 @@ function capNhatHud() {
   nt.textContent = chu("nut.th"); nt.title = chu("hud.th");
   nt.dataset.diem = coQua() || coBannerMoi() ? "!" : coTheLenSao() ? "★" : "";
   veNutAm();
+  capNhatKhoa();
   const b = nav.querySelector('[data-canh="tiem"]');
   b.dataset.khach = n.khach.length || "";
   // nút Bản đồ: đuốc nhỏ khi có vùng nổi loạn
@@ -293,6 +316,7 @@ datKhiLenCap(({ cap, len }) => {
   capNhatHud();
 });
 setInterval(() => {
+  nhipDanDat();
   const { di, toi } = nhipTiem();
   if (di.length || toi) capNhatHud();
   // vùng đã chiếm nổi loạn (không báo giữa trận, để báo lúc ra khỏi trận)
@@ -319,7 +343,8 @@ const dangTai = $("#dang-tai");
 dangTai.textContent = chu("dang-tai");
 coGian();
 requestAnimationFrame(vong);
-sangCanh(CANH[v0.nha.canh] ? v0.nha.canh : "vuon", true).then(() => {
+khoiDanDat({ bao: baoGiua, capNhat: () => { capNhatHud(); capNhatChu(); } });
+sangCanh(CANH[v0.nha.canh] && moCanh(v0.nha.canh) ? v0.nha.canh : "vuon", true).then(() => {
   dangTai.hidden = true;
   // tải sẵn các cảnh còn lại cho lần chuyển sau nhanh
   for (const id of THU_TU) taiTruoc(...canTai(id));
@@ -327,11 +352,12 @@ sangCanh(CANH[v0.nha.canh] ? v0.nha.canh : "vuon", true).then(() => {
 capNhatHud();
 // lần đầu: chọn ngôn ngữ → chọn phù thủy + đặt tên
 const moChonPT = () => {
-  if (van().nha.phuThuy) return;
+  if (van().nha.phuThuy) return moDau();
   chonPhuThuy((id, ten) => {
     sua((v) => { v.nha.phuThuy = id; v.nha.tenPT = ten; });
     PT = id;
     taiTruoc([], [nhomPhuThuy(PT)]);
+    moDau(); // Quạ nói mở đầu rồi giao việc đầu tiên
   });
 };
 if (!v0.nha.ngonNgu) {

@@ -600,6 +600,56 @@ const CHU = {
   },
 };
 
+// ---- Đợt 6.4: mở đầu có dẫn dắt (js/dan-dat.js). Thoại và chữ là BẢN NHÁP, Clair sửa thoải mái. ----
+Object.assign(CHU.vi, {
+  "tt.mo-dau.1": "Dạ chào sếp mới! Tui là Quạ Mỹ, kế toán kiêm thư ký kiêm luôn mấy việc không ai chịu làm.",
+  "tt.mo-dau.2": "Hội Pháp Sư đuổi ta khỏi Thủ Đô. Giờ ta cần tiền, cần quân, và một kế hoạch trả thù thật hoành tráng.",
+  "tt.mo-dau.3": "Dạ, sổ sách ghi: tiền 40 xu, quân ba đứa, kế hoạch... trống trơn.",
+  "tt.mo-dau.4": "...Thế bắt đầu từ đâu?",
+  "tt.mo-dau.5": "Từ cái vườn ạ. Trồng nấm, nấu thuốc, bán lấy tiền, rồi mới tính chuyện xâm lăng. Việc nào tui ghi ở góc trên kia he.",
+  "tt.dd-het.1": "Dạ, xong khoá nhập môn! Từ giờ sếp tự lo: vườn, lò, tiệm, đánh chiếm, gọi quân.",
+  "tt.dd-het.2": "Còn ngươi làm gì?",
+  "tt.dd-het.3": "Tui lo khoản quan trọng nhất: đòi tăng lương.",
+  "dd.dau": "Việc của Quạ · {so}", "dd.thuong": "Thưởng {n} xu", "dd.xong": "Xong việc!",
+  "dd.bo": "Bỏ qua hướng dẫn", "dd.bo-chac": "Chắc chưa? Bấm lần nữa để mở hết",
+  "dd.khoa": "Quạ: \"Chưa tới lúc đâu sếp, làm xong việc trên kia trước đã.\"",
+  "dd.mo": "Mới mở: {ten}!",
+  "dd.gieo-nam.viec": "Gieo một luống Nấm", "dd.gieo-nam.qua": "Bấm ô đất trống, chọn Nấm. Hạt có 2 xu thôi, đừng xót.",
+  "dd.gieo-co.viec": "Gieo một luống Cỏ", "dd.gieo-co.qua": "Thuốc Cảm cần cả Nấm lẫn Cỏ. Gieo thêm Cỏ đi sếp.",
+  "dd.tuoi.viec": "Tưới cây", "dd.tuoi.qua": "Bấm luống có giọt nước. Tưới rồi cây lớn gấp đôi.",
+  "dd.thu.viec": "Thu Nấm và Cỏ", "dd.thu.qua": "Chờ xíu, cây nào lấp lánh là chín, bấm thu. Rảnh thì chọc Bù Bì chơi.",
+  "dd.che-cam.viec": "Chế Thuốc Cảm ở Lò", "dd.che-cam.qua": "Vào chòi, thả 2 Nấm + 1 Cỏ + 1 Nước vào nồi rồi Nấu. Đúng tỉ lệ ra 3 lọ.",
+  "dd.ban.viec": "Bán thuốc cho khách ở Tiệm", "dd.ban.qua": "Có khách cảm cúm tới kìa. Bấm vào khách rồi đưa thuốc, giao lẹ còn được bo.",
+  "dd.mua-dat.viec": "Dọn một luống ở Ruộng", "dd.mua-dat.qua": "Có tiền thì mở rộng làm ăn. Ruộng sau chòi mới mở, cỏ dại đầy, dọn một luống đi sếp.",
+  "dd.mua-hat.viec": "Mua hạt ở lái buôn", "dd.mua-hat.qua": "Lái buôn Mót đứng trước vườn bán hạt hiếm. Thuốc mắc tiền phải có hạt hiếm.",
+  "dd.tran.viec": "Đánh trận Cổng làng", "dd.tran.qua": "Bản đồ mở rồi! Làng Rêm Mốc nợ tiền thuốc mình, đi đòi bằng nắm đấm.",
+  "dd.trieu-hoi.viec": "Gọi thuộc hạ", "dd.trieu-hoi.qua": "Bấm nút Thuộc hạ, nhận quà khai trương rồi gọi quân. Thêm người thì tui đỡ cực.",
+});
+Object.assign(CHU.en, {
+  "tt.mo-dau.1": "Welcome, new boss! I'm Crow Clerk: accountant, secretary, and whoever does the jobs nobody wants.",
+  "tt.mo-dau.2": "The Mage Council threw me out of the Capital. Now I need money, minions, and a revenge plan worth the name.",
+  "tt.mo-dau.3": "Per the ledger: 40 gold, three minions, plan... blank.",
+  "tt.mo-dau.4": "...So where do we start?",
+  "tt.mo-dau.5": "The garden, boss. Grow mushrooms, brew, sell, then we talk conquest. I'll keep your to-do list up in the corner.",
+  "tt.dd-het.1": "And that's orientation done! From here you run it all: garden, furnace, shop, conquest, recruiting.",
+  "tt.dd-het.2": "And what will you do?",
+  "tt.dd-het.3": "The most important job of all: asking for a raise.",
+  "dd.dau": "Crow's to-do · {so}", "dd.thuong": "Reward {n} gold", "dd.xong": "Done!",
+  "dd.bo": "Skip tutorial", "dd.bo-chac": "Sure? Tap again to unlock everything",
+  "dd.khoa": "Crow: \"Not yet, boss. Finish the job up there first.\"",
+  "dd.mo": "Unlocked: {ten}!",
+  "dd.gieo-nam.viec": "Plant a Mushroom bed", "dd.gieo-nam.qua": "Tap an empty bed, pick Mushroom. Seeds are only 2 gold.",
+  "dd.gieo-co.viec": "Plant a Grass bed", "dd.gieo-co.qua": "Cold Cure needs Mushroom and Grass. Plant some Grass too.",
+  "dd.tuoi.viec": "Water a bed", "dd.tuoi.qua": "Tap a bed with a water drop. Watered plants grow twice as fast.",
+  "dd.thu.viec": "Harvest Mushroom and Grass", "dd.thu.qua": "Wait a bit. Sparkly means ripe, tap to harvest. Poke the scarecrow meanwhile.",
+  "dd.che-cam.viec": "Brew a Cold Cure", "dd.che-cam.qua": "In the hut, drop 2 Mushroom + 1 Grass + 1 Water in the pot, then Brew. Right mix makes 3 bottles.",
+  "dd.ban.viec": "Sell a potion in the Shop", "dd.ban.qua": "A sniffly customer is here. Tap them and hand over the potion. Fast service gets a tip.",
+  "dd.mua-dat.viec": "Clear a bed in the Back Field", "dd.mua-dat.qua": "Money means expansion. The field behind the hut just opened. Clear one weedy bed.",
+  "dd.mua-hat.viec": "Buy seeds from the merchant", "dd.mua-hat.qua": "The seed merchant in front of the garden sells rare seeds. Pricey potions need them.",
+  "dd.tran.viec": "Win the Village Gate battle", "dd.tran.qua": "The map is open! Mossrot Village owes us potion money. Go collect, with fists.",
+  "dd.trieu-hoi.viec": "Summon a minion", "dd.trieu-hoi.qua": "Tap Minions, claim the opening gift, then summon. More hands, less work for me.",
+});
+
 let ngonNgu = "vi";
 export const datNgonNgu = (n) => { ngonNgu = CHU[n] ? n : "vi"; document.documentElement.lang = ngonNgu; };
 export const layNgonNgu = () => ngonNgu;

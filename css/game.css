@@ -503,3 +503,33 @@ html, body, * { touch-action: manipulation; }
 .lo-khuay .khuay-thanh { margin: 0; height: max(22px, calc(var(--k, .5) * 42px)); }
 .lo-khuay .khuay-bao { margin: 0 0 4px; font-size: max(16px, calc(var(--k, .5) * 34px)); text-shadow: 0 2px 0 #1c1426; }
 
+
+/* ---------- Đợt 6.4: dẫn dắt 10 phút đầu (thẻ việc của Quạ, nút cảnh mở dần) ---------- */
+.nav button[hidden], .hud .nut[hidden] { display: none !important; }
+.chi-dd { animation: chi-dd 1s ease-in-out infinite; }
+@keyframes chi-dd { 0%, 100% { box-shadow: 0 0 0 2px var(--vang); } 50% { box-shadow: 0 0 0 5px var(--vang), 0 0 14px 4px rgba(242,201,76,.7); } }
+.dd-the { position: absolute; z-index: 2; display: flex; gap: 8px; align-items: flex-start; max-width: min(300px, 44%); padding: 6px 10px 8px 6px;
+  background: rgba(28,20,38,.9); border: 3px solid var(--vien); border-radius: 8px; box-shadow: 0 0 0 2px var(--vang), 0 3px 0 2px #0a0610;
+  color: var(--chu); cursor: pointer; text-align: left; animation: th-vao .25s ease-out; }
+.dd-the[hidden] { display: none; }
+.dd-qua { width: 46px; height: 46px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 0 #0a0610); }
+.dd-chu { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dd-dau { color: var(--chu2); font-size: 13px; }
+.dd-viec { color: var(--vang); font-weight: 600; font-size: 17px; line-height: 1.2; }
+.dd-thuong { font-size: 13px; color: #9be08a; }
+.dd-loi { margin: 3px 0 0; font-size: 13px; line-height: 1.3; color: var(--chu); font-style: italic; }
+.dd-bo { align-self: flex-start; margin-top: 4px; padding: 0; background: none; border: 0; color: var(--chu2); font: 12px var(--px); text-decoration: underline; cursor: pointer; }
+.dd-the.gon { padding: 4px 8px 4px 4px; align-items: center; }
+.dd-the.gon .dd-qua { width: 34px; height: 34px; }
+.dd-gon { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-so { color: var(--chu2); font-size: 14px; font-weight: 400; }
+.dd-gon .dd-viec { font-size: 15px; }
+.dd-the.mung { box-shadow: 0 0 0 3px var(--vang), 0 0 22px 6px rgba(242,201,76,.75); animation: nay .35s cubic-bezier(.3,1.8,.5,1); }
+.dd-the.mung .dd-viec { font-size: 20px; }
+.dd-the.mung .dd-thuong { font-size: 17px; color: var(--vang); }
+@media (max-height: 430px) {
+  .dd-the { max-width: min(235px, 40%); padding: 4px 8px 5px 4px; }
+  .dd-qua { width: 34px; height: 34px; }
+  .dd-viec { font-size: 15px; }
+  .dd-loi { font-size: 12px; }
+}

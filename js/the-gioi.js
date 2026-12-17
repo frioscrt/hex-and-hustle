@@ -203,12 +203,18 @@ export function muaNoi(loai) {
 export const lamDuoc = (id) => !!nha().congThuc[id] || Object.keys(THUOC[id].cong).every((nl) => !laHatHiem(nl));
 const locLamDuoc = (ds) => { const c = ds.filter(lamDuoc); return c.length ? c : ds; };
 const ngau = (a, b) => a + Math.random() * (b - a);
+// Đợt 6.4: dẫn dắt đặt luật khách tạm thời: { chan } = chưa cho khách tới; { muon, kieu } = khách kế tiếp muốn đúng thuốc đó
+let luatKhach = () => null;
+export const datLuatKhach = (f) => { luatKhach = f; };
+let khiGiao = () => {};
+export const datKhiGiao = (f) => { khiGiao = f; };
 // Gọi đều đặn: khách tới khi tới giờ, khách chờ quá lâu thì bỏ đi (bớt chút sao)
 export function nhipTiem(bay = Date.now()) {
   const n = nha();
   const di = n.khach.filter((k) => bay - k.toi > KHACH[k.kieu].cho * PHUT);
   let toi = null;
-  const can = n.khach.length - di.length < LUAT.khachToiDa && bay >= n.khachSau;
+  const lk = luatKhach() || {};
+  const can = !lk.chan && n.khach.length - di.length < LUAT.khachToiDa && bay >= n.khachSau;
   if (!di.length && !can) return { di, toi };
   sua((v) => {
     if (di.length) {
@@ -221,7 +227,8 @@ export function nhipTiem(bay = Date.now()) {
       let r = Math.random() * Object.values(nang).reduce((a, b) => a + b);
       let kieu = "dan-lang";
       for (const [k, w] of Object.entries(nang)) { if ((r -= w) < 0) { kieu = k; break; } }
-      const ds = locLamDuoc(KHACH[kieu].muon);
+      if (lk.kieu) kieu = lk.kieu;
+      const ds = lk.muon ? [lk.muon] : locLamDuoc(KHACH[kieu].muon);
       // cho = chỗ đứng trước quầy (0–2), lấy chỗ trống đầu tiên để khách khác không bị dời chỗ
       const dung = new Set(v.nha.khach.map((k) => k.cho));
       const cho = [0, 1, 2].find((c) => !dung.has(c)) ?? 0;
@@ -254,7 +261,9 @@ export function giao(khachId, lua = false) {
   });
   phat(bit ? "bi-bat" : "xu-to");
   if (!lua) themKN(CAP.kn.ban);
-  return { gia, bo, bit, lua };
+  const kq = { gia, bo, bit, lua };
+  khiGiao(kq);
+  return kq;
 }
 export function duoi(khachId) {
   sua((v) => { v.nha.khach = v.nha.khach.filter((x) => x.id !== khachId); });
