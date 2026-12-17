@@ -611,3 +611,11 @@ html, body, * { touch-action: manipulation; }
 .bep-chao.lat .bep-chao-anh { width: 140px; }
 .bep-chao.lat { min-height: 0; }
 @media (max-height: 430px) { .bep-chao-anh { width: 150px; } .bep-chao { min-height: 84px; } .bep-kq-anh { width: 130px; height: 100px; } }
+
+/* Đập sâu ở vườn: con sâu nhỏ trên nút Vườn khi có sâu chờ đập */
+.nav button[data-sau="1"]::before {
+  content: ""; position: absolute; top: -12px; left: -8px; width: 30px; height: 20px;
+  background: url(../hinh/sau-vuon/sau-ngoi.png) center / contain no-repeat; animation: loan-nhun 0.8s steps(2) infinite;
+}
+.sv-dau { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 4px 0 8px; }
+.sv-dau .icon { width: 96px; height: auto; }

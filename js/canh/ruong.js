@@ -6,6 +6,7 @@ import { daMuaDat, O_RUONG } from "../the-gioi.js";
 import { muaDat } from "../bang.js";
 import { t as chu } from "../chu.js";
 import { veCay, lamLuong } from "./vuon.js";
+import * as SV from "../sau-vuon.js";
 
 const RG = "do/ruong";
 // phần đất bên trong khung gỗ [x, y, w, h]; hàng trên xa hơn nên nhỏ hơn
@@ -15,12 +16,14 @@ const LUONG = [
   [304, 520, 216, 102], [575, 520, 193, 102], [838, 520, 207, 102], [1103, 520, 221, 102],
   [230, 697, 231, 120], [547, 697, 235, 120], [855, 697, 234, 120], [1156, 697, 248, 120],
 ];
+// lỗ cho trò Đập sâu: chỉ luống đã mua
+const loSau = () => LUONG.map(([x, y, w, h], j) => ({ x, y, w, h, o: O_RUONG + j })).filter((l) => daMuaDat(l.o - O_RUONG));
 const bui = {}; // luống vừa dọn → lúc dọn (vẽ bụi bay)
 
 export default {
   id: "ruong",
   nen: "ruong",
-  tai: [[RG, ["co-dai", "bui"]], NHOM_CAY],
+  tai: [[RG, ["co-dai", "bui"]], NHOM_CAY, SV.HINH_SAU],
   ve(g, t) {
     const bay = Date.now();
     LUONG.forEach(([x, y, w, h], j) => {
@@ -38,7 +41,12 @@ export default {
         g.restore();
       }
     });
+    SV.veSau(g, t, "ruong", loSau());
   },
+  truoc: (g, t) => SV.veTruoc(g, t, "ruong"),
+  bam: (x, y, c) => SV.bam("ruong", loSau(), x, y, c),
+  ra: () => SV.ra(),
+  vao: (c) => SV.baoCoSau("ruong", loSau(), c),
   lam(v, c) {
     const j = v.ruong;
     if (!daMuaDat(j)) {

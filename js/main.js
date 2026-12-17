@@ -16,6 +16,7 @@ import { moTui, chonPhuThuy } from "./bang.js";
 import { nhipTiem } from "./the-gioi.js";
 import { nhipNoiLoan, vungNoiLoan } from "./noi-loan.js";
 import { anhXu } from "./hinh-vat.js";
+import { nhipSau, coSau } from "./sau-vuon.js";
 import { phat, nhacCanh } from "./am-thanh.js";
 import { bayVi, demSo, layNguon, dangGiuVi, datKhiThaVi, datNguon, diemMan } from "./hieu-ung.js";
 import { moBangAm, veNutAm } from "./bang-am.js";
@@ -147,7 +148,9 @@ const ngauNhienTu = (ds) => ds[Math.floor(Math.random() * ds.length)];
 
 man.addEventListener("pointerdown", (ev) => {
   if (dangChuyen || !canh) return;
-  const [x, y] = diemTai(ev), v = vatTai(x, y);
+  const [x, y] = diemTai(ev);
+  if (canh.bam?.(x, y, CTX)) { bong.hidden = true; return; } // trò chơi nhỏ trong cảnh (Đập sâu) nhận cú bấm trước
+  const v = vatTai(x, y);
   if (!v) { bong.hidden = true; return; }
   const bay = performance.now();
   tiaSang = { v, luc: bay };
@@ -302,6 +305,8 @@ function capNhatHud() {
   b.dataset.khach = n.khach.length || "";
   // nút Căng tin: số chuyến đi làm đã về, chờ nhận
   nav.querySelector('[data-canh="can-tin"]').dataset.khach = soChoNhan() || "";
+  // nút Vườn: con sâu nhỏ khi có sâu đang chờ đập (ở Vườn hay Ruộng)
+  nav.querySelector('[data-canh="vuon"]').dataset.sau = coSau() ? "1" : "";
   // nút Bản đồ: đuốc nhỏ khi có vùng nổi loạn
   nav.querySelector('[data-canh="ban-do"]').dataset.loan = vungNoiLoan() ? "1" : "";
 }
@@ -326,7 +331,8 @@ setInterval(() => {
   nhipDanDat();
   const { di, toi } = nhipTiem();
   const ve = soChoNhan();
-  if (di.length || toi || ve !== soVeTruoc) { soVeTruoc = ve; capNhatHud(); }
+  const sauToi = nhipSau();
+  if (di.length || toi || sauToi || ve !== soVeTruoc) { soVeTruoc = ve; capNhatHud(); }
   // vùng đã chiếm nổi loạn (không báo giữa trận, để báo lúc ra khỏi trận)
   if (canh?.id !== "tran") {
     const vung = nhipNoiLoan();

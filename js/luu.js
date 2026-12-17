@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 20;
+export const PHIEN_BAN = 21;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -126,6 +126,9 @@ function nhaDanDat() { return { danDat: { buoc: 0, het: false } }; }
 function nhaDiLam() { return { diLam: { no: {}, chuyen: [], so: 0 } }; }
 // Phần thêm ở phiên bản 20 (mang từ Mini Corner): mã quà đã dùng (16 ký tự đầu của băm, xem js/ma-qua.js) + lúc lưu file sao lưu gần nhất.
 function nhaVanChoi() { return { maQua: [], saoLuuLuc: 0 }; }
+// Phiên bản 21: Đập sâu ở vườn (js/sau-vuon.js). cho = ô có sâu đang chờ, ke = lúc sâu tới lần sau, dot = số đợt đã đập,
+// conLai + tam = đợt đập bỏ dở (thời gian còn lại, điểm đã đập), buBi = Bù Bì đang Trông vườn lúc sâu tới.
+function nhaSau() { return { sau: { cho: [], ke: 0, dot: 0, conLai: 0, tam: { con: 0, diem: 0, thuong: 0, xu: 0, moi: 0, qua: 0, me: 0 }, buBi: false } }; }
 
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
@@ -197,6 +200,8 @@ const NANG_CAP = {
   18: (v) => { v.nha.kho.mon ||= {}; v.phienBan = 19; return v; },
   // mã quà + sao lưu (mang từ Mini Corner)
   19: (v) => { Object.assign(v.nha, nhaVanChoi()); v.phienBan = 20; return v; },
+  // Đập sâu ở vườn: ván cũ chưa có sâu nào, hẹn lần đầu tính từ lúc mở game
+  20: (v) => { Object.assign(v.nha, nhaSau()); v.phienBan = 21; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);
