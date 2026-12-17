@@ -9,6 +9,7 @@ import { matQuan } from "./bang-th.js";
 import { anhNL, anhXu } from "./hinh-vat.js";
 import { phat } from "./am-thanh.js";
 import * as DL from "./di-lam.js";
+import { dangKhoai } from "./bep.js";
 import { VIEC, THU_TU_VIEC, THOI_GIAN, MOI_CHUYEN, SO_CHUYEN, NO, MANH_DA } from "./viec-du-lieu.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
@@ -86,6 +87,7 @@ export function moBangViec(capNhat) {
         matQuan(id), el("b", "", chu("quan." + id)), thanh,
         el("small", "", chu("vl.no").replace("{n}", n)),
         DL.hopViec(v, id) ? el("small", "vl-hop", "★ " + chu("vl.hop")) : null,
+        dangKhoai(id) ? el("small", "vl-hop", "♥ +20%") : null,
         doi.includes(id) ? el("small", "", chu("vl.trong-doi")) : null,
         ly ? el("small", "ly", ly === "ban" ? chu(DL.dangDi(id) ? "vl.ly-di" : "vl.ly-ve") : chu("vl.ly-doi").replace("{t}", fmtPhut(DL.choNo(id, tg.no)))) : dang ? el("small", "vl-hop", "✓") : null);
       b.addEventListener("click", () => {
@@ -142,6 +144,7 @@ export function moBaoCao(idChuyen, capNhat, sau) {
     el("div", "vl-dau", img("hinh/viec-lam/cuon-mo.png", "icon cuon-icon"),
       el("div", "", el("b", "ten-to", chu("vl.viec." + kq.viec)), el("p", "goi-y nho", `${kq.phut} ${chu("don.phut")} · ${kq.ds.length} ${chu("vl.nguoi")}`))),
     cau,
+    kq.khoai.length ? el("p", "goi-y nho", chu("vl.khoai-bc").replace("{ds}", kq.khoai.map((l) => chu("quan." + l)).join(", "))) : null,
     el("h3", "", chu("vl.mang-ve")),
     trong ? el("p", "goi-y", chu("vl.tay-trang")) : thuong,
     kq.daManh ? el("p", "goi-y nho", chu("vl.manh-da").replace("{n}", MANH_DA)) : null,

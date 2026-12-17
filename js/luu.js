@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 18;
+export const PHIEN_BAN = 19;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -31,7 +31,7 @@ function nhaDot1() {
     sao: 3,
     // 9 luống: null = trống; { cay, gieo, tienDo (ms đã lớn), luc (lần tính cuối), uot }
     vuon: Array(9).fill(null),
-    kho: { nl: {}, thuoc: {}, bun: 0, hat: {}, moi: 0 }, // hat: hạt hiếm mua ở lái buôn { gai: 2 }; nl: { nam: { t: 3, q: 1 } } (t = thường, q = Quý)
+    kho: { nl: {}, thuoc: {}, bun: 0, hat: {}, moi: 0, mon: {} }, // hat: hạt hiếm mua ở lái buôn { gai: 2 }; nl: { nam: { t: 3, q: 1 } } (t = thường, q = Quý)
     lo: { loai: "dat", ben: 1, vo: false },
     congThuc: {}, // số lần chế đúng mỗi công thức
     khach: [], // { id, kieu, muon, toi (lúc tới) }
@@ -190,6 +190,9 @@ const NANG_CAP = {
   },
   // ván cũ: mọi thuộc hạ no đầy, chưa ai đi làm, chưa có mồi câu
   17: (v) => { Object.assign(v.nha, nhaDiLam()); v.nha.kho = { moi: 0, ...v.nha.kho }; v.phienBan = 18; return v; },
+  // Đợt 8.2: kho thêm món ăn đã nấu (kho.mon = { <món>: { t, n } }, t = thường, n = Ngon; "chay" = món cháy).
+  // diLam.no[loại].khoai = vừa ăn trúng món khoái (chuyến đi làm kế tiếp thưởng thêm); chuyến mang theo khoai = [loại...].
+  18: (v) => { v.nha.kho.mon ||= {}; v.phienBan = 19; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

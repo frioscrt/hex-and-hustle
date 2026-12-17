@@ -157,6 +157,14 @@ BANG_TO = {
                      o=["trong-vuon", "ban-dao", "luc-loi", "dua-thu", "ca-mo", "don-dep",
                         "ba-lo", "tui-do", "cuon", "cuon-mo", "bien-vang", "dong-ho",
                         "ruong-nho", "ruong-hiem", "moi-cau"]),
+    # Đợt 8.2 (17/12): tờ AM bếp + 12 món + icon cho ăn. Món đặt tên theo id món trong js/bep-du-lieu.js
+    "bep": dict(nguon="dot-8/to-am-bep-mon-an.png", ra="bep", giu_lo=True, lo_nho=150, sat_chu=65, gop_dong=True,
+                mem={"khoi", "o"}, chi_lua={"lua1", "lua2"}, chi_than={"canh-nam"},  # chữ "Mushroom" sót dính vào bát
+                o=["chao", "chao-xeo", "lua1", "lua2", "khoi", "chay",
+                   "ca-nuong", "canh-nam", "goi-rong", "lau-gai", "banh-sen", "ot-xao-ot",
+                   "com-nam-moc", "sup-ung", "ca-kho", "che-suong", "xien-cua", "lau-hon-loan",
+                   "no-day", "no-het", "tim", "khoai", "o", "bat-sach"],
+                nhom=[["lua1", "lua2"], ["chao", "chao-xeo"]]),
     # tờ Q: vòng triệu hồi, thẻ, mảnh, sao
     "trieu-hoi": dict(nguon="dot-3/to-q-trieu-hoi.png", ra="trieu-hoi", giu_lo=True, lo_nho=150,
                       o=["vong", "vong-sang", "cot-R", "cot-SR", "cot-SSR", "lung-the", "khung-R", "khung-SR", "khung-SSR",

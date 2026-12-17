@@ -1,5 +1,5 @@
 // Đợt 8 phiên 1: sai thuộc hạ đi làm + no bụng. Số nháp ở js/viec-du-lieu.js.
-// Ván: nha.diLam = { no: { <loại>: { v, luc } } (no bụng lúc luc; chưa có = đầy), chuyen: [{ id, viec, ds, tu, phut }], so (số chuyến đã gửi) }
+// Ván: nha.diLam = { no: { <loại>: { v, luc, khoai? } } (no bụng lúc luc; chưa có = đầy), chuyen: [{ id, viec, ds, tu, phut }], so (số chuyến đã gửi) }
 //      nha.kho.moi = số mồi câu (dùng ở 8.3).
 // Tính theo giờ thật như cây: đóng game vẫn chạy. Chuyến hết giờ thì "đã về", chờ bấm nhận (thưởng bốc thăm lúc nhận, theo hạt giống của chuyến).
 import { van, sua } from "./luu.js";
@@ -7,6 +7,7 @@ import { QUAN } from "./tran-du-lieu.js";
 import { daCo, saoTH, capTH } from "./trieu-hoi.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { chotVuon } from "./the-gioi.js";
+import { KHOAI } from "./bep-du-lieu.js";
 import { NO, THOI_GIAN, MOI_CHUYEN, SO_CHUYEN, VIEC, HOP, THEO_SAO, THEO_CAP, MANH_DA, SO_CAU_CHUNG, CAU_RIENG } from "./viec-du-lieu.js";
 
 const GIO = 3600000, PHUT = 60000;
@@ -51,6 +52,9 @@ export function guiDi(viec, ds, k) {
   sua((v) => {
     const d = (v.nha.diLam ||= { no: {}, chuyen: [], so: 0 });
     const c = { id: d.so + 1, viec, ds: [...ds], tu: bay, phut: tg.phut };
+    // 8.2: đứa vừa ăn trúng món khoái mang cờ theo chuyến (thưởng thêm lúc nhận), cờ dùng một lần
+    const khoai = ds.filter((id) => d.no[id]?.khoai);
+    if (khoai.length) c.khoai = khoai;
     d.so++;
     d.chuyen.push(c);
     // trừ no bụng ngay; đang đi thì không hồi (luc = lúc về)
@@ -66,9 +70,9 @@ export function nhan(idChuyen) {
   const v = VIEC[c.viec], tg = THOI_GIAN.find((x) => x.phut === c.phut) || THOI_GIAN[0];
   const r = taoNgauNhien(c.tu ^ (c.id * 2654435761));
   const lam = (e) => Math.floor(e) + (r() < e - Math.floor(e) ? 1 : 0);
-  const kq = { viec: c.viec, ds: c.ds, phut: c.phut, xu: 0, da: 0, moi: 0, nl: {}, manh: {}, daManh: 0, cau: [] };
+  const kq = { viec: c.viec, ds: c.ds, phut: c.phut, khoai: c.khoai || [], xu: 0, da: 0, moi: 0, nl: {}, manh: {}, daManh: 0, cau: [] };
   for (const id of c.ds) {
-    const m = tg.he * heSoTH(c.viec, id);
+    const m = tg.he * heSoTH(c.viec, id) * (c.khoai?.includes(id) ? 1 + KHOAI.thuong : 1);
     kq.xu += lam((v.xu || 0) * m);
     kq.da += lam((v.da || 0) * m);
     kq.moi += lam((v.moi || 0) * m);
