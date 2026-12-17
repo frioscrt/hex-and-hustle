@@ -16,33 +16,45 @@ export const BANNER = {
 };
 export const BAC = ["R", "SR", "SSR"];
 
-// Banner giới hạn theo vùng (Đợt 3 phiên 4). Chiếm xong vùng nào thì mở banner của vùng đó, thay banner vùng trước
-// (chỉ banner của vùng chiếm gần nhất còn gọi được). Banner Khai Trương luôn còn.
+// Banner giới hạn theo vùng (Đợt 3 phiên 4). Đợt 7 (17/12, Clair thấy banner mất là chán): chiếm xong vùng nào thì banner vùng đó
+// MỞ LUÔN, không mất khi chiếm vùng sau. Banner Khai Trương luôn còn.
 // Trên banner vùng: tỉ lệ bậc như banner thường, nhưng ra SSR thì `tiLe` phần là SSR nổi bật;
-// lỡ ra SSR khác thì lần SSR sau trên banner vùng chắc chắn là SSR nổi bật (goi.nb). Bảo hiểm 60 lượt dùng chung.
-// Vùng 3–6 chưa có trận nên chưa có banner; thêm dòng ở đây khi làm vùng mới.
+// lỡ ra SSR khác thì lần SSR sau trên CHÍNH banner đó chắc chắn là SSR nổi bật (goi.nb[id banner]). Bảo hiểm 60 lượt dùng chung.
 export const BANNER_VUNG = {
   "vung-1": { noiBat: "re-co-thu", tiLe: 0.5 },
   "vung-2": { noiBat: "thuy-than", tiLe: 0.5 },
   "vung-3": { noiBat: "hoang-hau-tro", tiLe: 0.5 },
   "vung-4": { noiBat: "bong-khong-ten", tiLe: 0.5 },
   "vung-5": { noiBat: "thien-su", tiLe: 0.5 },
+  "vung-6": { noiBat: "ky-lan", tiLe: 0.5 },
 };
+// Banner xoay vòng "Ca Trực Hôm Nay" (Đợt 7, số nháp): mở sau khi chiếm vùng 1; mỗi ngày (theo ngày máy) nổi bật một SSR,
+// lần lượt theo THU_TU, hết vòng quay lại. Luật nổi bật + chắc chắn như banner vùng (chắc chắn giữ qua ngày, rơi vào người trực hôm đó).
+export const BANNER_XOAY = "xoay";
+export const XOAY = { tiLe: 0.5, moSau: "vung-1", thuTu: ["rong-cam-do", "ba-dong", "ky-lan", "re-co-thu", "thuy-than", "hoang-hau-tro", "bong-khong-ten", "thien-su"] };
 export const BANNER_THUONG = "khai-truong";
-// banner vùng đang mở: vùng chiếm gần nhất (theo thứ tự trong VUNG_TRAN) có banner. Chưa chiếm vùng nào thì null.
-export function bannerVung() {
-  let bn = null;
-  for (const vung of Object.keys(VUNG_TRAN)) if (nha().chiem?.[vung]?.xong && BANNER_VUNG[vung]) bn = vung;
-  return bn;
+// số ngày theo lịch máy (đổi lúc nửa đêm giờ máy), để biết hôm nay ai trực
+export const ngayMay = (luc = Date.now()) => { const d = new Date(luc); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+export const xoayNgay = (ngay = ngayMay()) => XOAY.thuTu[((ngay % XOAY.thuTu.length) + XOAY.thuTu.length) % XOAY.thuTu.length];
+// banner vùng đã mở (theo thứ tự trong VUNG_TRAN)
+export const bannerDaMo = () => Object.keys(VUNG_TRAN).filter((vung) => nha().chiem?.[vung]?.xong && BANNER_VUNG[vung]);
+// banner vùng mở gần nhất (null nếu chưa có)
+export function bannerVung() { const ds = bannerDaMo(); return ds.length ? ds[ds.length - 1] : null; }
+export const coXoay = () => !!nha().chiem?.[XOAY.moSau]?.xong;
+// thứ tự nút chọn banner: xoay vòng, banner vùng mới nhất trước, Khai Trương cuối
+export const dsBanner = () => [coXoay() ? BANNER_XOAY : null, ...bannerDaMo().reverse(), BANNER_THUONG].filter(Boolean);
+// banner có SSR nổi bật: { noiBat, tiLe } hoặc null (Khai Trương)
+export function noiBatCua(bn) {
+  if (bn === BANNER_XOAY) return coXoay() ? { noiBat: xoayNgay(), tiLe: XOAY.tiLe } : null;
+  return bannerDaMo().includes(bn) ? BANNER_VUNG[bn] : null;
 }
-export const dsBanner = () => [bannerVung(), BANNER_THUONG].filter(Boolean);
 // banner vùng mới mở mà chưa mở bảng xem lần nào (chấm đỏ trên nút Thuộc hạ)
 export const coBannerMoi = () => { const bn = bannerVung(); return !!bn && nha().goi?.xem !== bn; };
 export function daXemBanner() {
   const bn = bannerVung();
   if (bn && nha().goi.xem !== bn) sua((v) => { v.nha.goi.xem = bn; });
 }
-export const chacNoiBat = () => !!nha().goi?.nb;
+export const chacNoiBat = (bn) => !!nha().goi?.nb?.[bn];
 export const dsBac = (b) => THU_TU_QUAN.filter((l) => QUAN[l].bac === b);
 
 const nha = () => van().nha;
@@ -72,10 +84,10 @@ function bocBac(r, bh, chacSR) {
   return "R";
 }
 
-// Gọi n lượt (1 hoặc 10) trên banner bn (BANNER_THUONG hoặc id vùng). Trả về [{ id, bac, moi, manh, noiBat }] hoặc null nếu thiếu Đá.
+// Gọi n lượt (1 hoặc 10) trên banner bn (BANNER_THUONG, BANNER_XOAY hoặc id vùng). Trả về [{ id, bac, moi, manh, noiBat }] hoặc null nếu thiếu Đá.
 export function goi(n, bn = BANNER_THUONG) {
   if (!duDa(n)) return null;
-  const bv = bn !== BANNER_THUONG && bn === bannerVung() ? BANNER_VUNG[bn] : null;
+  const bv = noiBatCua(bn);
   const kq = [];
   sua((v) => {
     const g = v.nha.goi, th = v.nha.th;
@@ -91,8 +103,9 @@ export function goi(n, bn = BANNER_THUONG) {
       let id;
       if (bac === "SSR" && bv) {
         // banner vùng: trúng SSR nổi bật theo tiLe, hoặc chắc chắn nếu lần SSR trước lỡ
-        if (g.nb || r() < bv.tiLe) { id = bv.noiBat; g.nb = false; }
-        else { id = r.chon(dsBac("SSR").filter((l) => l !== bv.noiBat)); g.nb = true; }
+        g.nb ||= {};
+        if (g.nb[bn] || r() < bv.tiLe) { id = bv.noiBat; delete g.nb[bn]; }
+        else { id = r.chon(dsBac("SSR").filter((l) => l !== bv.noiBat)); g.nb[bn] = true; }
       } else id = r.chon(dsBac(bac));
       const moi = !th[id];
       if (moi) th[id] = { manh: 0, sao: 1, cap: 1, kn: 0 };
