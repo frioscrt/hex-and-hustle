@@ -1,9 +1,9 @@
 // Đợt 8 phiên 1: sai thuộc hạ đi làm + no bụng. MỌI SỐ Ở ĐÂY LÀ BẢN NHÁP chờ Clair duyệt.
 // Luật ở js/di-lam.js, bảng ở js/bang-viec.js, cảnh Căng tin ở js/canh/can-tin.js. Chữ "vl.*" trong js/chu.js.
 
-// No bụng: 0–100. Khởi đầu đầy. Tự hồi theo giờ thật (tạm, tới 8.2 có món ăn thì cho ăn mới là cách hồi chính).
+// No bụng: 0–100. Khởi đầu đầy. Tự hồi chậm theo giờ thật; cho ăn (8.2, js/bep.js) là cách hồi chính.
 // Đang đi làm thì không hồi; về rồi mới hồi tiếp.
-export const NO = { toiDa: 100, hoiGio: 20 };
+export const NO = { toiDa: 100, hoiGio: 10 }; // 8.1 để tạm 20; 8.2 có món ăn nên hạ về 10 như kế hoạch
 
 // Thời gian một chuyến (phút thật): no bụng tốn và hệ số thưởng. Đi lâu thì mỗi phút được ít hơn nhưng đỡ tốn no hơn.
 export const THOI_GIAN = [

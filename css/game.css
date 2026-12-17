@@ -571,3 +571,41 @@ html, body, * { touch-action: manipulation; }
 .bao-van.loi { color: #e0503a; }
 .hoi-van { background: var(--dem); border: 3px solid var(--vien); border-radius: 4px; padding: 6px 10px; margin-top: 6px; }
 .hoi-van p { margin: 4px 0; }
+/* Đợt 8.2: bảng Bếp */
+.bep-chao { position: relative; display: flex; justify-content: center; align-items: center; min-height: 110px; margin: 4px 0; }
+.bep-chao-anh { width: 190px; image-rendering: auto; }
+.bep-chao-anh.lac { animation: lac-chao .35s ease-in-out infinite alternate; }
+@keyframes lac-chao { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-3px); } }
+.bep-chao-trong { position: absolute; left: 50%; top: 50%; transform: translate(-62%, -50%); display: flex; flex-wrap: wrap; gap: 2px; width: 120px; justify-content: center; }
+.bep-nl-chao { background: none; border: 0; padding: 0; cursor: pointer; }
+.bep-nl-chao .icon { width: 36px; height: 36px; }
+.bep-dem { position: absolute; right: 8px; bottom: 4px; color: var(--chu2); }
+.bep-chao.lat { flex-direction: column; }
+.bep-lua { display: flex; gap: 4px; margin-top: -14px; }
+.bep-lua .icon { width: 44px; height: auto; animation: chop .3s steps(2) infinite; }
+.bep-lua .icon + .icon { animation-delay: .15s; }
+@keyframes chop { 50% { opacity: .4; } }
+.bep-ra { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0; color: var(--vang); }
+.bep-ra .icon { width: 44px; height: 44px; object-fit: contain; }
+.bep-ra.chay { color: var(--chu2); }
+.bep-nl { display: flex; flex-wrap: wrap; gap: 6px; }
+.o-nl.het { opacity: .45; }
+.bep-so .bep-mon-anh { width: 52px; height: 44px; object-fit: contain; }
+.bep-cong { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.bep-cong .icon { width: 20px; height: 20px; }
+.bep-cau { font-style: normal; color: var(--chu2); font-size: 13px; }
+.bep-thanh { margin: 8px 14px 14px; }
+.bep-kq { position: relative; display: flex; justify-content: center; margin: 6px 0; }
+.bep-kq-anh { width: 180px; height: 150px; object-fit: contain; animation: bat-len .45s cubic-bezier(.3,1.6,.5,1); }
+.bep-kq.ngon .bep-kq-anh { filter: drop-shadow(0 0 12px var(--vang)); }
+.bep-khoi { position: absolute; top: -20px; width: 90px; opacity: .8; animation: khoi-len 1.6s ease-out infinite; }
+@keyframes bat-len { from { transform: scale(.3) translateY(30px); } }
+@keyframes khoi-len { from { transform: translateY(20px); opacity: .9; } to { transform: translateY(-30px); opacity: 0; } }
+.bep-kq-ten { text-align: center; font-size: 20px; margin: 4px 0; }
+.bep-kq-ten b { font-weight: 400; color: var(--vang); }
+.bep-kq-chu { text-align: center; margin: 2px 0 8px; }
+.bep-kq-chu.ngon { color: var(--vang); } .bep-kq-chu.chay { color: var(--chu2); }
+.bep-nl .o-nl { width: 52px; }
+.bep-chao.lat .bep-chao-anh { width: 140px; }
+.bep-chao.lat { min-height: 0; }
+@media (max-height: 430px) { .bep-chao-anh { width: 150px; } .bep-chao { min-height: 84px; } .bep-kq-anh { width: 130px; height: 100px; } }
