@@ -27,7 +27,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
        - Thủy Thần Nhỏ "Cá Voi Mây": cá voi bay ngang sân, hồi đầy cả đội, xô địch lùi 1 ô.
        - Thiên Sứ Lạc Đường "Lạc Đường Có Chủ Đích": hồi sinh mọi quân ta đã ngã với 40% máu (một lần mỗi trận).
        - Bóng Không Tên "Bóng Đè": bóng tối phủ sân 3 giây, địch đứng yên, quân ta đánh hút máu.
-     - Hình: tờ AB, AC, AD trong `thiet-ke/prompt-dot-7.md` (dáng tung chiêu + hình hiệu ứng). Không chờ hình mới làm được.
+     - Hình: tờ AB, AC, AD (prompt `thiet-ke/prompt-dot-7.md`). **17/12 11h40 Clair gửi đủ 3 tờ, đạt**, lưu ở `thiet-ke/tham-khao/dot-7/` (`to-ab-chieu-cuoi-san-r.png`, `to-ac-chieu-cuoi-sr.png`, `to-ad-chieu-cuoi-ssr.png`), chưa cắt. Mỗi hàng: dáng tung chiêu (trái) + hình hiệu ứng (phải); nhãn tên nằm bên trái dáng (tờ AC, AD nhãn hai dòng). Tờ AB nền sáng hơn, ô to hơn hai tờ kia; Dơi Nợ cầm giấy có chữ IOU (giữ, là đồ vật). Phiên 7.1 khai vào `BANG_TO` trong `cat.py` rồi cắt.
      - Kiểm: máy chạy trận (mỗi chiêu một phép kiểm, cùng hạt giống cùng kết quả, ca cố ý sai), Playwright iPhone 13 ngang chụp cắt cảnh; vùng 1–6 vẫn thắng được với đội cũ.
   2. **7.2 Cộng hưởng hệ + phá đòn + combo (đã chốt hướng, số là nháp).** Không đổi ván.
      - Cộng hưởng: trên sân có 2/3 con cùng hệ thì cả đội được thưởng nhỏ/vừa (Lửa +công, Mộc đòn dính độc nhẹ, Nước +máu tối đa, Sáng khiên đầu trận, Tối hút máu). Hiện icon hệ sáng lên ở góc trên.
