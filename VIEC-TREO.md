@@ -4,6 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [x] 17/12 11h58 · Clair "Ok ròi": duyệt nguyên bản nháp 6.4 (thoại mở đầu/kết, lời Quạ từng việc, thưởng 5/5/5/10/15/20/20/15/30/50 xu, thêm việc gieo Cỏ), gộp PR #34.
 - [x] 17/12 11h28 · Clair "Ok": duyệt nguyên số nháp 6.3: chế đúng 1 mẻ ra 3 lọ (bí mật 1 lọ, nồi đôi 6); thu cây 2–4; Nấm 1 phút, Cỏ 1,5 phút; khách + đơn chỉ đòi thuốc làm được bằng hạt thường hoặc đã chế đúng; thưởng trận giữ nguyên.
 - [ ] 16/12 · **LÀM GAME CUỐN HƠN (Đợt 6).** Clair thấy game "không hấp dẫn gì hết". Tớ chơi thử từ đầu trên khung iPhone ngang, thấy 6 chỗ: (1) vào game không có mở đầu, không có mục tiêu, mọi thứ mở hết một lúc; (2) trồng–chế–bán chậm và lời ít hơn đánh trận (Nấm chờ 2 phút thật, thuốc rẻ nhất 18 xu; trận Cổng làng chưa tới 1 phút cho 30 xu + 10 Đá); (3) khách đầu hay đòi thuốc cần hạt lái buôn; (4) chế thuốc là bảng 10 ô che mất cái nồi; (5) trận không có tiếng đòn nào, số sát thương nhỏ, trúng đòn không chớp không giật; (6) thưởng chỉ là dòng chữ. Đưa 5 cách A–E; **Clair chốt 16/12 17h58: làm C rồi D trước** ("C D trước cơ"). A (dẫn dắt 10 phút đầu + nhiệm vụ + mở dần), B (cân lại tiền), E (mục tiêu mỗi ngày) để sau, chưa bác. Mỗi phiên một PR, không đổi cấu trúc ván trừ khi ghi rõ.
   1. ✅ **6.1 "Đã tay" (cách C), không cần hình mới.** (PR nháp, xem Bàn giao gần nhất)
