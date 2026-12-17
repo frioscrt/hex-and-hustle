@@ -65,9 +65,9 @@ sua((v) => { v.nha.xu = 123; v.nha.tenPT = "Thử"; v.nha.kho.hat.gai = 2; });
   nhanQua(n0, q, "0123456789abcdef");
   kiem("cộng hạt/nguyên liệu/thuốc/mồi", n0.kho.hat.gai === van().nha.kho.hat.gai + 2 && n0.kho.nl.nam.t === (van().nha.kho.nl.nam?.t || 0) + 3 && n0.kho.moi === (van().nha.kho.moi || 0) + 2);
 }
-// 6. mã Đá quay thuộc hạ: mỗi mã cộng đúng số Đá, dùng lần hai bị chặn; mã viết lệch một chữ thì sai
+// 6. mã Đá quay thuộc hạ: mã cộng đúng số Đá, dùng lần hai bị chặn; mã viết lệch một chữ thì sai
 {
-  for (const [ma, da] of [["quay di", 900], ["ssr-ve-day", 1800], ["HexHustle", 5400]]) {
+  for (const [ma, da] of [["clair", 18000]]) {
     const truoc = van().nha.da || 0;
     let kq = await kiemMa(ma, van().nha.maQua);
     kiem(`mã Đá ${ma} đúng`, kq.ok);
@@ -75,7 +75,7 @@ sua((v) => { v.nha.xu = 123; v.nha.tenPT = "Thử"; v.nha.kho.hat.gai = 2; });
     kiem(`mã Đá ${ma} cộng ${da} Đá`, van().nha.da === truoc + da);
     kiem(`mã Đá ${ma} lần hai bị chặn`, (await kiemMa(ma, van().nha.maQua)).why === "used");
   }
-  kiem("mã Đá viết lệch bị từ chối", (await kiemMa("QUAYDII", [])).why === "bad");
+  kiem("mã Đá viết lệch bị từ chối", (await kiemMa("CLAIRR", [])).why === "bad");
 }
 console.log(`Đạt ${dat}, trượt ${truot}`);
 process.exit(truot ? 1 : 0);

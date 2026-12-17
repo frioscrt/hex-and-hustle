@@ -13,10 +13,8 @@ export const GAME = "hex-and-hustle";
 export const MA = [
   // mã mẫu (nháp, Clair đổi/xoá thoải mái): TANGCA
   { note: "mã mẫu khai trương", h: "f76502cbe112b340df1657527cfde47b38f5e7c944a0d3e137697d7bb08eb7be", qua: { xu: 300, da: 30 } },
-  // mã Đá để quay thuộc hạ (17/12, số nháp; 1 lượt = 100 Đá, 10 lượt = 900 Đá). Mã thật Clair giữ, không ghi ở đây.
-  { note: "Đá quay: đủ 1 lượt 10", h: "a09586a0fec8bbb7b74b5023b597540e3d9e61f6ad805e9659af55d25c7eee15", qua: { da: 900 } },
-  { note: "Đá quay: đủ 2 lượt 10", h: "1ab486e810e45bbed7598bf8325c7db8924d9aa4d49741ce3e9e58984fbb173b", qua: { da: 1800 } },
-  { note: "Đá quay: đủ 6 lượt 10 (chạm bảo hiểm SSR 60 lượt)", h: "cc5e0753c9285dac64490a723e1c2adc573edbe6ec57dc474d2e1af9f6d4dc00", qua: { da: 5400 } },
+  // mã Đá để quay thuộc hạ (Clair chốt 17/12: một mã, 18000 Đá = 20 lượt 10). Mã thật Clair giữ, không ghi ở đây.
+  { note: "Đá quay của Clair", h: "f5c445e75b6f6ac6242f04054eb0d549fd91b25c47cab0c5ebf2ab08b57e9ddb", qua: { da: 18000 } },
 ];
 
 export const kiemMa = (ma, daDung, ngay) => checkCode(GAME, ma, MA, cleanUsed(daDung), ngay);
