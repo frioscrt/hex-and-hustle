@@ -4,6 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [x] 17/12 18h24 · Clair chọn cách banner "Giữ hết + Ca Trực Hôm Nay": banner vùng đã chiếm mở mãi, thêm banner vùng 6 và banner đổi SSR nổi bật mỗi ngày (đúng như PR #37). Số nháp chưa duyệt.
 - [x] 17/12 12h24 · Clair "cũng đc" + "ok": duyệt nguyên bản nháp 7.1 (tên, thoại, số chiêu cuối; dải chiêu cuối ở mép phải; thành bạn tự tung bản gọn), viền sáng quanh người thay vòng dưới chân; gộp PR #35.
 - [ ] 17/12 · **ĐỢT 7: NHIỀU NHÂN VẬT, THOẠI HÀI, ĐÁNH NHAU XỊN HƠN.** Clair: "có cốt truyện sương sương thì cũng vẫn chán. Tớ muốn nhiều nhân vật, nhiều thuộc hạ hơn, nhiều thoại hài hài hơn. Hệ thống đánh nhau xịn hơn." Tớ chia 4 việc. **Clair chốt 17/12 11h30: trận đánh theo hướng A** (giữ thủ thành tự đánh, thêm chiêu cuối bấm tay). Đã bác B (đổi sang đánh theo lượt 5 đấu 5) và C (A + kéo quân đổi chỗ, phù thủy bắn tay), xem mục Đã bác. Ba việc kia là **đề xuất của tớ, CHƯA chốt** (chờ Clair gật/sửa), kèm câu hỏi "làm đồ" là làm luôn vào game hay thêm trang bị mới. Thứ tự tớ nghiêng: trận → thoại → thuộc hạ mới → nhân vật phụ. Không đụng ván ở 7.1–7.2 để khỏi giẫm phiên 6.4 (dẫn dắt, có tăng ván) của luồng khác.
   1. ✅ **7.1 Nộ + chiêu cuối (đã chốt hướng, số là nháp).** Không đổi ván. (PR nháp, xem Bàn giao gần nhất; chờ Clair duyệt số + tên + thoại)
