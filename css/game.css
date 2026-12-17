@@ -565,6 +565,8 @@ html, body, * { touch-action: manipulation; }
 
 /* bảng Âm thanh · Ván chơi: sao lưu + mã quà (17/12) */
 .tieu-van { margin: 16px 0 2px; font-size: 18px; color: var(--vang); border-top: 2px dashed var(--vien); padding-top: 10px; }
+.tieu-van.dau { margin-top: 0; border-top: 0; padding-top: 0; }
+.nhap-ma + .bao-van { margin-bottom: 8px; }
 .nhap-ma { align-items: center; }
 .nhap-ma input { flex: 1; min-width: 140px; font: 18px var(--px); padding: 8px; background: var(--dem); color: var(--chu); border: 3px solid var(--vien); border-radius: 4px; text-transform: uppercase; }
 .bao-van { margin: 6px 0 0; color: var(--vang); }
