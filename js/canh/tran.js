@@ -7,7 +7,11 @@ import { giuVi } from "../hieu-ung.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
 import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, locDich, DOI_HINH, CHIEU, CHIEU_CUOI, NO, hinhQuan, locQuan, CONG_HUONG, PHA, COMBO } from "../tran-du-lieu.js";
-import { doiHinh, heSoQuan, saoTH } from "../trieu-hoi.js";
+import { doiHinh as doiDu, heSoQuan, saoTH } from "../trieu-hoi.js";
+import { dangDi } from "../di-lam.js";
+// Đợt 8.1: thuộc hạ đang đi làm không vào trận được: đội trận tự bỏ con đó (báo một dòng lúc xếp quân)
+const doiHinh = () => doiDu().filter((l) => !dangDi(l));
+const vangDoi = () => doiDu().slice(0, DOI_HINH).filter(dangDi);
 import { themKNTH } from "../th-cap.js";
 import { CAP_TH } from "../th-du-lieu.js";
 import * as TM from "../tran-may.js";
@@ -145,7 +149,7 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   const tran = vung === "ban" ? tranBan(thanhDanh()) : vung === "vo-tan" ? tranVoTan(i) : i === "noi-loan" ? tranNoiLoan(vung) : dsTran(vung)[i];
   if (vung === "ban") taiPhuThuy(thanhDanh().hinh);
   const sao = Object.fromEntries(doi.map((l) => [l, saoTH(l)]));
-  cur = { vung, i, doi, s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
+  cur = { vung, i, doi, vang: vangDoi(), s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; chTruoc = {}; baoCH = null;
 }
 export const tranDang = () => cur;
@@ -836,6 +840,7 @@ function veTren(g, t) {
   const con = Math.max(0, Math.ceil(s.gio - s.t));
   chu1(g, `⏱ ${Math.floor(con / 60)}:${String(con % 60).padStart(2, "0")}`, 1196, 100, 26, s.pha === "danh" && con <= 30 ? "#ff7a6a" : "#b8a8d0");
   chu1(g, `${chu("tran.quan")} ${TM.soQuanSong(s)}/${s.quanToiDa}`, 1010, 136, 24, "#b8a8d0");
+  if (s.pha === "xep" && cur.vang?.length) chu1(g, chu("tran.di-lam").replace("{ds}", cur.vang.map((l) => chu("quan." + l)).join(", ")), 1010, 170, 22, "#f0b070");
   veCH(g, s, t);
   // nút
   if (s.pha === "xep" || s.pha === "danh") {
@@ -1105,6 +1110,7 @@ export default {
       const s = cur.s, p = ptTran();
       // đội hình có thể vừa đổi ở bảng Thuộc hạ: gỡ quân không còn trong đội
       cur.doi = doiHinh().slice(0, DOI_HINH);
+      cur.vang = vangDoi();
       for (const q of [...s.quan]) if (!cur.doi.includes(q.loai)) TM.goQuan(s, q.hang, q.cot);
       if (chon && !cur.doi.includes(chon)) chon = null;
       Object.assign(s, { ptc: { ...s.ptc, ...p }, quanToiDa: quanToiDa(), skc: skTran() });

@@ -5,6 +5,7 @@ import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
 import { themKN, soSk } from "./phu-thuy-cap.js";
 import { CAP } from "./pt-du-lieu.js";
+import { tgTrongVuon, dangTrongVuon, NHANH_VUON } from "./di-lam.js";
 
 const PHUT = 60000;
 const nha = () => van().nha;
@@ -13,16 +14,23 @@ const nha = () => van().nha;
 // Cây lớn theo thời gian thật, kể cả lúc tắt game. Chưa tưới thì lớn bằng nửa tốc độ.
 // skill Phân Bón Đen: cây lớn nhanh hơn
 const heSoBon = () => 1 + (soSk("phan-bon")?.nhanh || 0) / 100;
+// Đợt 8.1: lúc có thuộc hạ đi làm "Trông vườn" thì cây lớn nhanh thêm NHANH_VUON (tính đúng phần thời gian có người trông)
+const daLon = (luc, bay) => (Math.max(0, bay - luc) + tgTrongVuon(luc, bay) * NHANH_VUON) * heSoBon();
 function tinhLuong(o, bay) {
-  const da = (bay - o.luc) * heSoBon();
-  if (da > 0) { o.tienDo += o.uot ? da : da / 2; o.luc = bay; }
+  const da = daLon(o.luc, bay);
+  if (bay > o.luc) { o.tienDo += o.uot ? da : da / 2; o.luc = bay; }
+}
+// tính nốt tiến độ mọi luống tới bây giờ (trước khi bỏ một chuyến Trông vườn khỏi ván)
+export function chotVuon() {
+  const bay = Date.now();
+  sua((v) => { for (const o of v.nha.vuon) if (o) tinhLuong(o, bay); });
 }
 export function trangLuong(i, bay = Date.now()) {
   const o = nha().vuon[i];
   if (!o) return null;
   const tong = CAY[o.cay].phut * PHUT;
-  const hs = heSoBon();
-  const da = Math.max(0, bay - o.luc) * hs;
+  const hs = heSoBon() * (dangTrongVuon(bay) ? 1 + NHANH_VUON : 1);
+  const da = daLon(o.luc, bay);
   const tienDo = Math.min(tong, o.tienDo + (o.uot ? da : da / 2));
   const p = tienDo / tong;
   const conLai = (tong - tienDo) / (o.uot ? 1 : 0.5) / hs;

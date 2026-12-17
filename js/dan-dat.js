@@ -43,7 +43,7 @@ export const VIEC = [
 const SO = VIEC.length;
 const viTri = (id) => VIEC.findIndex((v) => v.id === id);
 // cảnh/nút mở khi tới việc nào
-const MO = { ruong: viTri("mua-dat"), "ban-do": viTri("tran"), tran: viTri("tran"), th: viTri("trieu-hoi") };
+const MO = { ruong: viTri("mua-dat"), "ban-do": viTri("tran"), tran: viTri("tran"), th: viTri("trieu-hoi"), "can-tin": viTri("trieu-hoi") };
 
 const dd = () => nha().danDat || { buoc: SO, het: true };
 export const dangDanDat = () => !dd().het;

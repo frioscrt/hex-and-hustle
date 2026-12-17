@@ -151,6 +151,12 @@ BANG_TO = {
            ("thuoc-ha-moi-ssr", "to-ag-thuoc-ha-ssr", ["rong-cam-do", "ba-dong", "ky-lan"],
             [(140, 38, 342, 296), (140, 346, 343, 608), (129, 665, 338, 952)],
             [(0, 0, 140, 640), (0, 640, 129, 1024)])]},
+    # Đợt 8.1 (17/12): tờ AL việc làm: 6 icon việc (huy hiệu tròn), ba lô, túi đồ, cuộn báo cáo, biển vắng, đồng hồ cát, rương, mồi câu
+    "viec-lam": dict(nguon="dot-8/to-al-viec-lam.png", ra="viec-lam", giu_lo=True, lo_nho=150, sat_chu=65, no=2,
+                     tach=[(899, 288, 901, 334), (147, 626, 149, 666)],  # nhãn "Delivery", "Backpack" chữ dính liền dài quá: chẻ đôi cho máy nhận ra là chữ
+                     o=["trong-vuon", "ban-dao", "luc-loi", "dua-thu", "ca-mo", "don-dep",
+                        "ba-lo", "tui-do", "cuon", "cuon-mo", "bien-vang", "dong-ho",
+                        "ruong-nho", "ruong-hiem", "moi-cau"]),
     # tờ Q: vòng triệu hồi, thẻ, mảnh, sao
     "trieu-hoi": dict(nguon="dot-3/to-q-trieu-hoi.png", ra="trieu-hoi", giu_lo=True, lo_nho=150,
                       o=["vong", "vong-sang", "cot-R", "cot-SR", "cot-SSR", "lung-the", "khung-R", "khung-SR", "khung-SSR",
@@ -446,7 +452,8 @@ CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png"
         "ban-do": ("4-ban-do.png", None), "tran": ("5-san-tran.png", 100),
         "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua"),
         "tran-rung": ("8-san-tran-rung.png", "vua"), "tran-mo": ("9-san-tran-mo.png", "vua"),
-        "tran-cang": ("10-san-tran-cang.png", "vua"), "tran-thu-do": ("11-san-tran-thu-do.png", "vua")}
+        "tran-cang": ("10-san-tran-cang.png", "vua"), "tran-thu-do": ("11-san-tran-thu-do.png", "vua"),
+        "can-tin": ("12-cang-tin.png", "vua")}  # Đợt 8.1: tờ AK
 
 
 def cat_canh(ten):

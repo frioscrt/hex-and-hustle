@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 17;
+export const PHIEN_BAN = 18;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -31,7 +31,7 @@ function nhaDot1() {
     sao: 3,
     // 9 luống: null = trống; { cay, gieo, tienDo (ms đã lớn), luc (lần tính cuối), uot }
     vuon: Array(9).fill(null),
-    kho: { nl: {}, thuoc: {}, bun: 0, hat: {} }, // hat: hạt hiếm mua ở lái buôn { gai: 2 }; nl: { nam: { t: 3, q: 1 } } (t = thường, q = Quý)
+    kho: { nl: {}, thuoc: {}, bun: 0, hat: {}, moi: 0 }, // hat: hạt hiếm mua ở lái buôn { gai: 2 }; nl: { nam: { t: 3, q: 1 } } (t = thường, q = Quý)
     lo: { loai: "dat", ben: 1, vo: false },
     congThuc: {}, // số lần chế đúng mỗi công thức
     khach: [], // { id, kieu, muon, toi (lúc tới) }
@@ -121,6 +121,9 @@ function banSo() { return { nhat: [], giu: 0, biHa: 0 }; }
 // Phần thêm ở phiên bản 16 (Đợt 6.4): chuỗi việc dẫn dắt 10 phút đầu (luật ở js/dan-dat.js).
 // danDat = { buoc (việc đang làm, đếm từ 0), het (đã xong chuỗi hoặc bỏ qua: mọi cảnh, nút mở hết) }
 function nhaDanDat() { return { danDat: { buoc: 0, het: false } }; }
+// Phần thêm ở phiên bản 18 (Đợt 8.1): sai thuộc hạ đi làm + no bụng (luật ở js/di-lam.js).
+// diLam = { no: { <loại>: { v, luc } } (chưa có = no đầy), chuyen: [{ id, viec, ds, tu, phut }], so (số chuyến đã gửi) }; kho.moi = mồi câu.
+function nhaDiLam() { return { diLam: { no: {}, chuyen: [], so: 0 } }; }
 
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
@@ -185,6 +188,8 @@ const NANG_CAP = {
     }
     v.phienBan = 17; return v;
   },
+  // ván cũ: mọi thuộc hạ no đầy, chưa ai đi làm, chưa có mồi câu
+  17: (v) => { Object.assign(v.nha, nhaDiLam()); v.nha.kho = { moi: 0, ...v.nha.kho }; v.phienBan = 18; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

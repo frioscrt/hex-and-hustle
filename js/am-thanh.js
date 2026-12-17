@@ -139,7 +139,7 @@ export function phat(ten, them) {
 // ---------- nhạc nền từ file ----------
 // Mỗi cảnh một file am-thanh/nhac/<cảnh>.mp3, lặp mãi. Hai máy phát thay phiên để mờ chéo khi đổi cảnh.
 // iPhone chỉ cho máy phát chạy nếu nó đã được bấm phát một lần trong lúc chạm, nên mở loa cả hai ở lần chạm đầu.
-const BAI = { vuon: "vuon", ruong: "vuon", lo: "lo", tiem: "tiem", "ban-do": "ban-do", tran: "tran" };
+const BAI = { vuon: "vuon", ruong: "vuon", lo: "lo", tiem: "tiem", "ban-do": "ban-do", tran: "tran", "can-tin": "lo" }; // Căng tin (Đợt 8.1) tạm dùng nhạc Lò
 const MO_CHEO = 0.6;
 const may = []; // [{ a: <audio>, g: GainNode }]
 function moLoaNhac() {

@@ -448,6 +448,8 @@ html, body, * { touch-action: manipulation; }
   .nav button { padding: 0; width: 52px; min-height: 52px; justify-content: center; }
   .nav button span { display: none; }
   .nav button img { width: 34px; height: 34px; }
+  /* 6 nút (thêm Căng tin, Đợt 8.1): màn thấp thì thu nút cho vừa cột */
+  @media (max-height: 420px) { .nav { gap: 6px; } .nav button { width: 48px; min-height: 46px; } .nav button img { width: 30px; height: 30px; } }
   #nut-pt[data-diem]:not([data-diem=""])::after, #nut-th[data-diem]:not([data-diem=""])::after { right: -9px; top: -10px; }
   .hop .bang { max-height: 96vh; }
 }
@@ -533,3 +535,30 @@ html, body, * { touch-action: manipulation; }
   .dd-viec { font-size: 15px; }
   .dd-loi { font-size: 12px; }
 }
+
+/* Đợt 8.1: bảng Đi làm + cuộn báo cáo */
+.viec-icon { width: 44px; height: 44px; }
+.danh-sach.viec .ten small, .danh-sach.chuyen .ten small { color: var(--chu2); }
+.danh-sach.chuyen small.con { display: inline-flex; align-items: center; gap: 4px; color: var(--vang); }
+.ra-gi { display: inline-flex; gap: 1px; }
+.ra-gi .icon { width: 20px; height: 20px; }
+.chon-gio .nut { display: inline-flex; flex-direction: column; justify-content: center; min-width: 64px; gap: 2px; }
+.chon-gio .nut small { font-size: 11px; opacity: .85; }
+.thanh-no { width: 80%; height: 7px; background: var(--dem); border: 2px solid var(--vien); }
+.thanh-no i { display: block; height: 100%; background: #7ac860; }
+.thanh-no.thap i { background: #e0604a; }
+.vl-luoi .th-o small.vl-hop { color: #9be08a; }
+.vl-luoi .th-o small.ly { color: #f0a070; }
+.vl-dau { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.vl-dau .viec-icon, .vl-dau .cuon-icon { width: 64px; height: 64px; }
+.vl-dau p { margin: 2px 0 0; }
+.bao-cao { background: #e8d8b0; color: #3a2418; border: 3px solid var(--vien); border-radius: 4px; padding: 6px 10px; }
+.bao-cao p { margin: 4px 0; }
+.bao-cao b { color: #6b2a50; }
+.du-kien { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.du-kien .xu .icon, .hang.thuong .xu .icon { width: 24px; height: 24px; }
+.vl-luoi { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.vl-luoi .th-o { padding: 4px 3px; font-size: 13px; }
+.vl-luoi .th-o .khung-mat { width: 52px; height: 52px; }
+.vl-luoi .th-o .khung-mat img { width: 100%; height: 100%; object-fit: cover; }
+.vl-luoi .th-o small { font-size: 11px; }
