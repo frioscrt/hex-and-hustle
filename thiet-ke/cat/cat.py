@@ -166,6 +166,12 @@ BANG_TO = {
                    "no-day", "no-het", "tim", "khoai", "o", "bat-sach"],
                 nhom=[["lua1", "lua2"], ["chao", "chao-xeo"]]),
     # tờ Q: vòng triệu hồi, thẻ, mảnh, sao
+    # Đập sâu ở vườn (17/12): tờ AP sâu 4 dáng, sâu vàng 4, sâu xanh 3, Sâu Mẹ 2 (quay trái), quạ trộm 3, muôi, bốp, lỗ đất, hũ mồi
+    "sau-vuon": dict(nguon="sau-vuon/to-ap-sau-vuon.png", ra="sau-vuon", giu_lo=True, lo_nho=150, sat_chu=65,
+                     bo_nhan=[(989, 34), (992, 230), (814, 419), (664, 746)],  # nét bụi, vệt chạy, khói xanh tưởng là chữ
+                     o=[f"{s}-{d}" for s in ["sau", "vang"] for d in ["ngoi", "gam", "bep", "thut"]]
+                       + ["xanh-ngoi", "xanh-gam", "xanh-bep", "me-bo", "me-chay", "qua-sa", "qua-mo", "qua-bay",
+                          "muoi", "bop", "lo-dat", "hu-moi"]),
     "trieu-hoi": dict(nguon="dot-3/to-q-trieu-hoi.png", ra="trieu-hoi", giu_lo=True, lo_nho=150,
                       o=["vong", "vong-sang", "cot-R", "cot-SR", "cot-SSR", "lung-the", "khung-R", "khung-SR", "khung-SSR",
                          "manh-R", "manh-SR", "manh-SSR", "sao", "sao-rong", "ve"]),

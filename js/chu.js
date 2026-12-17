@@ -1090,6 +1090,28 @@ Object.assign(CHU.en, {
   "vl.khoai-bc": "{ds} ate a favourite before leaving: +20%.",
 });
 
+Object.assign(CHU.vi, {
+  // ---- Đập sâu ở vườn ----
+  "sv.tieu": "Đập sâu", "sv.dap-duoc": "Đập được {n} con!", "sv.diem": "Sâu:", "sv.xu": "xu", "sv.moi": "mồi",
+  "sv.xanh": "Sâu độc! Đừng đập!", "sv.nhanh": "Đập Sâu Mẹ đi!",
+  "sv.bu-bi": "Bù Bì trông vườn đập hộ thêm {n} con. ...Dạ... chủ... nhân...",
+  "sv.trang": "Hụt hết. Sâu cười vào mặt ta.",
+  "sv.luat": "1 xu mỗi con (sâu vàng 3). Cứ {n} con sâu thường thành 1 mồi câu.",
+  "sv.co-sau": "Có sâu! Bấm con sâu để đập",
+  "sv.me-bat": "Sâu Mẹ ôm vương miện chạy mất dép, đánh rơi {xu} xu + {moi} mồi câu.",
+  "sv.qua-bat": "Đuổi được quạ trộm. Nó đánh rơi {xu} xu, chẳng kịp lấy gì.",
+});
+Object.assign(CHU.en, {
+  "sv.tieu": "Grub whacking", "sv.dap-duoc": "Whacked {n} grubs!", "sv.diem": "Grubs:", "sv.xu": "coins", "sv.moi": "bait",
+  "sv.xanh": "Toxic grub! Don't whack!", "sv.nhanh": "Whack the Mother Grub!",
+  "sv.bu-bi": "Bù Bì, on garden duty, whacked {n} more. ...Yes... master...",
+  "sv.trang": "Missed them all. The grubs are laughing at me.",
+  "sv.luat": "1 coin per grub (gold ones 3). Every {n} plain grubs become 1 fishing bait.",
+  "sv.co-sau": "Grubs! Tap a grub to whack",
+  "sv.me-bat": "The Mother Grub fled clutching her crown, dropping {xu} coins + {moi} bait.",
+  "sv.qua-bat": "Chased off the thief crow. It dropped {xu} coins and got nothing.",
+});
+
 let ngonNgu = "vi";
 export const datNgonNgu = (n) => { ngonNgu = CHU[n] ? n : "vi"; document.documentElement.lang = ngonNgu; };
 export const layNgonNgu = () => ngonNgu;

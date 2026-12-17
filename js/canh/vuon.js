@@ -7,6 +7,7 @@ import { t as chu } from "../chu.js";
 import { phat } from "../am-thanh.js";
 import { bayTui, diemMan } from "../hieu-ung.js";
 import { anhNL, NHOM_CAY } from "../hinh-vat.js";
+import * as SV from "../sau-vuon.js";
 
 const BN = "do/qua-bu-nhin";
 // Lái buôn hạt đứng trên bãi cỏ trước vườn, xe đẩy bên cạnh. Bán hết hàng thì đẩy xe đi, mai quay lại.
@@ -31,6 +32,7 @@ export const LUONG = [
   [535, 440, 145, 70], [715, 440, 155, 70], [900, 440, 155, 70],
   [505, 535, 160, 85], [710, 535, 170, 85], [915, 535, 175, 85],
 ];
+const LO_SAU = LUONG.map(([x, y, w, h], o) => ({ x, y, w, h, o })); // luống làm lỗ cho trò Đập sâu
 // bù nhìn: thường đứng yên, thỉnh thoảng nghiêng trái/phải; bị chọc thì cười
 function khungBuNhin(t, cham) {
   if (cham && t - cham < 1600) return "bu-nhin-cuoi";
@@ -82,14 +84,20 @@ export function lamLuong(i, v, c) {
 export default {
   id: "vuon",
   nen: "vuon",
-  tai: [[BN, ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]], NHOM_CAY, [LB, ["dung", "noi", "vui", "di", "xe"]]],
+  tai: [[BN, ["bu-nhin", "bu-nhin-trai", "bu-nhin-phai", "bu-nhin-cuoi"]], NHOM_CAY, [LB, ["dung", "noi", "vui", "di", "xe"]], SV.HINH_SAU],
   phuThuy: { x: 330, y: 716, kieu: "dung" },
   ve(g, t, cham) {
     const bay = Date.now();
     LUONG.forEach(([x, y, w, h], i) => veCay(g, t, i, x, y, w, h, 0.62 + Math.floor(i / 3) * 0.06, bay)); // hàng dưới gần hơn → to hơn
     veHinh(g, BN, khungBuNhin(t, cham["vat.bu-nhin"]), 1166, 512, 0.72);
     veLaiBuon(g, t);
+    SV.veSau(g, t, "vuon", LO_SAU);
+    SV.veGoiRuong(g, t, 495, 330);
   },
+  truoc: (g, t) => SV.veTruoc(g, t, "vuon"),
+  bam: (x, y, c) => SV.bam("vuon", LO_SAU, x, y, c),
+  ra: () => SV.ra(),
+  vao: (c) => SV.baoCoSau("vuon", LO_SAU, c),
   // lái buôn chỉ bấm được khi đang đứng bán
   diemDong: () => (lb.di || laiBuonHetHang() ? [] : [{ khoa: "vat.lai-buon", x: 620, y: 620, w: 380, h: 230, laiBuon: true, lam: true }]),
   lam(v, c) {
