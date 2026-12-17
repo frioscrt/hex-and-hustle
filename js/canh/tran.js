@@ -6,7 +6,7 @@ import { phat } from "../am-thanh.js";
 import { giuVi } from "../hieu-ung.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
-import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, locDich, DOI_HINH, CHIEU, CHIEU_CUOI, NO, hinhQuan, locQuan } from "../tran-du-lieu.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, locDich, DOI_HINH, CHIEU, CHIEU_CUOI, NO, hinhQuan, locQuan, CONG_HUONG, PHA, COMBO } from "../tran-du-lieu.js";
 import { doiHinh, heSoQuan, saoTH } from "../trieu-hoi.js";
 import { themKNTH } from "../th-cap.js";
 import { CAP_TH } from "../th-du-lieu.js";
@@ -52,6 +52,20 @@ const O_CC = Array.from({ length: 5 }, (_, i) => ({ x: 1450, y: 226 + i * 118, w
 const dsCC = () => (cur ? TM.dsSanCC(cur.s).slice(0, O_CC.length).map((q, i) => ({ q, ...O_CC[i] })) : []);
 const CC = "chieu-cuoi", DS_CC = Object.keys(CHIEU_CUOI);
 const MAU_HE = { lua: "224,96,48", moc: "92,170,70", nuoc: "70,150,220", sang: "236,200,90", toi: "130,70,200" };
+// Đợt 7 phiên 2: huy hiệu cộng hưởng hệ trên hàng rào, dưới điểm triệu hồi (mỗi hệ đang có trên sân một ô; sáng khi đủ bậc)
+const THU_TU_HE = ["lua", "moc", "nuoc", "sang", "toi"];
+const O_CH = (i) => ({ x: 822 + i * 94, y: 152, w: 88, h: 50 });
+const dsCH = () => {
+  if (!cur) return [];
+  const dem = {};
+  for (const q of cur.s.quan) if (!q.chet) (dem[q.he] ||= new Set()).add(q.loai);
+  return THU_TU_HE.filter((he) => dem[he]).map((he, i) => ({ he, n: dem[he].size, bac: cur.s.ch?.[he] || 0, ...O_CH(i) }));
+};
+const motaCH = (he, bac) => {
+  const v = CONG_HUONG[he][Math.max(0, bac - 1)];
+  return chu("ch." + he).replace("{n}", he === "moc" ? v : Math.round(v * 100));
+};
+let chTruoc = {}, baoCH = null; // bậc cộng hưởng khung trước; baoCH = { he, bac, bd } dòng báo vừa bật cộng hưởng
 let catCanh = null; // { loai, he, bd } cắt cảnh chiêu cuối đang chạy (performance.now lúc bắt đầu)
 const daDay = new WeakSet(); // quân đã kêu "đầy nộ" (kêu một lần mỗi lần đầy)
 
@@ -61,6 +75,7 @@ let chonX = null; // { k: "thuoc" | "sk", id } đang cầm để ném / dùng
 let toc = 1, lucTruoc = 0, ctx = null;
 let ptPhep = -9, ptDau = -9, ptNem = -9;
 let dungDen = 0; // dừng hình tới lúc này (performance.now)
+let tocNho = 1; // tốc độ x1/x2 người chơi chọn: giữ qua các trận (chỉ trong lần mở game này, không ghi vào ván)
 
 // ---------- tiếng + rung màn theo việc vừa xảy ra trong trận ----------
 // Máy trận ghi việc vào s.hieu / s.dan / s.quan / s.dich; mỗi khung xem cái nào mới thì kêu (mỗi việc kêu một lần).
@@ -68,7 +83,7 @@ const daNghe = new WeakSet(), daNga = new WeakSet(), danhCu = new WeakMap();
 const RUNG = { // loại hiệu ứng -> [tiếng, độ rung, dừng hình ms]
   vo: ["bi-bat", 7, 0], set: ["trung-to", 12, 60], bom: ["no", 14, 60], "giai-doan": ["trum", 16, 90],
   "gai-dam": ["trung-to", 8, 0], "dung-nham": ["trung-to", 8, 0], "dong-hang": ["trung-to", 8, 0], song: ["trung-to", 6, 0],
-  "hoi-sinh": ["quy", 0, 0], chan: ["chan", 0, 0], "noi-dien": ["trum", 6, 0], "goi-tap-su": ["tha", 0, 0],
+  "hoi-sinh": ["quy", 0, 0], chan: ["chan", 0, 0], "don-to": ["trung-to", 9, 0], pha: ["trum", 16, 140], combo: ["sao", 0, 0], "noi-dien": ["trum", 6, 0], "goi-tap-su": ["tha", 0, 0],
 };
 function rungMan(manh, ms, dung = 0) {
   if (manh) ctx?.rung(manh, ms);
@@ -127,7 +142,7 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   if (vung === "ban") taiPhuThuy(thanhDanh().hinh);
   const sao = Object.fromEntries(doi.map((l) => [l, saoTH(l)]));
   cur = { vung, i, doi, s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
-  chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1; catCanh = null;
+  chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; chTruoc = {}; baoCH = null;
 }
 export const tranDang = () => cur;
 // tên trận: Tháp Vô Tận ghi số tầng
@@ -575,6 +590,22 @@ function veHieu1(g, s, h, p, x, y) {
         g.fillStyle = mau[k + 2]; g.beginPath(); g.moveTo(xx, yy - 9); g.lineTo(xx + 6, yy); g.lineTo(xx, yy + 9); g.lineTo(xx - 6, yy); g.closePath(); g.fill(); g.stroke();
       }
       g.restore();
+    } else if (h.loai === "pha" && p < 1.3) {
+      // Phá!: vòng nổ trắng vàng + chữ to bật ra trên đầu địch
+      const q = p / 1.3, to = 1 + 0.5 * Math.max(0, 1 - p / 0.15), cao = h.trum ? 210 : 120;
+      g.save(); g.globalAlpha = Math.max(0, 1 - q * 1.6); g.strokeStyle = "#fff3b8"; g.lineWidth = 10;
+      g.beginPath(); g.arc(x, y - cao * 0.5, 40 + q * 220, 0, Math.PI * 2); g.stroke(); g.restore();
+      g.save(); g.globalAlpha = q > 0.75 ? (1 - q) / 0.25 : 1;
+      chu1(g, chu("tran.pha"), x, y - cao - 70 - q * 30, Math.round(64 * to), VANG, "center");
+      chu1(g, chu("tran.pha-choang").replace("{n}", PHA.choang), x, y - cao - 32 - q * 30, 24, "#f2e6c8", "center");
+      g.restore();
+    } else if (h.loai === "combo" && p < 1.2 && !catCanh) {
+      // Combo xN: chữ to giữa sân, nảy rồi mờ
+      const to = 1 + 0.4 * Math.max(0, 1 - p / 0.2);
+      g.save(); g.globalAlpha = p > 0.9 ? (1.2 - p) / 0.3 : 1;
+      chu1(g, chu("tran.combo").replace("{n}", h.so), 1010, 360, Math.round(58 * to), "#ffb347", "center");
+      chu1(g, "+" + Math.round(COMBO.them * (h.so - 1) * 100) + "%", 1010, 404, 30, "#f2e6c8", "center");
+      g.restore();
     } else if (h.loai === "bao-tu" && p < 0.9) {
       g.save(); g.globalAlpha = 1 - p / 0.9;
       veHinh(g, IC, "may-doc", x, y - 10, 0.6 + p * 0.3);
@@ -673,6 +704,49 @@ function veNenLoc(g, vt) {
   g.drawImage(NEN_LOC.get(k), 0, 0);
 }
 
+// huy hiệu cộng hưởng: icon hệ + số loại / mốc; đủ bậc thì viền vàng sáng, bậc 2 thêm ★
+function veCH(g, s, t) {
+  const ds = dsCH();
+  for (const o of ds) {
+    const can = CONG_HUONG.can, moc = o.bac ? can[1] : can[0], mau = MAU_HE[o.he];
+    g.save();
+    if (o.bac) { g.shadowColor = `rgb(${mau})`; g.shadowBlur = 10 + 6 * Math.abs(Math.sin(t / 300)); }
+    g.globalAlpha = o.bac ? 1 : 0.62;
+    g.fillStyle = o.bac ? `rgba(${mau},0.38)` : "rgba(28,20,38,0.8)"; g.strokeStyle = o.bac ? VANG : VIEN; g.lineWidth = o.bac ? 4 : 3;
+    g.beginPath(); g.roundRect(o.x, o.y, o.w, o.h, 10); g.fill(); g.stroke(); g.restore();
+    g.save(); if (!o.bac) g.globalAlpha = 0.6;
+    huy(g, o.he, o.x + 24, o.y + o.h - 6, 0.2);
+    chu1(g, o.bac === 2 ? "★" + o.n : `${o.n}/${moc}`, o.x + 60, o.y + 35, 22, o.bac ? VANG : "#c8bce0", "center");
+    g.restore();
+  }
+  // vừa bật / lên bậc cộng hưởng: dòng báo giữa sân 2 giây
+  for (const he of THU_TU_HE) {
+    const b = s.ch?.[he] || 0;
+    if (b > (chTruoc[he] || 0)) baoCH = { he, bac: b, bd: t };
+  }
+  chTruoc = { ...(s.ch || {}) };
+  if (baoCH && t - baoCH.bd < 2200) {
+    const p = (t - baoCH.bd) / 2200, a = p < 0.1 ? p / 0.1 : p > 0.8 ? (1 - p) / 0.2 : 1;
+    g.save(); g.globalAlpha = a;
+    const ten = chu("ch.bat").replace("{he}", chu("he." + baoCH.he)).replace("{bac}", baoCH.bac === 2 ? "★★" : "★");
+    chu1(g, ten, 1010, 262, 34, `rgb(${MAU_HE[baoCH.he]})`, "center");
+    chu1(g, motaCH(baoCH.he, baoCH.bac), 1010, 298, 24, "#f2e6c8", "center");
+    g.restore();
+  }
+}
+// báo đòn to trùm vùng 1–2: cả cột / cả hàng nhấp nháy đỏ
+function veBaoDonTo(g, s) {
+  for (const k of s.donTo) {
+    const a = 0.16 + 0.16 * Math.abs(Math.sin(s.t * 10));
+    g.fillStyle = `rgba(220,40,40,${a})`;
+    if (k.kieu === "cot") g.fillRect(xO(k.so) + 4, LY + 4, OW - 8, OH * R - 8);
+    else g.fillRect(LX + 4, LY + k.so * OH + 4, OW * 3 - 8, OH - 8);
+    g.save(); g.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(s.t * 8));
+    if (k.kieu === "cot") chu1(g, "!", xO(k.so + 0.5), LY + OH * 2.6, 64, "#ff6a5a", "center");
+    else chu1(g, "!", xO(1.5), LY + k.so * OH + OH * 0.7, 64, "#ff6a5a", "center");
+    g.restore();
+  }
+}
 function veTren(g, t) {
   const s = cur.s;
   // thẻ quân
@@ -713,6 +787,7 @@ function veTren(g, t) {
   const con = Math.max(0, Math.ceil(s.gio - s.t));
   chu1(g, `⏱ ${Math.floor(con / 60)}:${String(con % 60).padStart(2, "0")}`, 1196, 100, 26, s.pha === "danh" && con <= 30 ? "#ff7a6a" : "#b8a8d0");
   chu1(g, `${chu("tran.quan")} ${TM.soQuanSong(s)}/${s.quanToiDa}`, 1010, 136, 24, "#b8a8d0");
+  veCH(g, s, t);
   // nút
   if (s.pha === "xep" || s.pha === "danh") {
     const n = NUT, xep = s.pha === "xep";
@@ -810,6 +885,17 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
     g.beginPath(); g.arc(x + 10, y - cao * 0.45, cao * 0.5, Math.PI * 0.72, Math.PI * 1.28); g.stroke(); g.restore();
   }
   if (t < u.nguDen) veHinh(g, IC, "ngu-zzz", x + 20, y - cao + 10 - (t % 1) * 10, 0.34);
+  if (t < (u.choangDen || -9)) {
+    // bị Phá!: sao vàng xoay quanh đầu
+    for (let k = 0; k < 4; k++) { const a = t * 5 + (k * Math.PI) / 2; chu1(g, "✦", x + Math.cos(a) * 46, y - cao - 6 + Math.sin(a) * 12, 26, VANG, "center"); }
+  } else if (s.pha === "danh" && TM.dangBao(s, u)) {
+    // đang báo đòn: dấu ! đỏ trên đầu; có chiêu cuối sẵn thì nhắc "Phá được!"
+    const a = 0.55 + 0.45 * Math.abs(Math.sin(t * 9)), co = TM.dsSanCC(s).length > 0;
+    g.save(); g.globalAlpha = a;
+    chu1(g, "!", x, y - cao - 22, 54, "#ff5a4a", "center");
+    if (co) chu1(g, chu("tran.pha-duoc"), x, y - cao - 72, 24, VANG, "center");
+    g.restore();
+  }
   if (t < (u.dongDen || -9)) {
     // chiêu cuối: Cô Băng bọc băng, Bóng Đè phủ bóng tím có mắt
     const bong = u.dongLoai === "bong", w = DICH[u.loai].trum ? 150 : 96, hh = Math.min(cao + 16, 220);
@@ -878,6 +964,8 @@ function veDaiCC(g, s) {
   const ds = dsCC();
   if (!ds.length) return;
   chu1(g, chu("tran.cc"), 1491, 214, 18, VANG, "center");
+  // vừa tung chiêu: còn trong cửa sổ combo thì thanh cam đếm ngược dưới chữ
+  if (s.combo && s.t < s.comboDen) { chu1(g, chu("tran.combo-cho").replace("{n}", s.combo + 1), 1491, 170, 18, "#ffb347", "center"); thanhMau(g, 1491, 180, 80, (s.comboDen - s.t) / COMBO.giay, "#ffb347"); }
   for (const o of ds) {
     const a = 0.6 + 0.4 * Math.abs(Math.sin(s.t * 4 + o.y));
     g.save(); g.shadowColor = "#ffd75a"; g.shadowBlur = 18 * a;
@@ -895,7 +983,7 @@ function veDaiCC(g, s) {
 function tungCC(q) {
   const s = cur.s;
   if (catCanh || !TM.tungCC(s, q)) return false;
-  catCanh = { loai: q.loai, he: q.he, bd: performance.now() };
+  catCanh = { loai: q.loai, he: q.he, bd: performance.now(), combo: s.combo };
   dungDen = Math.max(dungDen, catCanh.bd + NO.dung * 1000);
   chon = null; chonX = null;
   phat("chuyen"); phat("skill");
@@ -930,6 +1018,7 @@ function veCatCanh(g, t) {
   const ten = chu("cc." + catCanh.loai);
   chu1(g, ten, xc, 420, ten.length > 16 ? 46 : 60, VANG);
   chu1(g, "“" + chu("cc-noi." + catCanh.loai) + "”", xc, 478, 28, "#f2e6c8");
+  if (catCanh.combo > 1) chu1(g, chu("tran.combo").replace("{n}", catCanh.combo) + "  +" + Math.round(COMBO.them * (catCanh.combo - 1) * 100) + "%", xc, 360, 40, "#ffb347");
   g.restore();
 }
 
@@ -981,6 +1070,7 @@ export default {
     veDungNham(g, s);
     veBaoBang(g, s);
     veBaoSkDich(g, s);
+    veBaoDonTo(g, s);
     veTren(g, t);
     veDuoi(g, t);
   },
@@ -1002,6 +1092,12 @@ export default {
     const s = cur.s;
     if (catCanh) return; // đang cắt cảnh chiêu cuối
     if (v.cc) return void tungCC(v.cc);
+    if (v.ch) { // huy hiệu cộng hưởng: nói đang được gì, cần mấy loại
+      const o = v.ch, can = CONG_HUONG.can;
+      const dong = o.bac ? motaCH(o.he, o.bac) : chu("ch.can").replace("{n}", can[0] - o.n);
+      const tiep = o.bac === 1 ? " · " + chu("ch.tiep").replace("{n}", can[1]).replace("{mo}", motaCH(o.he, 2)) : "";
+      return c.bong(v, `${chu("he." + o.he)} ${o.n}/${o.bac === 2 ? can[1] : o.bac ? can[1] : can[0]}: ${dong}${tiep}`);
+    }
     if (v.thuoc != null) {
       const id = loaiMang()[v.thuoc];
       if (s.pha === "xep") return moChonThuoc(() => { s.tui = tuiMang(); });
@@ -1027,7 +1123,7 @@ export default {
       if (s.pha === "xep") {
         if (!s.quan.length) return c.bong(v, chu("tran.chua-xep"));
         TM.batDau(s); chon = null; lucTruoc = 0;
-      } else if (s.pha === "danh") toc = toc === 1 ? 2 : 1;
+      } else if (s.pha === "danh") toc = tocNho = toc === 1 ? 2 : 1;
       return;
     }
     if (v.o) {
@@ -1060,6 +1156,7 @@ export default {
       ds.push({ khoa: "tran.nut", ...NUT, nut: true, lam: true });
       for (const o of O_THUOC) ds.push({ khoa: "tran.o-thuoc", x: o.x, y: o.y, w: o.w, h: o.h, thuoc: o.i, lam: true });
       for (const o of O_SK) ds.push({ khoa: "sk." + o.id, x: o.x, y: o.y, w: o.w, h: o.h, sk: o.id, lam: true });
+      for (const o of dsCH()) ds.push({ khoa: "ch." + o.he, x: o.x, y: o.y, w: o.w, h: o.h, ch: o, lam: true });
       if (s.pha === "danh") for (const o of dsCC()) ds.push({ khoa: "cc." + o.q.loai, x: o.x, y: o.y, w: o.w, h: o.h, cc: o.q, lam: true });
       const cot = chonX && s.pha === "danh" ? C : 3;
       for (let j = 0; j < R; j++) for (let i = 0; i < cot; i++) ds.push({ khoa: "vat.o-quan", x: xO(i), y: LY + j * OH, w: OW, h: OH, o: [j, i], lam: true });
@@ -1071,7 +1168,6 @@ export default {
 
 function ketThuc() {
   const s = cur.s, vung = cur.vung, i = cur.i;
-  toc = 1;
   phat(s.pha === "thang" ? "thang" : "thua");
   // tiền thưởng đã cộng vào ván, nhưng ví chờ bảng kết quả diễn xong mới đếm (bang-tran.js thả ra)
   if (s.pha === "thang") giuVi();

@@ -5,7 +5,7 @@
 // Toạ độ: hàng 0–4 (trên → dưới), cột 0–8 (trái → phải). Quân ta đứng giữa ô (cot + 0.5), chỉ 3 cột trái.
 // Địch có x liên tục theo đơn vị cột, ra từ mép phải, đi sang trái. Phù thủy đứng sau cột 0 (x < 0).
 import { taoNgauNhien } from "./ngau-nhien.js";
-import { QUAN, DICH, PT_TRAN, DIEM, heSo, NEM, THUOC_TRAN, SKILL, CHIEU, DAN_QUAN, GIO_TRAN, NO, CHIEU_CUOI } from "./tran-du-lieu.js";
+import { QUAN, DICH, PT_TRAN, DIEM, heSo, NEM, THUOC_TRAN, SKILL, CHIEU, DAN_QUAN, GIO_TRAN, NO, CHIEU_CUOI, CONG_HUONG, PHA, COMBO } from "./tran-du-lieu.js";
 
 export const BUOC = 0.05;
 export const HANG = 5, COT = 9, COT_TA = 3;
@@ -47,7 +47,8 @@ export function taoTran(tran, hat, tui = {}, nv = {}) {
     pt: { mau: ptc.mau, mauMax: ptc.mau, hoi: 1.2, phep: -9, dau: -9, nem: -9 },
     tui: { ...tui }, daNem: {}, choNem: 0, sk: {}, // sk[id] = lúc dùng lại được
     bayLo: [], // lọ đang bay: { loai, hang, cot, den }
-    hen: [], ccDich: [], xaKhoDen: -9, hutDen: -9, // chiêu cuối: hen = việc hẹn giờ (Ếch ngáp, Không Đầu chém), ccDich = chiêu cuối phía địch sắp tung
+    hen: [], ccDich: [], xaKhoDen: -9, hutDen: -9,
+    ch: {}, donTo: [], combo: 0, comboDen: -9, ccTu: null, soPha: 0, // Đợt 7 phiên 2: ch = bậc cộng hưởng từng hệ; donTo = đòn to trùm vùng 1–2 đang báo; combo = bậc combo chiêu cuối; ccTu = đang tung chiêu cuối (để xét Phá!) // chiêu cuối: hen = việc hẹn giờ (Ếch ngáp, Không Đầu chém), ccDich = chiêu cuối phía địch sắp tung
     no: 0, nhai: [], skDich: [], noMat: 0, gaiDam: [], dungNham: [], dongHang: [], // dongHang = băng trùm vùng 5 sắp đóng: { hang, den, giay, cong, he, tu }
     // dungNham = dung nham trùm vùng 4: { hang, den, het, cong, he, tu, sau, bat } // gaiDam = gai trùm vùng 3 sắp trồi: { cot, den, cong, he, tu } // no = xu Dơi Nợ đòi được trong trận; nhai = skill Bóng Không Tên sắp nhại: { id, bong, den, cot }
   };
@@ -69,7 +70,46 @@ export function giaQuan(s, loai, tru = null) {
 // chiêu riêng của địch là thuộc hạ thành bạn (null nếu không phải)
 const chieuDich = (d) => DICH[d.loai]?.quan || null;
 // sức đánh của quân ta lúc này: thuốc Tăng Lực, bị Nến Thánh phía địch giảng đạo thì yếu đi
-const congQ = (s, q, m) => m.cong * (s.t < q.lucDen ? q.luc : 1) * (s.t < (q.yeuDen || -9) ? q.yeu : 1);
+const congQ = (s, q, m) => m.cong * (s.t < q.lucDen ? q.luc : 1) * (s.t < (q.yeuDen || -9) ? q.yeu : 1) * chLua(s);
+// ---------- cộng hưởng hệ (Đợt 7 phiên 2) ----------
+// Đếm số LOẠI thuộc hạ khác nhau còn sống trên sân theo hệ (3 Bù Bì vẫn chỉ là 1 loại). Bậc 0/1/2 theo CONG_HUONG.can.
+export function congHuong(s) {
+  const loai = {};
+  for (const q of s.quan) if (!q.chet) (loai[q.he] ||= new Set()).add(q.loai);
+  const ch = {};
+  for (const [he, ds] of Object.entries(loai)) { const n = ds.size; ch[he] = n >= CONG_HUONG.can[1] ? 2 : n >= CONG_HUONG.can[0] ? 1 : 0; }
+  return ch;
+}
+const muc = (s, he) => (s.ch[he] ? CONG_HUONG[he][s.ch[he] - 1] : 0);
+const chLua = (s) => 1 + muc(s, "lua");
+// mỗi bước: tính lại bậc; Nước nâng máu tối đa (bớt bậc thì hạ lại), Sáng phát khiên một lần cho mỗi quân
+function apCongHuong(s) {
+  s.ch = congHuong(s);
+  const nuoc = 1 + muc(s, "nuoc"), sang = muc(s, "sang");
+  for (const q of s.quan) {
+    if (q.chet) continue;
+    const mm = Math.round(q.mauGoc * nuoc);
+    if (mm !== q.mauMax) { if (mm > q.mauMax) q.mau += mm - q.mauMax; q.mauMax = mm; q.mau = Math.min(q.mau, mm); }
+    if (sang && !q.khienCH) { q.khienCH = true; const k = Math.round(q.mauMax * sang); if (!(q.khien > 0 && s.t < q.khienDen) || q.khien < k) { q.khien = k; q.khienDen = Math.max(q.khienDen, s.t + 9999); } }
+  }
+}
+// đòn thường của quân ta trúng địch: Mộc làm dính độc nhẹ, Tối hút máu cho quân yếu nhất
+function trungTa(s, d, cong, he) {
+  const truoc = d.mau;
+  trung(s, d, cong, he, false);
+  const doc = muc(s, "moc");
+  if (doc && !d.chet) {
+    const dang = s.t < d.docDen;
+    d.doc = dang ? Math.max(d.doc, doc) : doc;
+    if (!dang) d.docSau = s.t + 1;
+    d.docDen = Math.max(d.docDen, s.t + CONG_HUONG.docGiay);
+  }
+  const hut = muc(s, "toi"), mat = Math.max(0, truoc - Math.max(0, d.mau));
+  if (hut && mat) {
+    const y = s.quan.filter((q) => !q.chet && q.mau < q.mauMax).sort((a, b) => a.mau / a.mauMax - b.mau / b.mauMax)[0];
+    if (y) y.mau = Math.min(y.mauMax, y.mau + mat * hut);
+  }
+}
 // Lúc xếp quân chưa hồi điểm: điểm còn = điểm đầu trừ giá hiện tại của mọi quân đã đặt (gỡ Buôn Rắn thì giá quân khác quay về giá gốc).
 const diemXep = (s, tru = null) => DIEM.dau - s.quan.filter((q) => q !== tru).reduce((a, q) => a + giaQuan(s, q.loai, tru), 0);
 
@@ -90,8 +130,9 @@ export function datQuan(s, loai, hang, cot) {
   const q = chiSoQuan(s, loai);
   s.diem -= giaQuan(s, loai);
   if (s.pha === "danh") s.the[loai] = s.t + DIEM.choThe;
-  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, m: q, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, dat: s.t, luc: 1, lucDen: -9, khien: 0, khienDen: -9, nguDen: -9, nguCho: 0, doc: 0, docDen: -9, docSau: 0, chay: 0, chayDen: -9, chaySau: 0, dongDen: -9, dongMien: -9, no: 0, sao: s.sao[loai] || 1 });
+  s.quan.push({ id: ++s.soId, loai, hang, cot, he: q.he, m: q, mau: q.mau, mauMax: q.mau, hoi: 0.6, danh: -9, dau: -9, chet: false, dat: s.t, luc: 1, lucDen: -9, khien: 0, khienDen: -9, nguDen: -9, nguCho: 0, doc: 0, docDen: -9, docSau: 0, chay: 0, chayDen: -9, chaySau: 0, dongDen: -9, dongMien: -9, no: 0, sao: s.sao[loai] || 1, mauGoc: q.mau });
   if (s.pha === "xep") s.diem = diemXep(s);
+  apCongHuong(s);
   return true;
 }
 export function goQuan(s, hang, cot) {
@@ -102,6 +143,7 @@ export function goQuan(s, hang, cot) {
   if (con < 0) return false; // gỡ Buôn Rắn mà quân khác hết được giảm giá thì thiếu điểm
   s.quan.splice(s.quan.indexOf(q), 1);
   s.diem = con;
+  apCongHuong(s);
   return true;
 }
 export function batDau(s) { if (s.pha === "xep") s.pha = "danh"; }
@@ -109,6 +151,7 @@ export function batDau(s) { if (s.pha === "xep") s.pha = "danh"; }
 function trung(s, bi, cong, he, laQuan) {
   if (bi.chet) return;
   if (!laQuan && s.t < bi.quyDen) return; // trùm cuối đang quỳ đổi giai đoạn: không ăn đòn
+  if (!laQuan && s.ccTu) phaDon(s, bi); // chiêu cuối trúng địch đang báo đòn: Phá!
   let sat = Math.round(cong * heSo(he, bi.he));
   // khiên chặn trước (khiên thuốc của quân ta, khiên Hiệp Sĩ Mặt Trời phủ cho địch)
   if (bi.khien > 0 && s.t < bi.khienDen) { const c = Math.min(bi.khien, sat); bi.khien -= c; sat -= c; if (!sat) { s.hieu.push({ loai: "chan", hang: bi.hang, x: laQuan ? bi.cot + 0.5 : bi.x, luc: s.t }); return; } }
@@ -323,6 +366,7 @@ function trungDan(s, b, d) {
 function buoc(s) {
   const dt = BUOC;
   s.t += dt;
+  apCongHuong(s);
   // điểm triệu hồi
   s.hoiDiem += dt;
   if (s.hoiDiem >= DIEM.hoi) { s.hoiDiem -= DIEM.hoi; s.diem = Math.min(DIEM.toiDa, s.diem + 1); }
@@ -361,6 +405,16 @@ function buoc(s) {
     s.hieu.push({ loai: "dong-hang", hang: k.hang, x: 1.5, luc: s.t });
   }
   s.dongHang = s.dongHang.filter((k) => !k.xong);
+  // đòn to trùm vùng 1–2 (Đợt 7 phiên 2): báo xong thì giáng cả cột / cả hàng (trùm phải còn sống)
+  for (const k of s.donTo) {
+    if (k.xong || s.t < k.den) continue;
+    k.xong = true;
+    if (!s.dich.some((d) => d.id === k.tu && !d.chet)) continue;
+    for (const q of s.quan) if (!q.chet && (k.kieu === "cot" ? q.cot === k.so : q.hang === k.so)) { trung(s, q, k.cong, k.he, true); if (k.ve === "bao-tu") s.hieu.push({ loai: "bao-tu", hang: q.hang, x: q.cot + 0.5, luc: s.t }); }
+    if (k.ve === "song") s.hieu.push({ loai: "song", hang: k.so, x: COT_TA - 0.5, luc: s.t });
+    s.hieu.push({ loai: "don-to", kieu: k.kieu, so: k.so, hang: k.kieu === "hang" ? k.so : 2, x: k.kieu === "cot" ? k.so + 0.5 : 1.5, luc: s.t });
+  }
+  s.donTo = s.donTo.filter((k) => !k.xong);
   // Bóng Không Tên nhại skill phù thủy
   for (const n of s.nhai) if (!n.xong && s.t >= n.den) { n.xong = true; nhaiSkill(s, n); }
   s.nhai = s.nhai.filter((n) => !n.xong);
@@ -395,13 +449,13 @@ function buoc(s) {
       const d = s.dich.find((d) => !d.chet && d.hang === q.hang && truoc(d));
       if (d) {
         const cong = congQ(s, q, m);
-        trung(s, d, cong, q.he, false); q.hoi = m.nhip; q.danh = s.t;
+        trungTa(s, d, cong, q.he); q.hoi = m.nhip; q.danh = s.t;
         danhGanTrung(s, q, d, cong);
         if (q.chet) continue;
         if (q.loai === "re-co-thu") {
           // rễ lan sang hai hàng kề: nửa sát thương + trói chân
           const c = CHIEU["re-co-thu"];
-          for (const b of s.dich) if (!b.chet && Math.abs(b.hang - q.hang) === 1 && truoc(b)) { trung(s, b, cong / 2, q.he, false); b.troiDen = Math.max(b.troiDen, s.t + c.troi); }
+          for (const b of s.dich) if (!b.chet && Math.abs(b.hang - q.hang) === 1 && truoc(b)) { trungTa(s, b, cong / 2, q.he); b.troiDen = Math.max(b.troiDen, s.t + c.troi); }
           d.troiDen = Math.max(d.troiDen, s.t + c.troi);
           s.hieu.push({ loai: "re", hang: q.hang, x: x0 + 0.8, luc: s.t });
         }
@@ -417,7 +471,7 @@ function buoc(s) {
       const ds = s.dich.filter((d) => !d.chet && Math.abs(d.hang - q.hang) <= 1 && d.x > x0 && d.x - x0 <= m.tam && d.x < COT + 0.1);
       if (ds.length) {
         const cong = congQ(s, q, m);
-        for (const d of ds) { trung(s, d, cong, q.he, false); dinhChieu(s, d, q.loai); if (d.x - x0 <= 1.05) danhGanTrung(s, q, d, cong, false); if (q.chet) break; }
+        for (const d of ds) { trungTa(s, d, cong, q.he); dinhChieu(s, d, q.loai); if (d.x - x0 <= 1.05) danhGanTrung(s, q, d, cong, false); if (q.chet) break; }
         s.hieu.push({ loai: "vung", tu: q.loai, hang: q.hang, x: x0 + m.tam / 2, tam: m.tam, he: q.he, luc: s.t });
         q.hoi = m.nhip; q.danh = s.t;
       }
@@ -441,6 +495,7 @@ function buoc(s) {
     // cháy (Hoàng Hậu Tro): mất máu mỗi giây, hệ Lửa
     if (s.t < d.chayDen && s.t >= d.chaySau) { d.chaySau += 1; trung(s, d, d.chay, "lua", false); if (d.chet) continue; }
     if (s.t < d.nguDen) { d.di = false; continue; } // ngủ: đứng im, không đánh
+    if (s.t < (d.choangDen || -9)) { d.di = false; continue; } // bị Phá!: choáng, đứng im, đồng hồ đòn to cũng dừng
     if (s.t < (d.dongDen || -9)) { d.di = false; continue; } // chiêu cuối Cô Băng / Bóng Đè: đứng im, không đánh
     // thuộc hạ thành bạn: nộ đầy (đã vào sân) thì báo trước rồi tự tung chiêu cuối
     if (m.quan && d.x < COT) {
@@ -451,6 +506,15 @@ function buoc(s) {
     d.lui = false;
     const bang = Math.min(s.t < d.bangDen ? CHIEU["co-bang"].cham : 1, s.t < (d.chamDen || -9) ? d.chamK : 1); // dính băng Cô Băng / bào tử Nấm Lùn: đi và đánh chậm
     d.hoi -= dt * bang;
+    // trùm vùng 1–2: hẹn đòn to vào cột / hàng quân ta đông nhất (Đợt 7 phiên 2, để có đòn mà Phá!)
+    if (m.donTo && d.x < COT) {
+      d.donCho = (d.donCho ?? m.donTo.nhip * 0.6) - dt * bang;
+      if (d.donCho <= 0) {
+        const dt2 = m.donTo, so = dt2.kieu === "cot" ? cotDong(s) : hangDong(s);
+        d.donCho = dt2.nhip;
+        if (so >= 0) { s.donTo.push({ kieu: dt2.kieu, so, den: s.t + dt2.bao, cong: dt2.cong * s.manhCong, he: d.he, tu: d.id, ve: dt2.ve }); d.danh = s.t; }
+      }
+    }
     // trùm Rừng Gai: hẹn gai trồi ở cột quân ta đông nhất (ngủ, quên đường thì hoãn)
     if (m.gaiDam) {
       d.gaiCho -= dt * bang;
@@ -600,8 +664,8 @@ function buoc(s) {
     b.x += b.toc * dt;
     if (b.phe === "ta") {
       const d = s.dich.filter((d) => !d.chet && d.hang === b.hang && d.x <= b.x + 0.2 && d.x > b.x - 0.6 && !(b.trungId && b.trungId.includes(d.id))).sort((a, c) => a.x - c.x)[0];
-      if (d && b.xuyenTa) { trung(s, d, b.cong, b.he, false); b.trungId.push(d.id); } // cầu lửa chiêu cuối Nháy: xuyên qua
-      else if (d) { trung(s, d, b.cong, b.he, false); b.het = true; trungDan(s, b, d); }
+      if (d && b.xuyenTa) { s.ccTu = b.tu; trung(s, d, b.cong, b.he, false); s.ccTu = null; b.trungId.push(d.id); } // cầu lửa chiêu cuối Nháy: xuyên qua (vẫn tính là chiêu cuối, Phá! được)
+      else if (d) { trungTa(s, d, b.cong, b.he); b.het = true; trungDan(s, b, d); }
       else if (b.x > COT + 0.5) b.het = true;
     } else {
       const q = s.quan.filter((q) => !q.chet && q.hang === b.hang && q.cot + 0.5 >= b.x - 0.2 && q.cot + 0.5 < b.x + 0.6 && !(b.trungId && b.trungId.includes(q.id))).sort((a, c) => c.cot - a.cot)[0];
@@ -818,17 +882,45 @@ function oDongDich(s, q) {
   }
   return best;
 }
+// ---------- Phá! (Đợt 7 phiên 2) ----------
+// địch đang báo đòn: trùm có gai / dung nham / băng / đòn to đang báo, phù thủy trùm thành bạn sắp giáng skill (≤ 2 giây nữa), thuộc hạ thành bạn sắp tung chiêu cuối
+export function dangBao(s, d) {
+  const cua = (k) => k.tu === d.id && !k.xong;
+  return s.gaiDam.some(cua) || s.dongHang.some(cua) || s.donTo.some(cua) || s.ccDich.some(cua)
+    || s.dungNham.some((k) => cua(k) && !k.bat) || s.skDich.some((k) => cua(k) && k.den - s.t <= 2);
+}
+// chiêu cuối trúng địch đang báo đòn: huỷ mọi đòn nó đang báo + choáng
+function phaDon(s, d) {
+  if (d.chet || !dangBao(s, d)) return;
+  const bo = (k) => !(k.tu === d.id && !k.xong);
+  s.gaiDam = s.gaiDam.filter(bo); s.dongHang = s.dongHang.filter(bo); s.donTo = s.donTo.filter(bo); s.ccDich = s.ccDich.filter(bo); s.skDich = s.skDich.filter(bo);
+  s.dungNham = s.dungNham.filter((k) => k.bat || bo(k));
+  d.choangDen = Math.max(d.choangDen || -9, s.t + PHA.choang);
+  s.soPha++;
+  s.hieu.push({ loai: "pha", hang: d.hang, x: d.x, luc: s.t, trum: !!DICH[d.loai].trum });
+}
+// chiêu cuối không gây sát thương mà vẫn chạm địch (kéo, đẩy, trói, đóng băng…): xét Phá! như trúng đòn
+const cham = (s, d) => phaDon(s, d);
 export function tungCC(s, q) {
   if (!coTheCC(s, q)) return false;
-  const c = CHIEU_CUOI[q.loai], m = q.m || QUAN[q.loai], k = 1 + NO.sao * ((q.sao || 1) - 1), x0 = q.cot + 0.5, t = s.t;
-  const cong = (n) => (m.cong || 0) * n * k;
+  const t = s.t;
+  // combo: tung trong COMBO.giay giây sau chiêu trước thì lên bậc, mỗi bậc mạnh thêm COMBO.them
+  s.combo = t <= s.comboDen ? Math.min(COMBO.toiDa, s.combo + 1) : 1; s.comboDen = t + COMBO.giay;
+  if (s.combo > 1) s.hieu.push({ loai: "combo", so: s.combo, hang: 2, x: 4.5, luc: t });
+  s.ccTu = q.loai;
+  try { return tungCC0(s, q, 1 + COMBO.them * (s.combo - 1)); } finally { s.ccTu = null; }
+}
+function tungCC0(s, q, kc) {
+  const c = CHIEU_CUOI[q.loai], m = q.m || QUAN[q.loai], k = (1 + NO.sao * ((q.sao || 1) - 1)) * kc, x0 = q.cot + 0.5, t = s.t;
+  q.ccK = k;
+  const cong = (n) => (m.cong || 0) * n * k * chLua(s);
   const he3 = (d) => Math.abs(d.hang - q.hang) <= 1;
   q.no = 0; q.danh = t; q.ccLuc = t;
   const ve = (o) => s.hieu.push({ loai: "cc", tu: q.loai, luc: t, hang: q.hang, x: x0, ...o });
   switch (q.loai) {
     case "bu":
       q.giam = c.giam; q.giamDen = t + c.giay;
-      for (const d of dichSan(s)) if (!DICH[d.loai].trum && Math.abs(d.hang - q.hang) === 1 && d.x > x0 && d.x - x0 <= c.keo) d.hang = q.hang;
+      for (const d of dichSan(s)) if (d.x > x0 && Math.abs(d.hang - q.hang) <= 1 && d.x - x0 <= c.keo) { cham(s, d); if (!DICH[d.loai].trum && d.hang !== q.hang) d.hang = q.hang; }
       ve({}); break;
     case "nhay":
       for (let i = 0; i < c.so; i++) s.dan.push({ loai: "cau-lua", to: true, tu: "nhay", phe: "ta", hang: q.hang, x: x0 + 0.4 - i * 0.7, toc: 9, cong: cong(c.cong), he: q.he, xuyenTa: true, trungId: [] });
@@ -837,13 +929,14 @@ export function tungCC(s, q) {
       for (const b of s.quan) if (!b.chet) { hoiQuan(s, b, b.mauMax * c.hoi * k); b.nhanhDen = t + c.giay; }
       ve({ x: 1.5, hang: 2 }); break;
     case "ma-choi":
-      for (const d of dichSan(s)) if (he3(d)) lui(d, c.lui);
+      for (const d of dichSan(s)) if (he3(d)) { cham(s, d); lui(d, c.lui); }
       for (const b of s.dan) if (b.phe === "dich" && Math.abs(b.hang - q.hang) <= 1) b.het = true;
       for (const b of s.quan) if (!b.chet) b.chamDen = b.docDen = b.chayDen = b.dongDen = b.xiengDen = b.yeuDen = -9;
       ve({ x: x0 + 1.5 }); break;
     case "nam-lun": {
       const o = oDongDich(s, q);
       for (const d of dichSan(s)) if (Math.abs(d.hang - o.hang) <= 1 && Math.abs(d.x - (o.cot + 0.5)) <= 1.5) {
+        cham(s, d);
         if (!(t < d.docDen)) d.docSau = t + 1;
         d.doc = Math.max(t < d.docDen ? d.doc : 0, c.doc * k); d.docDen = Math.max(d.docDen, t + c.giay);
         d.chamK = c.cham; d.chamDen = t + c.giay;
@@ -872,7 +965,7 @@ export function tungCC(s, q) {
       for (const d of dichSan(s)) if (d.hang === q.hang) { trung(s, d, cong(c.cong), q.he, false); if (!d.chet) { d.dongDen = t + c.giay; d.dongLoai = "bang"; } }
       ve({ x: 5 }); break;
     case "chuong-gio":
-      for (const d of dichSan(s)) d.truotDen = t + c.giay;
+      for (const d of dichSan(s)) { cham(s, d); d.truotDen = t + c.giay; }
       for (const b of s.quan) if (!b.chet && Math.abs(b.hang - q.hang) <= 1 && Math.abs(b.cot - q.cot) <= 1) hoiQuan(s, b, (m.hoi || 0) * c.hoi * k);
       ve({ x: 4.5 }); break;
     case "nen-thanh":
@@ -888,12 +981,12 @@ export function tungCC(s, q) {
       ve({ x: c0 + c.cot / 2 }); break;
     }
     case "re-co-thu":
-      for (const d of dichSan(s)) d.troiDen = Math.max(d.troiDen, t + c.giay);
+      for (const d of dichSan(s)) { cham(s, d); d.troiDen = Math.max(d.troiDen, t + c.giay); }
       q.khien = Math.round(q.mauMax * c.khien * k); q.khienDen = t + c.khienGiay;
       ve({ x: 5, hang: 2 }); break;
     case "thuy-than":
       for (const b of s.quan) if (!b.chet) hoiQuan(s, b, b.mauMax);
-      for (const d of dichSan(s)) lui(d, c.lui);
+      for (const d of dichSan(s)) { cham(s, d); lui(d, c.lui); }
       ve({ x: 4.5, hang: 2 }); break;
     case "thien-su": {
       q.ccHet = true;
@@ -907,7 +1000,7 @@ export function tungCC(s, q) {
       ve({ x: 1.5, hang: 2 }); break;
     }
     case "bong-khong-ten":
-      for (const d of dichSan(s)) { d.dongDen = t + c.giay; d.dongLoai = "bong"; }
+      for (const d of dichSan(s)) { cham(s, d); d.dongDen = t + c.giay; d.dongLoai = "bong"; }
       s.hutDen = t + c.giay;
       ve({ x: 5, hang: 2 }); break;
   }
@@ -917,12 +1010,16 @@ function lamHen(s, h) {
   const q = s.quan.find((q) => q.id === h.id && !q.chet);
   if (!q) return;
   const c = CHIEU_CUOI[q.loai], x0 = q.cot + 0.5;
+  s.ccTu = q.loai;
+  try { lamHen0(s, h, q, c, x0); } finally { s.ccTu = null; }
+}
+function lamHen0(s, h, q, c, x0) {
   if (h.loai === "ngap") {
-    for (const d of dichSan(s)) if (d.hang === q.hang && d.x > x0 && d.x - x0 <= 1.6) lui(d, c.lui);
+    for (const d of dichSan(s)) if (d.hang === q.hang && d.x > x0 && d.x - x0 <= 1.6) { cham(s, d); lui(d, c.lui); }
     s.hieu.push({ loai: "ngap", hang: q.hang, x: x0, luc: s.t });
   } else if (h.loai === "chem") {
-    const k = 1 + NO.sao * ((q.sao || 1) - 1), m = q.m || QUAN[q.loai];
-    for (const d of dichSan(s)) if (d.hang === q.hang && d.x > x0 - 0.3 && d.x - x0 <= c.tam) trung(s, d, m.cong * c.cong * k, q.he, false);
+    const k = q.ccK || 1 + NO.sao * ((q.sao || 1) - 1), m = q.m || QUAN[q.loai];
+    for (const d of dichSan(s)) if (d.hang === q.hang && d.x > x0 - 0.3 && d.x - x0 <= c.tam) trung(s, d, m.cong * c.cong * k * chLua(s), q.he, false);
     q.danh = s.t;
     s.hieu.push({ loai: "cc", tu: q.loai, hang: q.hang, x: x0 + c.tam / 2, luc: s.t });
   }
