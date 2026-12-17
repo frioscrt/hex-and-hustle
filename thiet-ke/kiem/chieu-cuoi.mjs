@@ -45,9 +45,22 @@ const CA = {
   "thuy-than": ({ s, q }) => { s.quan.forEach((b) => (b.mau = 10)); TM.tungCC(s, q); return s.quan.every((b) => b.mau === b.mauMax); },
   "thien-su": ({ s, q }) => { const b = s.quan.find((b) => b !== q); b.mau = 0; b.chet = true; s.soChet = 1; TM.tungCC(s, q); q.no = 1; return !b.chet && s.soChet === 0 && !TM.coTheCC(s, q); },
   "bong-khong-ten": ({ s, q }) => { TM.tungCC(s, q); return dichSan(s).every((d) => d.dongDen > s.t) && s.hutDen > s.t; },
+  // Đợt 7: 12 thuộc hạ mới
+  "am-tra": ({ s, q }) => { const b = s.quan.find((b) => b.loai === "bu"); b.hang = 2; TM.tungCC(s, q); return b.traDen > s.t && b.traK > 0.3; },
+  "sau-but": ({ s, q }) => { const d = dichSan(s)[0]; d.hang = 2; d.mau = Math.floor(d.mauMax * 0.1); TM.tungCC(s, q); return d.chet && s.hieu.some((h) => h.loai === "gach"); },
+  "sua-den": ({ s, q }) => { const m = tong(s), m0 = m.so(); TM.tungCC(s, q); return m.so() < m0 && dichSan(s).some((d) => d.choangDen > s.t); },
+  "goi-om": ({ s, q }) => { TM.tungCC(s, q); const d = dichSan(s).sort((a, b) => b.mau - a.mau)[0]; return d.dongDen > s.t && d.dongLoai === "om"; },
+  "meo-den": ({ s, q }) => { const d = dichSan(s)[0]; d.hang = 2; TM.tungCC(s, q); return d.chet || d.truotDen > s.t; },
+  "cung-thu": ({ s, q }) => { const m = tong(s, dichSan(s)), m0 = m.so(); TM.tungCC(s, q); return m.ds.every((d) => d.chet || d.mau < d.mauMax) && m.so() < m0; },
+  "tien-ca": ({ s, q }) => { const d = dichSan(s)[0]; d.hang = 2; d.mau = d.mauMax = 9999; const x = d.x; TM.tungCC(s, q); return d.x > x + 1 && d.mau < 9999; },
+  guong: ({ s, q }) => { TM.tungCC(s, q); return dichSan(s).every((d) => d.dongDen > s.t && d.dongLoai === "choi"); },
+  "bia-mo": ({ s, q }) => { const d = dichSan(s)[0]; d.mau = d.mauMax = 1000; TM.tungCC(s, q); return d.mau <= 800; },
+  "rong-cam-do": ({ s, q }) => { const no = s.no, m = tong(s), m0 = m.so(); TM.tungCC(s, q); return s.no === no + 8 && m.so() < m0; },
+  "ba-dong": ({ s, q }) => { const b = s.quan.find((b) => b !== q); b.mau = 0; b.chet = true; s.soChet = 1; TM.tungCC(s, q); const hon = !b.chet && b.hon; b.mau = 1; chay(s, 6); return hon && b.chet && s.soChet === 1; },
+  "ky-lan": ({ s, q }) => { TM.tungCC(s, q); q.mau = 1; const b = s.quan.find((b) => b !== q); return q.batTuDen > s.t && b.nhanhDen > s.t && b.nhanhK > 0; },
 };
 for (const [loai, f] of Object.entries(CA)) kiem("chiêu cuối " + loai, f(dung(loai)));
-kiem("đủ 17 thuộc hạ có phép kiểm", Object.keys(QUAN).every((l) => CA[l]));
+kiem("đủ mọi thuộc hạ có phép kiểm", Object.keys(QUAN).every((l) => CA[l]));
 
 // nộ chưa đầy thì không tung được; tự đầy sau NO.day giây
 {
