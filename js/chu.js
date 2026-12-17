@@ -944,6 +944,36 @@ Object.assign(CHU.en, {
   "vl.bcr.thien-su.dua-thu": "Got lost four times. Fifth time found the house. They had moved.",
 });
 
+// Ván chơi: sao lưu ra file / mở file + mã quà (mang từ Mini Corner, 17/12/2026). Nằm trong bảng của nút loa.
+Object.assign(CHU.vi, {
+  "bang.am": "Âm thanh · Ván chơi", "van.tieu": "Ván chơi",
+  "van.luu": "Lưu file sao lưu", "van.mo": "Mở file sao lưu",
+  "van.chua": "Chưa sao lưu lần nào.", "van.hom-nay": "Lần sao lưu gần nhất: hôm nay.", "van.hom-qua": "Lần sao lưu gần nhất: hôm qua.",
+  "van.ngay": "Lần sao lưu gần nhất: {n} ngày trước.", "van.cu": " Nên lưu bản mới.",
+  "van.iphone": "Chơi bằng app ở màn hình chính iPhone/iPad thì ván lưu riêng với Safari. Muốn mang ván qua lại: lưu file ở bên này, mở file ở bên kia.",
+  "van.da-luu": "Đã lưu file sao lưu.", "van.sai": "File này không phải file sao lưu của Hex & Hustle, hoặc là của bản game mới hơn bản đang chạy.",
+  "van.hoi": "Mở bản sao lưu này?", "van.chi-tiet": "{ten} · cấp {cap} · {xu} xu · lưu ngày {ngay}.", "van.thay": "Ván đang chơi trên máy này sẽ bị thay bằng bản sao lưu.",
+  "van.co": "Ừ, dùng bản này", "van.khong": "Không",
+  "ma.tieu": "Mã quà", "ma.go": "Gõ mã quà", "ma.nhan": "Nhận",
+  "ma.empty": "Chưa gõ mã.", "ma.bad": "Mã này không đúng.", "ma.used": "Ván này dùng mã này rồi.",
+  "ma.early": "Mã này chưa tới ngày dùng.", "ma.expired": "Mã này hết hạn rồi.",
+  "ma.duoc": "Nhận được: {ds}.", "ma.xu": "{n} xu", "ma.da": "{n} Đá Linh Hồn", "ma.hat": "{n} hạt {ten}", "ma.moi": "{n} mồi câu",
+});
+Object.assign(CHU.en, {
+  "bang.am": "Sound · Save", "van.tieu": "Save",
+  "van.luu": "Save backup file", "van.mo": "Open backup file",
+  "van.chua": "No backup yet.", "van.hom-nay": "Last backup: today.", "van.hom-qua": "Last backup: yesterday.",
+  "van.ngay": "Last backup: {n} days ago.", "van.cu": " Time for a new one.",
+  "van.iphone": "Playing from the iPhone/iPad home screen keeps a separate save from Safari. To move it: save a file on one side, open it on the other.",
+  "van.da-luu": "Backup file saved.", "van.sai": "This is not a Hex & Hustle backup file, or it comes from a newer version of the game.",
+  "van.hoi": "Open this backup?", "van.chi-tiet": "{ten} · level {cap} · {xu} coins · saved {ngay}.", "van.thay": "The game on this device will be replaced by the backup.",
+  "van.co": "Yes, use the backup", "van.khong": "No",
+  "ma.tieu": "Gift code", "ma.go": "Type a gift code", "ma.nhan": "Claim",
+  "ma.empty": "Type a code first.", "ma.bad": "That code is not right.", "ma.used": "This save already used that code.",
+  "ma.early": "This code is not active yet.", "ma.expired": "This code has expired.",
+  "ma.duoc": "You got: {ds}.", "ma.xu": "{n} coins", "ma.da": "{n} Soul Stones", "ma.hat": "{n} {ten} seeds", "ma.moi": "{n} bait",
+});
+
 // Đợt 8.2: bếp, món ăn, cho thuộc hạ ăn (bản nháp, Clair sửa thoải mái)
 Object.assign(CHU.vi, {
   "vl.bep-ten": "Bếp sắt", "bang.bep": "Bếp căng tin",

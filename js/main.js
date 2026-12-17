@@ -306,7 +306,7 @@ function capNhatHud() {
   nav.querySelector('[data-canh="ban-do"]').dataset.loan = vungNoiLoan() ? "1" : "";
 }
 $("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
-$("#nut-am").addEventListener("click", () => moBangAm());
+$("#nut-am").addEventListener("click", () => moBangAm(capNhatHud));
 $("#nut-pt").addEventListener("click", () => moBangPT(capNhatHud));
 $("#nut-th").addEventListener("click", () => moBangTH(capNhatHud));
 // lên cấp: dải chữ vàng giữa màn hình vài giây

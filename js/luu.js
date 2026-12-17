@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 19;
+export const PHIEN_BAN = 20;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -124,6 +124,8 @@ function nhaDanDat() { return { danDat: { buoc: 0, het: false } }; }
 // Phần thêm ở phiên bản 18 (Đợt 8.1): sai thuộc hạ đi làm + no bụng (luật ở js/di-lam.js).
 // diLam = { no: { <loại>: { v, luc } } (chưa có = no đầy), chuyen: [{ id, viec, ds, tu, phut }], so (số chuyến đã gửi) }; kho.moi = mồi câu.
 function nhaDiLam() { return { diLam: { no: {}, chuyen: [], so: 0 } }; }
+// Phần thêm ở phiên bản 20 (mang từ Mini Corner): mã quà đã dùng (16 ký tự đầu của băm, xem js/ma-qua.js) + lúc lưu file sao lưu gần nhất.
+function nhaVanChoi() { return { maQua: [], saoLuuLuc: 0 }; }
 
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
@@ -193,6 +195,8 @@ const NANG_CAP = {
   // Đợt 8.2: kho thêm món ăn đã nấu (kho.mon = { <món>: { t, n } }, t = thường, n = Ngon; "chay" = món cháy).
   // diLam.no[loại].khoai = vừa ăn trúng món khoái (chuyến đi làm kế tiếp thưởng thêm); chuyến mang theo khoai = [loại...].
   18: (v) => { v.nha.kho.mon ||= {}; v.phienBan = 19; return v; },
+  // mã quà + sao lưu (mang từ Mini Corner)
+  19: (v) => { Object.assign(v.nha, nhaVanChoi()); v.phienBan = 20; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);
@@ -218,6 +222,32 @@ export const van = () => ban;
 // Đổi một phần ván rồi lưu: sua((v) => { v.nha.canh = "lo"; })
 export function sua(fn) {
   fn(ban);
+  ban.capNhat = Date.now();
+  ngan.ghi(ban);
+}
+
+// ---------- sao lưu ra file / mở file (cách làm lấy từ Fashionista, repo clair-minicorner) ----------
+// App thêm ra màn hình chính trên iPhone/iPad lưu ván riêng với Safari: muốn mang ván qua lại thì lưu file rồi mở file.
+export function tenFileSaoLuu(d = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `hex-and-hustle-sao-luu-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`;
+}
+export const chuSaoLuu = (v = ban) => JSON.stringify({ game: "hex-and-hustle", ...v }, null, 1);
+// đọc chữ trong file sao lưu: đúng thì trả ván (đã nâng lên phiên bản mới nhất), không thì null.
+// File của bản game mới hơn bản đang chạy cũng trả null (mở ra sẽ mất phần mới).
+export function docSaoLuu(chu) {
+  try {
+    const d = JSON.parse(chu);
+    if (!d || typeof d !== "object" || (d.game && d.game !== "hex-and-hustle")) return null;
+    if (typeof d.phienBan !== "number" || d.phienBan < 1 || d.phienBan > PHIEN_BAN || !d.nha || typeof d.nha !== "object") return null;
+    delete d.game;
+    d.thanh ||= {};
+    return nangCap(d);
+  } catch { return null; }
+}
+// thay cả ván trên máy bằng ván khác (bản sao lưu)
+export function thayVan(v) {
+  ban = v;
   ban.capNhat = Date.now();
   ngan.ghi(ban);
 }
