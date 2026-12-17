@@ -351,10 +351,10 @@ i.bac { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 
 .gc-noi-bat { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); padding: 0 6px; white-space: nowrap; background: #e0503a; color: #fff; border: 2px solid var(--vien); border-radius: 8px; font: 11px/14px var(--px); font-style: normal; }
 .gc-the.lat.bac-SSR .gc-khung { animation: gc-sang 1.6s ease-in-out .5s infinite alternate; }
 @keyframes gc-sang { to { filter: drop-shadow(0 0 10px #f2c94c); } }
-.gc-ten, .gc-the small { visibility: hidden; text-align: center; text-shadow: 0 2px 0 #1c1426; }
+.gc-ten, .gc-the small { visibility: hidden; text-align: center; max-width: 100%; overflow-wrap: break-word; text-shadow: 0 2px 0 #1c1426; }
 .gc-the.lat .gc-ten, .gc-the.lat small { visibility: visible; animation: gc-hien .3s .35s both; }
 @keyframes gc-hien { from { opacity: 0; } to { opacity: 1; } }
-.gc-ten { font-weight: 600; margin-top: 2px; font-size: clamp(11px, calc(var(--w) / 8), 15px); white-space: nowrap; }
+.gc-ten { font-weight: 600; margin-top: 2px; font-size: clamp(11px, calc(var(--w) / 8), 15px); white-space: normal; line-height: 1.1; }
 .goi-hc.mot .gc-ten { font-size: 22px; }
 .gc-the small { font-size: clamp(10px, calc(var(--w) / 10), 13px); white-space: nowrap; color: var(--chu2); display: flex; align-items: center; gap: 2px; }
 .gc-the small.gc-moi { color: var(--vang); font-weight: 700; }

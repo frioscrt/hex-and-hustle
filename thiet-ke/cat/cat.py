@@ -133,6 +133,24 @@ BANG_TO = {
        for k, f, ds, bn, tc in [("thuoc-ha-r", "to-n-thuoc-ha-r", ["ma-choi", "nam-lun", "ech-suong", "doi-no"], [(937, 581)], []),  # vệt lưỡi ếch bị nhận nhầm là chữ
                         ("thuoc-ha-sr", "to-o-thuoc-ha-sr", ["khong-dau", "buon-ran", "co-bang", "chuong-gio", "nen-thanh"], [], [(430, 686, 540, 690)]),
                         ("thuoc-ha-ssr", "to-p-thuoc-ha-ssr", ["hoang-hau-tro", "re-co-thu", "thuy-than", "thien-su", "bong-khong-ten"], [], [(201, 750, 206, 960)])]},  # cánh Thiên Sứ sát khung chân dung
+    # Đợt 7 thuộc hạ mới (17/12): tờ AE/AF/AG như N/O/P nhưng nhãn tên nằm bên TRÁI chân dung (không có nhãn dưới).
+    # Chân dung khai hộp cố định (`the`), cột nhãn trái bỏ bằng `tach`; 5 dáng còn lại có nhãn dưới như thường.
+    **{k: dict(nguon=f"dot-7/{f}.png", ra="quan", giu_lo=True, lo_nho=150,
+               the={f"{q}-the": h for q, h in zip(ds, hop)},
+               o=[f"{q}-{d}" for q in ds for d in ["dung1", "dung2", "danh", "dau", "nga"]],
+               chi_than={f"{q}-{d}" for q in ds for d in ["dung1", "dung2"]},
+               giu_xam={f"{q}-{d}" for q in ("guong", "bia-mo") for d in ["dung1", "dung2", "danh", "dau", "nga"]},  # mặt gương, mặt bia xám nhạt như nền
+               nhom=[[f"{q}-dung1", f"{q}-dung2"] for q in ds], tach=tc, no=4, sat_chu=65)  # chữ nhãn tờ này hơi tím
+       for k, f, ds, hop, tc in [
+           ("thuoc-ha-moi-r", "to-ae-thuoc-ha-r", ["am-tra", "sau-but", "sua-den", "goi-om", "meo-den"],
+            [(152, 14, 330, 196), (152, 219, 330, 400), (152, 419, 330, 596), (152, 613, 330, 794), (152, 812, 330, 998)],
+            [(0, 0, 150, 1024)]),
+           ("thuoc-ha-moi-sr", "to-af-thuoc-ha-sr", ["cung-thu", "tien-ca", "guong", "bia-mo"],
+            [(164, 14, 352, 227), (164, 257, 352, 483), (164, 514, 352, 728), (163, 759, 352, 974)],
+            [(0, 0, 162, 1024)]),
+           ("thuoc-ha-moi-ssr", "to-ag-thuoc-ha-ssr", ["rong-cam-do", "ba-dong", "ky-lan"],
+            [(140, 38, 342, 296), (140, 346, 343, 608), (129, 665, 338, 952)],
+            [(0, 0, 140, 640), (0, 640, 129, 1024)])]},
     # tờ Q: vòng triệu hồi, thẻ, mảnh, sao
     "trieu-hoi": dict(nguon="dot-3/to-q-trieu-hoi.png", ra="trieu-hoi", giu_lo=True, lo_nho=150,
                       o=["vong", "vong-sang", "cot-R", "cot-SR", "cot-SSR", "lung-the", "khung-R", "khung-SR", "khung-SSR",
@@ -454,6 +472,10 @@ CHIEU_CUOI = {
     "cc-ab": dict(nguon="dot-7/to-ab-chieu-cuoi-san-r.png", chia=0.53, ds=["bu", "nhay", "qua", "ma-choi", "nam-lun", "ech-suong", "doi-no"]),
     "cc-ac": dict(nguon="dot-7/to-ac-chieu-cuoi-sr.png", chia=0.53, ds=["khong-dau", "buon-ran", "co-bang", "chuong-gio", "nen-thanh"]),
     "cc-ad": dict(nguon="dot-7/to-ad-chieu-cuoi-ssr.png", chia=0.53, ds=["hoang-hau-tro", "re-co-thu", "thuy-than", "thien-su", "bong-khong-ten"]),
+    # 12 thuộc hạ mới: tờ AH, AI, AJ cùng kiểu
+    "cc-ah": dict(nguon="dot-7/to-ah-chieu-cuoi-r.png", chia=0.5, tach=[(512, 0, 516, 250)], ds=["am-tra", "sau-but", "sua-den", "goi-om", "meo-den"]),
+    "cc-ai": dict(nguon="dot-7/to-ai-chieu-cuoi-sr.png", chia=0.5, ds=["cung-thu", "tien-ca", "guong", "bia-mo"]),
+    "cc-aj": dict(nguon="dot-7/to-aj-chieu-cuoi-ssr.png", chia=0.5, ds=["rong-cam-do", "ba-dong", "ky-lan"]),
 }
 
 
@@ -479,6 +501,7 @@ def cat_hang(ten, cfg):
     ranh = [int(cao * (k - 0.55)) + int(np.argmin(p[int(cao * (k - 0.55)):int(cao * (k + 0.55))])) for k in range(1, len(ds))]
     dl = nd.binary_dilation(m, iterations=3)
     for r in ranh: dl[r - 1:r + 2] = False  # hai hàng sát nhau (chuông gió chạm vầng nến): cắt rời ở ranh
+    for x0, y0, x1, y1 in cfg.get("tach", ()): dl[y0:y1, x0:x1] = False  # dáng chạm hiệu ứng (hơi ấm trà nối vào mây): cắt rời
     lab, n = nd.label(dl)
     o = {}
     for i, sl in enumerate(nd.find_objects(lab)):

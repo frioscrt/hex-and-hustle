@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 16;
+export const PHIEN_BAN = 17;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -88,10 +88,11 @@ function nhaPT() {
 // goi = { luot (số lượt đã gọi, làm hạt giống), bh (lượt từ lần ra SSR gần nhất, bảo hiểm), qua (đã nhận quà khai trương) }
 // Đội hình mang vào trận nằm ở thanh.doiHinh (phần "thành", bạn bè sẽ đánh vào ở bản online).
 // Phiên bản 11 (Đợt 3 phiên 4): goi thêm nb (lần SSR sau trên banner vùng chắc chắn là SSR nổi bật), xem (banner vùng đã xem, cho chấm đỏ).
+// Phiên bản 17 (Đợt 7): nb thành { <id banner>: true }, mỗi banner một cờ (banner vùng không mất nữa, có thêm banner xoay vòng).
 // Phiên bản 10 (Đợt 3 phiên 3): mỗi thuộc hạ thêm sao (1–5), cap, kn: th[id] = { manh, sao, cap, kn }.
 const thMoi = () => ({ manh: 0, sao: 1, cap: 1, kn: 0 });
 function nhaDot3() {
-  return { th: Object.fromEntries(QUAN_SAN.map((l) => [l, thMoi()])), goi: { luot: 0, bh: 0, qua: false, nb: false, xem: null } };
+  return { th: Object.fromEntries(QUAN_SAN.map((l) => [l, thMoi()])), goi: { luot: 0, bh: 0, qua: false, nb: {}, xem: null } };
 }
 
 // Phần thêm ở phiên bản 12 (Đợt 4 phiên 4): cốt truyện và Tháp Vô Tận.
@@ -172,6 +173,18 @@ const NANG_CAP = {
   14: (v) => { v.nha.ban = { ...banSo(), ...v.nha.ban }; v.phienBan = 15; return v; },
   // ván cũ đã chọn phù thủy (đã chơi) coi như xong chuỗi dẫn dắt: không khoá lại cảnh nào. Ván chưa chọn phù thủy thì đi chuỗi từ đầu.
   15: (v) => { v.nha.danDat = { buoc: 0, het: !!v.nha.phuThuy }; v.phienBan = 16; return v; },
+  // Phiên bản 17 (Đợt 7, thuộc hạ mới + banner không mất): goi.nb từ true/false (chung cho banner vùng đang mở)
+  // thành { <id banner>: true } (mỗi banner một cờ "SSR sau chắc chắn nổi bật"). Cờ cũ đang bật thì gắn cho banner vùng mở gần nhất.
+  16: (v) => {
+    const g = (v.nha.goi ||= { luot: 0, bh: 0, qua: false, xem: null });
+    const cu = g.nb === true;
+    g.nb = {};
+    if (cu) {
+      const bn = ["vung-1", "vung-2", "vung-3", "vung-4", "vung-5"].filter((k) => v.nha.chiem?.[k]?.xong).pop();
+      if (bn) g.nb[bn] = true;
+    }
+    v.phienBan = 17; return v;
+  },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

@@ -37,6 +37,19 @@ export const QUAN = {
   "thuy-than": { bac: "SSR", he: "nuoc", vai: "ho-tro", mau: 200, hoi: 40, nhip: 2.0, gia: 5, cao: 130 },
   "thien-su": { bac: "SSR", he: "sang", vai: "ho-tro", mau: 180, hoi: 36, nhip: 1.8, gia: 5, cao: 136 },
   "bong-khong-ten": { bac: "SSR", he: "toi", vai: "xa", mau: 150, cong: 42, nhip: 1.5, gia: 5, cao: 130 },
+  // Đợt 7: 12 thuộc hạ mới (tờ AE/AF/AG), số NHÁP. Lấp chỗ trống: Lửa hỗ trợ, Mộc đánh xa, Nước đánh vùng, Sáng chắn + đánh xa, Tối chắn + đánh vùng.
+  "am-tra": { bac: "R", he: "lua", vai: "ho-tro", mau: 110, hoi: 14, nhip: 2.0, gia: 3, cao: 92 },
+  "sau-but": { bac: "R", he: "moc", vai: "xa", mau: 85, cong: 18, nhip: 1.5, gia: 3, cao: 84 },
+  "sua-den": { bac: "R", he: "nuoc", vai: "vung", mau: 115, cong: 10, nhip: 1.7, tam: 1.6, gia: 3, cao: 100 },
+  "goi-om": { bac: "R", he: "sang", vai: "chan", mau: 300, cong: 9, nhip: 1.3, gia: 2, cao: 100 },
+  "meo-den": { bac: "R", he: "toi", vai: "vung", mau: 110, cong: 12, nhip: 1.6, tam: 1.6, gia: 3, cao: 96 },
+  "cung-thu": { bac: "SR", he: "moc", vai: "xa", mau: 110, cong: 25, nhip: 1.5, gia: 4, cao: 116 },
+  "tien-ca": { bac: "SR", he: "nuoc", vai: "vung", mau: 160, cong: 16, nhip: 1.8, tam: 1.6, gia: 4, cao: 122 },
+  "guong": { bac: "SR", he: "sang", vai: "xa", mau: 120, cong: 24, nhip: 1.6, gia: 4, cao: 118 },
+  "bia-mo": { bac: "SR", he: "toi", vai: "chan", mau: 430, cong: 16, nhip: 1.4, gia: 3, cao: 118 },
+  "rong-cam-do": { bac: "SSR", he: "lua", vai: "ho-tro", mau: 220, hoi: 32, nhip: 2.0, gia: 5, cao: 128 },
+  "ba-dong": { bac: "SSR", he: "toi", vai: "vung", mau: 210, cong: 27, nhip: 1.7, tam: 2.1, gia: 5, cao: 134 },
+  "ky-lan": { bac: "SSR", he: "sang", vai: "chan", mau: 760, cong: 21, nhip: 1.3, gia: 5, cao: 150 },
 };
 // Chiêu riêng của 14 thuộc hạ gọi được (Đợt 3 phiên 2). Số là BẢN NHÁP. Luật ở tran-may.js, mô tả ở chu.js (`chieu.*`, `chieu-mo.*`:
 // chỗ {ten} trong mô tả lấy số ở đây, {ten%} đổi ra phần trăm).
@@ -69,6 +82,31 @@ export const CHIEU = {
   "thuy-than": { caDoi: 0.4 },
   "thien-su": { caDoi: 0.5, hoiSinh: 0.5 },
   "bong-khong-ten": { nhai: 0.5, tre: 0.8 },
+  // Đợt 7, 12 thuộc hạ mới (số nháp):
+  //   am-tra: hồi xong thì phun hơi nóng: quân ô kề (cả người không mất máu) đánh mạnh thêm `luc` trong `giay` giây
+  //   sau-but: địch trúng bút chì bị "ghi sổ" `giay` giây: ăn thêm `them` sát thương từ mọi nguồn
+  //   sua-den: mỗi đòn chích điện, mỗi địch trúng có `te` phần bị tê (đứng im) `giay` giây
+  //   goi-om: đỡ trọn một đòn (không mất máu); `cho` giây sau phồng lại, đỡ tiếp
+  //   meo-den: địch đứng trong `tam` ô quanh Mèo (3 hàng) đánh trượt `truot` phần
+  //   cung-thu: phù thủy còn từ `tren` máu trở lên thì bắn mạnh thêm `them`
+  //   tien-ca: quẫy đuôi: địch trúng bị đẩy lùi `lui` ô (trùm không lùi)
+  //   guong: đạn địch bay trúng Gương có `phan` phần bị phản lại (Gương không mất máu, đạn bay ngược về địch)
+  //   bia-mo: ngã xuống thì để lại tấm bia chặn ô đó `giay` giây (địch phải đứng chờ)
+  //   rong-cam-do: thắng trận Rồng còn sống thì thêm `xu` xu; quân ta đầu tiên ngã được chuộc lại với `chuoc` máu (một lần mỗi trận)
+  //   ba-dong: địch trúng bị nguyền `giay` giây: được hồi máu chỉ còn `hoi` phần
+  //   ky-lan: máu càng thấp giáp càng dày: sát thương nhận = 1 − `giam` × (phần máu đã mất)
+  "am-tra": { luc: 0.15, giay: 3 },
+  "sau-but": { them: 0.1, giay: 4 },
+  "sua-den": { te: 0.2, giay: 0.6 },
+  "goi-om": { cho: 10 },
+  "meo-den": { tam: 2, truot: 0.1 },
+  "cung-thu": { tren: 0.7, them: 0.3 },
+  "tien-ca": { lui: 0.25 },
+  "guong": { phan: 0.3 },
+  "bia-mo": { giay: 5 },
+  "rong-cam-do": { xu: 15, chuoc: 0.4 },
+  "ba-dong": { hoi: 0.5, giay: 4 },
+  "ky-lan": { giam: 0.5 },
 };
 // Đợt 7 phiên 1: NỘ + CHIÊU CUỐI. Số là BẢN NHÁP, Clair sửa thoải mái. Luật ở tran-may.js (tungCC), tên + câu thoại + mô tả ở chu.js
 // (`cc.*`, `cc-noi.*`, `cc-mo.*`: chỗ {ten} trong mô tả lấy số ở đây, {ten%} đổi ra phần trăm).
@@ -121,9 +159,34 @@ export const CHIEU_CUOI = {
   "thuy-than": { lui: 1 },
   "thien-su": { hoiSinh: 0.4, hoi: 0.25 },
   "bong-khong-ten": { giay: 3, hut: 0.3 },
+  // Đợt 7, 12 thuộc hạ mới (số nháp):
+  //   am-tra "Sôi Máu": quân ta cả hàng mình đánh mạnh thêm `luc` trong `giay` giây
+  //   sau-but "Gạch Tên": địch còn ít máu nhất (theo phần) trong hàng: dưới `duoi` máu thì bị gạch luôn (trùm thì ăn `cong`), không thì ăn `cong` + ghi sổ
+  //   sua-den "Mất Điện": ô 3×3 đông địch nhất: `cong` + choáng `giay` giây
+  //   goi-om "Ôm Chặt": ôm địch còn nhiều máu nhất trên sân, nó đứng im `giay` giây
+  //   meo-den "Đi Ngang Qua": mọi địch trong hàng mình vấp (`cong`) và đánh trượt hết `giay` giây
+  //   cung-thu "Cắn Hạt": mưa vỏ hạt cả sân, mỗi địch ăn `cong`
+  //   tien-ca "Sóng Thần Mini": sóng quét 3 hàng: `cong` + đẩy lùi `lui` ô
+  //   guong "Ai Đẹp Nhất": loé sáng, mọi địch trên sân chói mắt đứng im `giay` giây + `cong`
+  //   bia-mo "Đặt Trước Chỗ": khắc tên địch còn nhiều máu nhất: mất `phan` máu tối đa (trùm `phanTrum`)
+  //   rong-cam-do "Thanh Lý": ném đống đồ xuống ô 3×3 đông địch nhất: `cong` lần lượng hồi của Rồng, rơi thêm `xu` xu
+  //   ba-dong "Gọi Hồn": quân ta đã ngã hiện hồn đánh tiếp `giay` giây (không chết được); chưa ai ngã thì hồn ma cào 3 hàng trước mặt `cong`
+  //   ky-lan "Tăng Ca Thần Thánh": Kỳ Lân không chết được `giay` giây, cả đội đánh nhanh thêm `nhanh`
+  "am-tra": { luc: 0.4, giay: 5 },
+  "sau-but": { duoi: 0.15, cong: 4 },
+  "sua-den": { cong: 2, giay: 1.5 },
+  "goi-om": { giay: 4 },
+  "meo-den": { cong: 1.5, giay: 3 },
+  "cung-thu": { cong: 2.5 },
+  "tien-ca": { cong: 2.5, lui: 2 },
+  "guong": { cong: 1.5, giay: 2 },
+  "bia-mo": { phan: 0.2, phanTrum: 0.06 },
+  "rong-cam-do": { cong: 3, xu: 8 },
+  "ba-dong": { giay: 5, cong: 3 },
+  "ky-lan": { giay: 4, nhanh: 0.3 },
 };
 // đạn riêng của quân đánh xa (vẽ ở cảnh Sân trận)
-export const DAN_QUAN = { nhay: "cau-lua", "doi-no": "xu", "co-bang": "bang", "bong-khong-ten": "trang-khuyet" };
+export const DAN_QUAN = { nhay: "cau-lua", "doi-no": "xu", "co-bang": "bang", "bong-khong-ten": "trang-khuyet", "sau-but": "but-chi", "cung-thu": "hat", guong: "tia-sang" };
 export const THU_TU_QUAN = Object.keys(QUAN);
 export const QUAN_SAN = THU_TU_QUAN.filter((l) => QUAN[l].bac === "san");
 export const hinhQuan = (l) => QUAN[l].hinhTam || l;
