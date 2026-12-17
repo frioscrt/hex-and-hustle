@@ -58,3 +58,83 @@ Row 4 "Lost Angel" ultimate "Lost on Purpose": the one-winged angel holding the 
 Row 5 "Nameless Shadow" ultimate "Sleep Paralysis": the shadow stretched tall and thin, glowing eyes, grinning wide. Effect: a spreading dark purple shadow puddle with many small glowing eyes.
 No other characters.
 ```
+
+---
+
+# Thêm 12 thuộc hạ mới (Clair chốt 17/12 11h49)
+
+Danh sách nháp ở thư mục dự án `hex-and-hustle/thuoc-ha-moi-nhap.md`, Clair "Ok r" giữ nguyên. Cần 6 tờ: **AE** (5 R), **AF** (4 SR), **AG** (3 SSR) là thuộc hạ y như tờ N, O, P (chân dung + 5 dáng); **AH, AI, AJ** là chiêu cuối của chúng y như tờ AB, AC, AD.
+
+## Cách gửi
+
+1. Gửi trong **cùng cuộc chat ChatGPT đã vẽ tờ N, O, P và AB–AD**. Chat mới thì đính kèm tờ H (`to-h-quan-ta.png`) và tờ O (`to-o-thuoc-ha-sr.png`) làm mẫu.
+2. Vẽ tờ thuộc hạ (AE, AF, AG) **trước**, tờ chiêu cuối sau, để mặt nhân vật ở tờ chiêu cuối giống tờ thuộc hạ.
+3. Tờ thuộc hạ: dán khối STYLE ở đầu file này, rồi "Phần chung tờ thuộc hạ", rồi danh sách hàng. Tờ chiêu cuối: STYLE, rồi "Phần chung cho tờ AB, AC, AD" ở trên, rồi danh sách hàng.
+
+## Phần chung tờ thuộc hạ (AE, AF, AG)
+
+```
+SHEET: NEW summonable minions of an evil witch, for a side-view lane battle, SAME chibi scale as the minions above (each fits in one battle-grid cell, a bit shorter than the witch). ALL of them FACE RIGHT (side 3/4 view, looking to the right of the image).
+One row per minion. First item in each row: a square "portrait" card (head and shoulders, plain dark-purple background inside a thin frame, no text inside). Then 5 full-body poses, all the same size and ground line: "idle 1", "idle 2" (small breathing/bobbing change), "attack", "hurt" (flinching, small white hit flash), "down" (knocked out, slumped, dizzy).
+```
+
+## Tờ AE. 5 thuộc hạ hạng R
+
+```
+Row 1 "Grumpy Kettle" (fire element, support): a cast-iron teapot with an annoyed face, the lid rattling up and down, steam puffing from the spout, tiny stubby arms. "attack" = puffing a warm orange steam cloud toward an ally (buff).
+Row 2 "Pencil Worm" (wood element, ranged): a green caterpillar wearing a small accountant visor cap, hugging a pencil bigger than itself, serious face. "attack" = flicking a sharp pencil-lead shard forward.
+Row 3 "Nightlight Jelly" (water element, area attacker): a floating jellyfish that glows soft blue like a night-light, scared nervous eyes, little electric sparks on its tentacles. "attack" = a ring of blue electric sparks around itself.
+Row 4 "Pillow Guard" (light element, tank): a fluffy white pillow wearing a tiny knight helmet and a breastplate strapped on, holding a small wooden sword, very huggable. "attack" = a soft pillow body-slam forward.
+Row 5 "Bad Luck Cat" (dark element, area attacker): a skinny black cat with big yellow eyes, tail standing straight up, smug proud face, a small cracked mirror shard tied to its collar. "attack" = a hiss with a puff of dark purple bad-luck smoke around it.
+No other characters.
+```
+
+## Tờ AF. 4 thuộc hạ hạng SR
+
+```
+Row 1 "Sunflower Archer" (wood element, ranged): a tall sunflower with a cute face in its center, leaf arms holding a small bow, adoring sparkly eyes, a quiver of sunflower seeds. "attack" = shooting a sunflower-seed arrow forward.
+Row 2 "Beached Mermaid" (water element, area attacker): a mermaid sitting in a wooden bucket of water that has small wheels, holding up a seashell like a selfie phone, pouty face. "attack" = slapping her tail, a splash wave around her.
+Row 3 "Vain Mirror" (light element, ranged): a standing hand mirror with an ornate gold frame and a smug face in the glass, admiring itself, little sparkles. "attack" = shooting a bright reflected light beam forward.
+Row 4 "Tombstone Walker" (dark element, tank): a mossy grey tombstone with short stone legs and arms, a blank space carved on its front, polite salesman smile, holding a small chisel. "attack" = a heavy stone headbutt forward.
+No other characters.
+```
+
+## Tờ AG. 3 thuộc hạ hạng SSR (vẽ to hơn khoảng 1.2 lần)
+
+```
+Draw these 3 about 1.2x bigger than the other minions, with a slightly more detailed, more impressive look.
+Row 1 "Pawnshop Dragon" (fire element, support): a chubby young red dragon sitting on a pile of pawned treasures (rings, a lamp, a sword, a teapot), wearing a jeweller's loupe on one eye, greedy grin. "attack" = tossing a glowing gold coin toward an ally (buff).
+Row 2 "Static Medium" (dark element, area attacker): a tiny old fortune-teller grandma with a patterned headscarf, hugging a crystal ball, a small bent TV antenna on her head, squinting. "attack" = raising the crystal ball, ghostly purple wisps burst around her.
+Row 3 "Office Unicorn" (light element, tank): a white unicorn standing upright in a neat business suit and tie, a ballpoint pen stuck on its horn, holding a briefcase like a shield, tired but professional face. "attack" = a horn charge forward.
+No other characters.
+```
+
+## Tờ AH. Chiêu cuối 5 thuộc hạ R
+
+```
+Row 1 "Grumpy Kettle" ultimate "Boiling Rage": the kettle shaking furiously, lid blown off, face red, massive steam jet. Effect: a big swirling orange steam cloud with heat sparks.
+Row 2 "Pencil Worm" ultimate "Crossed Off": the worm swinging the giant pencil like a sword, eyes shut, determined. Effect: a big thick dark scribble line slash.
+Row 3 "Nightlight Jelly" ultimate "Blackout": the jelly flashing super bright then all its light dying, panicked face. Effect: a square burst of blue lightning sparks.
+Row 4 "Pillow Guard" ultimate "Big Hug": the pillow leaping forward with arms wide open, happy face, little hearts. Effect: two soft white pillow arms wrapped around nothing, with small feathers floating.
+Row 5 "Bad Luck Cat" ultimate "Crossing Your Path": the cat strutting sideways with a smug grin, tail high, trailing purple smoke. Effect: a long low trail of dark purple bad-luck smoke with tiny broken mirror shards.
+No other characters.
+```
+
+## Tờ AI. Chiêu cuối 4 thuộc hạ SR
+
+```
+Row 1 "Sunflower Archer" ultimate "Seed Storm": the sunflower drawing its bow to the sky, crying happy tears, fully bloomed. Effect: a dense rain of sunflower seeds and shells falling down.
+Row 2 "Beached Mermaid" ultimate "Mini Tsunami": the mermaid standing up tall in her bucket, both arms up, tail splashing. Effect: a big curling blue wave.
+Row 3 "Vain Mirror" ultimate "Who Is The Fairest": the mirror glowing blinding white, striking a dramatic pose, smug. Effect: a huge white-gold flash starburst.
+Row 4 "Tombstone Walker" ultimate "Reserved Spot": the tombstone bowing politely while chiselling, with a ghostly glow. Effect: a tall glowing purple tombstone outline (blank, no text) rising from the ground.
+No other characters.
+```
+
+## Tờ AJ. Chiêu cuối 3 thuộc hạ SSR
+
+```
+Row 1 "Pawnshop Dragon" ultimate "Clearance": the dragon heaving its whole treasure pile up over its head, laughing greedily. Effect: a falling heap of pawned treasures and coins crashing down.
+Row 2 "Static Medium" ultimate "Séance": the grandma holding the crystal ball high, antenna sparking, eyes glowing, finally getting signal. Effect: three friendly ghostly purple spirits of small minions rising up.
+Row 3 "Office Unicorn" ultimate "Divine Overtime": the unicorn loosening its tie, eyes glowing, horn shining golden, coffee cup in hand. Effect: a golden aura dome with floating clock and paper sheets.
+No other characters.
+```
