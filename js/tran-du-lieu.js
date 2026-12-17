@@ -70,6 +70,49 @@ export const CHIEU = {
   "thien-su": { caDoi: 0.5, hoiSinh: 0.5 },
   "bong-khong-ten": { nhai: 0.5, tre: 0.8 },
 };
+// Đợt 7 phiên 1: NỘ + CHIÊU CUỐI. Số là BẢN NHÁP, Clair sửa thoải mái. Luật ở tran-may.js (tungCC), tên + câu thoại + mô tả ở chu.js
+// (`cc.*`, `cc-noi.*`, `cc-mo.*`: chỗ {ten} trong mô tả lấy số ở đây, {ten%} đổi ra phần trăm).
+//   NO: day = số giây tự đầy nộ khi đứng yên; danh = nộ thêm mỗi lần ra đòn/hồi máu; bi = nộ thêm mỗi lần trúng đòn (nộ đầy = 1);
+//       sao = chiêu cuối mạnh thêm mỗi sao trên 1 sao; dung = giây dừng hình lúc hình nhân vật lướt ngang; bao = giây báo trước
+//       khi thuộc hạ phía địch (thành bạn) tự tung chiêu; dichCong / dichHoi = sức chiêu cuối phía địch (gấp mấy lần đòn thường, phần máu hồi).
+//   cong = gấp mấy lần sức đánh thường của chính nó; hoi = phần máu tối đa (hoặc gấp mấy lần lượng hồi với Chuông Gió); giay = giây kéo dài
+//   bu: `giay` giây chỉ nhận `giam` sát thương; kéo địch ở hai hàng kề, trong `keo` ô trước mặt, về hàng mình
+//   nhay: `so` cầu lửa bay dọc hàng, xuyên qua địch, mỗi quả `cong`
+//   qua: hồi cả đội `hoi` máu tối đa, đánh/hồi nhanh thêm `nhanh` trong `giay` giây
+//   ma-choi: hàng mình và hai hàng kề: đẩy địch lùi `lui` ô, quét hết đạn địch; gỡ hiệu ứng xấu cả đội
+//   nam-lun: mây bào tử 3×3 chỗ đông địch nhất: độc `doc`/giây + chậm còn `cham` trong `giay` giây
+//   ech-suong: ngủ `ngu` giây không chết được, hồi đầy máu; dậy ngáp đẩy địch trước mặt lùi `lui` ô
+//   doi-no: túi tiền rơi vào địch còn nhiều máu nhất: sát thương `phan` máu tối đa của nó + `cong`; rơi thêm `xu` xu
+//   khong-dau: cúi chào `cui` giây không chết được, rồi chém mọi địch trong `tam` ô trước mặt ở hàng mình, `cong`
+//   buon-ran: +`diem` điểm triệu hồi ngay, mọi thẻ rẻ thêm `giam` điểm trong `giay` giây
+//   co-bang: đóng băng mọi địch trong hàng `giay` giây (đứng im, không đánh) + `cong`
+//   chuong-gio: mọi địch trên sân đánh trượt `giay` giây; quân ta ở 8 ô quanh hồi `hoi` lần lượng hồi
+//   nen-thanh: cột sáng phủ 3 hàng: `cong` + địch ăn năn đi lùi `lui` giây
+//   hoang-hau-tro: mưa than 3 hàng × `cot` cột chỗ đông địch nhất: `cong` + cháy `chay`/giây trong `giay` giây
+//   re-co-thu: rễ trói mọi địch trên sân `giay` giây; tự có khiên `khien` máu tối đa trong `khienGiay` giây
+//   thuy-than: hồi đầy cả đội, xô mọi địch lùi `lui` ô
+//   thien-su: hồi sinh mọi quân ta đã ngã với `hoiSinh` máu (một lần mỗi trận); chưa ai ngã thì hồi cả đội `hoi` máu tối đa
+//   bong-khong-ten: bóng tối phủ sân `giay` giây: địch đứng im; quân ta đánh trúng thì hút `hut` sát thương thành máu
+export const NO = { day: 12, danh: 0.04, bi: 0.03, sao: 0.15, dung: 1.0, bao: 1, dichCong: 3, dichHoi: 0.3 };
+export const CHIEU_CUOI = {
+  bu: { giay: 4, giam: 0.4, keo: 3 },
+  nhay: { so: 5, cong: 1.6 },
+  qua: { hoi: 0.3, nhanh: 0.2, giay: 5 },
+  "ma-choi": { lui: 1 },
+  "nam-lun": { doc: 10, cham: 0.5, giay: 5 },
+  "ech-suong": { ngu: 3, lui: 1 },
+  "doi-no": { phan: 0.08, cong: 2, xu: 5 },
+  "khong-dau": { cui: 1, tam: 3, cong: 4 },
+  "buon-ran": { diem: 3, giam: 2, giay: 6 },
+  "co-bang": { giay: 3, cong: 1 },
+  "chuong-gio": { giay: 2, hoi: 2 },
+  "nen-thanh": { cong: 3, lui: 1.5 },
+  "hoang-hau-tro": { cot: 4, cong: 4, chay: 10, giay: 4 },
+  "re-co-thu": { giay: 2.5, khien: 0.3, khienGiay: 6 },
+  "thuy-than": { lui: 1 },
+  "thien-su": { hoiSinh: 0.4, hoi: 0.25 },
+  "bong-khong-ten": { giay: 3, hut: 0.3 },
+};
 // đạn riêng của quân đánh xa (vẽ ở cảnh Sân trận)
 export const DAN_QUAN = { nhay: "cau-lua", "doi-no": "xu", "co-bang": "bang", "bong-khong-ten": "trang-khuyet" };
 export const THU_TU_QUAN = Object.keys(QUAN);

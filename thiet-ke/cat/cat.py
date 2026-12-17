@@ -447,8 +447,70 @@ def cat_canh(ten):
     print("cảnh", ten, "→ hinh/canh/" + ten + ".webp")
 
 
+# Đợt 7 phiên 1 (17/12): tờ chiêu cuối AB, AC, AD. Mỗi hàng một thuộc hạ: nhãn tên bên TRÁI, rồi dáng tung chiêu, rồi hình hiệu ứng.
+# Không có nhãn dưới ô nên cắt kiểu khác (cat_hang): bỏ chữ nhãn ở cột trái, chia hàng đều theo chiều cao tờ,
+# trong hàng mảng nào có tâm bên trái `chia` (phần của bề ngang) là dáng, bên phải là hiệu ứng. Ra hinh/chieu-cuoi/<loại>-cc.png, <loại>-hu.png.
+CHIEU_CUOI = {
+    "cc-ab": dict(nguon="dot-7/to-ab-chieu-cuoi-san-r.png", chia=0.53, ds=["bu", "nhay", "qua", "ma-choi", "nam-lun", "ech-suong", "doi-no"]),
+    "cc-ac": dict(nguon="dot-7/to-ac-chieu-cuoi-sr.png", chia=0.53, ds=["khong-dau", "buon-ran", "co-bang", "chuong-gio", "nen-thanh"]),
+    "cc-ad": dict(nguon="dot-7/to-ad-chieu-cuoi-ssr.png", chia=0.53, ds=["hoang-hau-tro", "re-co-thu", "thuy-than", "thien-su", "bong-khong-ten"]),
+}
+
+
+def cat_hang(ten, cfg):
+    a = np.array(Image.open(os.path.join(GOC, "thiet-ke/tham-khao", cfg["nguon"])).convert("RGB")).astype(int)
+    H, W = a.shape[:2]
+    bg = nen_cua(a)
+    m = np.abs(a - bg).sum(2) > 40
+    # chữ nhãn: mảng nhỏ, tối, ít màu, nằm ở cột trái
+    lab, n = nd.label(m)
+    lum = a.mean(2); sat = a.max(2) - a.min(2)
+    for i, sl in enumerate(nd.find_objects(lab)):
+        if sl[1].stop > W * 0.3 or sl[0].stop - sl[0].start > 44 or sl[1].stop - sl[1].start > 110: continue
+        px = lab[sl] == i + 1
+        if lum[sl][px].mean() < 120 and sat[sl][px].mean() < 50: m[sl] &= ~px
+    # mẩu chữ sót ở cột nhãn (dấu chấm, nét rời)
+    lab, n = nd.label(m)
+    for i, sl in enumerate(nd.find_objects(lab)):
+        if sl[1].stop < W * 0.22 and (lab[sl] == i + 1).sum() < 400: m[sl] &= lab[sl] != i + 1
+    ds = cfg["ds"]; cao = H / len(ds)
+    # ranh giữa hai hàng: chỗ thưa hình nhất quanh vạch chia đều (hàng vẽ không đều nhau)
+    p = np.convolve(m[:, int(W * 0.2):].sum(1), np.ones(9) / 9, "same")
+    ranh = [int(cao * (k - 0.55)) + int(np.argmin(p[int(cao * (k - 0.55)):int(cao * (k + 0.55))])) for k in range(1, len(ds))]
+    dl = nd.binary_dilation(m, iterations=3)
+    for r in ranh: dl[r - 1:r + 2] = False  # hai hàng sát nhau (chuông gió chạm vầng nến): cắt rời ở ranh
+    lab, n = nd.label(dl)
+    o = {}
+    for i, sl in enumerate(nd.find_objects(lab)):
+        if ((lab[sl] == i + 1) & m[sl]).sum() < 30 or sl[1].stop < W * 0.2: continue  # mảng nhỏ / mẩu chữ nhãn
+        cy = (sl[0].start + sl[0].stop) / 2; cx = (sl[1].start + sl[1].stop) / 2
+        k = ds[sum(cy > r for r in ranh)] + ("-cc" if cx < W * cfg["chia"] else "-hu")
+        o.setdefault(k, []).append((i + 1, sl))
+    ra = os.path.join(GOC, "hinh/chieu-cuoi"); os.makedirs(ra, exist_ok=True)
+    kf = os.path.join(ra, "khung.json")
+    meta = json.load(open(kf)) if os.path.exists(kf) else {}
+    for q in ds:
+        for k in (q + "-cc", q + "-hu"):
+            mang = o.get(k)
+            if not mang: raise SystemExit(f"{ten}: ô {k} trống")
+            y0 = max(0, min(t[1][0].start for t in mang) - 4); y1 = min(H, max(t[1][0].stop for t in mang) + 4)
+            x0 = max(0, min(t[1][1].start for t in mang) - 4); x1 = min(W, max(t[1][1].stop for t in mang) + 4)
+            giu = np.isin(lab[y0:y1, x0:x1], [t[0] for t in mang])
+            if k.endswith("-hu"):
+                # hiệu ứng (vòm sáng, cột sáng, vòng lông vũ): mờ dần theo độ khác nền, không cắt cứng ra lỗ loang lổ
+                img = xoa_nen(a[y0:y1, x0:x1], bg, nd.binary_fill_holes(nd.binary_dilation(giu, iterations=4)), nhe=True, lo_kin=False, bong=False)
+            else:
+                img = xoa_nen(a[y0:y1, x0:x1], bg, giu, lo_kin=False, lo_nho=150, bong=False)
+            bx0, by0, bx1, by1 = sat_hop(img); img = img[by0:by1, bx0:bx1]
+            Image.fromarray(img, "RGBA").save(os.path.join(ra, k + ".png"), optimize=True)
+            meta[k] = dict(w=img.shape[1], h=img.shape[0], ax=round(img.shape[1] / 2, 1), ay=float(img.shape[0]))
+    with open(kf, "w") as f: json.dump(meta, f, ensure_ascii=False, indent=0)
+    print(ten, "→ hinh/chieu-cuoi", 2 * len(ds), "ảnh")
+
+
 if __name__ == "__main__":
-    ds = sys.argv[1:] or list(BANG_TO) + list(CANH)
+    ds = sys.argv[1:] or list(BANG_TO) + list(CANH) + list(CHIEU_CUOI)
     for t in ds:
         if t in CANH: cat_canh(t)
+        elif t in CHIEU_CUOI: cat_hang(t, CHIEU_CUOI[t])
         else: cat_to(t, BANG_TO[t])

@@ -3,9 +3,11 @@
 import { t as chu } from "./chu.js";
 import { el, moBang } from "./bang.js";
 import { van } from "./luu.js";
-import { QUAN, THU_TU_QUAN, DOI_HINH, CHIEU, hinhQuan, locQuan } from "./tran-du-lieu.js";
+import { QUAN, THU_TU_QUAN, DOI_HINH, CHIEU, CHIEU_CUOI, NO, hinhQuan, locQuan } from "./tran-du-lieu.js";
 
 // mô tả chiêu riêng: {ten} lấy số trong CHIEU, {ten%} đổi ra phần trăm
+// mô tả chiêu cuối (Đợt 7 phiên 1), cùng cách thay số
+export const moCC = (id) => chu("cc-mo." + id).replace(/\{(\w+)(%?)\}/g, (_, k, pt) => { const v = CHIEU_CUOI[id][k]; return pt ? Math.round(v * 100) : v; });
 export const moChieu = (id) => chu("chieu-mo." + id).replace(/\{(\w+)(%?)\}/g, (_, k, pt) => { const v = CHIEU[id][k]; return pt ? Math.round(v * 100) : v; });
 import * as TH from "./trieu-hoi.js";
 import * as TC from "./th-cap.js";
@@ -173,6 +175,7 @@ export function moBangTH(capNhat) {
         dong(chu("cs.mau"), cs.mau, csSau?.mau),
         q.vai === "ho-tro" ? dong(chu("th.hoi"), cs.hoi, csSau?.hoi) : dong(chu("th.cong"), cs.cong, csSau?.cong)),
       CHIEU[id] ? el("p", "chieu-xem", el("b", "", "✦ " + chu("chieu." + id)), " ", moChieu(id)) : null,
+      CHIEU_CUOI[id] ? el("p", "chieu-xem", el("b", "", "★ " + chu("th.cc") + ": " + chu("cc." + id)), " ", moCC(id), sao > 1 ? ` (+${Math.round(NO.sao * (sao - 1) * 100)}%)` : "") : null,
     ];
     // lên sao
     const ch = TC.chanSao(id);
