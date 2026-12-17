@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo mã quà · Hex &amp; Hustle</title>
+<meta name="robots" content="noindex">
+<!-- Lấy từ trang tạo mã của Mini Corner (repo clair-minicorner, games/chung/tao-ma-qua.html), đổi quà cho Hex & Hustle. -->
+<style>
+  body{font:16px/1.45 system-ui,sans-serif;background:#1e1530;color:#f2e6c8;margin:0;padding:18px;max-width:600px}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:17px;margin:22px 0 4px;padding-top:12px;border-top:2px dashed #4a3a68}
+  p.s{margin:0 0 12px;color:#b8a8d0}
+  label{display:block;margin:10px 0 3px;font-weight:600}
+  input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:2px solid #4a3a68;border-radius:10px;background:#2b1d3a;color:inherit}
+  small{color:#b8a8d0;display:block}
+  button{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:#6b3fa0;color:#fff}
+  button.alt{background:#3b2a58}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .grid label{margin:0;font-weight:500;font-size:14px}
+  textarea{width:100%;box-sizing:border-box;height:110px;margin-top:12px;font:13px ui-monospace,monospace;padding:8px;border:2px solid #6b3fa0;border-radius:10px;background:#2b1d3a;color:inherit}
+  #sum{background:#2b1d3a;border:2px solid #6b3fa0;border-radius:10px;padding:8px 12px;margin-top:12px}
+  #sum:empty{display:none}
+  .ok{color:#8ee0a0}.bad{color:#ff7a5a}
+  .go{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<h1>Tạo mã quà Hex &amp; Hustle</h1>
+<p class="s">Gõ mã, chọn quà, bấm <b>Tạo dòng</b>, rồi chép dòng in ra vào danh sách <code>MA</code> trong <code>js/ma-qua.js</code> (hoặc gửi dòng đó cho Claude nhờ dán). Trang này không lưu gì.</p>
+
+<label for="code">Mã người chơi sẽ gõ</label>
+<input id="code" placeholder="VD: NOEL2026" autocapitalize="characters" autocomplete="off">
+<small>Chữ hoa/thường, dấu cách, gạch nối như nhau ("noel-2026" = "NOEL 2026").</small>
+<label for="note">Ghi chú (để nhớ mã này phát dịp nào; đừng ghi chính cái mã)</label>
+<input id="note" placeholder="VD: quà Noel">
+
+<h2>Xu, Đá, mồi câu</h2>
+<div class="grid">
+  <label>Xu<input id="xu" type="number" min="0" placeholder="0"></label>
+  <label>Đá Linh Hồn<input id="da" type="number" min="0" placeholder="0"></label>
+  <label>Mồi câu<input id="moi" type="number" min="0" max="999" placeholder="0"></label>
+</div>
+
+<h2>Hạt giống (cất vào túi, gieo như hạt mua ở lái buôn)</h2>
+<div class="grid" id="hat"></div>
+<h2>Nguyên liệu (loại thường)</h2>
+<div class="grid" id="nl"></div>
+<h2>Thuốc</h2>
+<div class="grid" id="thuoc"></div>
+
+<h2>Hạn dùng (theo ngày thật)</h2>
+<div class="grid">
+  <label>Dùng từ ngày<input id="from" type="date"></label>
+  <label>Dùng tới hết ngày<input id="until" type="date"></label>
+</div>
+<small>Bỏ trống = dùng ngay / không hết hạn. Mỗi mã dùng được một lần trong mỗi ván.</small>
+
+<div class="go"><button id="go" type="button">Tạo dòng</button><button id="copy" class="alt" type="button" hidden>Chép dòng</button></div>
+<div id="sum"></div>
+<textarea id="out" readonly placeholder="Dòng để chép hiện ở đây"></textarea>
+<p id="msg" class="ok"></p>
+
+<script type="module">
+import { hashCode, normCode } from "../js/ma-qua-chung.js";
+import { MA, GAME } from "../js/ma-qua.js";
+import { THU_TU_CAY, THU_TU_MOI_THUOC } from "../js/du-lieu.js";
+import { t } from "../js/chu.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const o = (kind, ids, ten) => ids.map((id) => `<label>${esc(ten(id))}<input type="number" min="0" max="999" data-${kind}="${id}" placeholder="0"></label>`).join("");
+$("hat").innerHTML = o("hat", THU_TU_CAY, (id) => "Hạt " + t("cay." + id));
+$("nl").innerHTML = o("nl", THU_TU_CAY, (id) => t("cay." + id));
+$("thuoc").innerHTML = o("thuoc", THU_TU_MOI_THUOC, (id) => t("thuoc." + id));
+
+const n = (el, max = 1e6) => Math.max(0, Math.min(max, Math.floor(+el.value || 0)));
+const nums = (kind) => Object.fromEntries([...document.querySelectorAll(`[data-${kind}]`)].map((el) => [el.dataset[kind], n(el, 999)]).filter(([, v]) => v > 0));
+
+$("go").onclick = async () => {
+  const code = normCode($("code").value);
+  if (!code) { $("msg").className = "bad"; $("msg").textContent = "Chưa gõ mã."; return; }
+  const qua = {};
+  if (n($("xu"))) qua.xu = n($("xu"));
+  if (n($("da"), 1e5)) qua.da = n($("da"), 1e5);
+  if (n($("moi"), 999)) qua.moi = n($("moi"), 999);
+  for (const k of ["hat", "nl", "thuoc"]) { const m = nums(k); if (Object.keys(m).length) qua[k] = m; }
+  if (!Object.keys(qua).length) { $("msg").className = "bad"; $("msg").textContent = "Chưa chọn quà nào."; return; }
+  const h = await hashCode(GAME, code);
+  const e = { note: $("note").value.trim() || undefined, h, qua };
+  if ($("from").value) e.from = $("from").value;
+  if ($("until").value) e.until = $("until").value;
+  if (e.from && e.until && e.from > e.until) { $("msg").className = "bad"; $("msg").textContent = "Ngày bắt đầu đang sau ngày hết hạn."; return; }
+  $("out").value = "  { " + Object.entries(e).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ") + " },";
+  $("copy").hidden = false;
+  const L = [];
+  if (qua.xu) L.push(`${qua.xu} xu`);
+  if (qua.da) L.push(`${qua.da} Đá Linh Hồn`);
+  if (qua.moi) L.push(`${qua.moi} mồi câu`);
+  for (const [id, k] of Object.entries(qua.hat || {})) L.push(`${k} hạt ${t("cay." + id)}`);
+  for (const [id, k] of Object.entries(qua.nl || {})) L.push(`${k} ${t("cay." + id)}`);
+  for (const [id, k] of Object.entries(qua.thuoc || {})) L.push(`${k} ${t("thuoc." + id)}`);
+  $("sum").innerHTML = `<b>Mã ${esc(code)}</b> tặng: ${esc(L.join(", "))}.` + (e.from || e.until ? `<br>Dùng ${[e.from && "từ " + e.from, e.until && "tới hết " + e.until].filter(Boolean).join(" ")}.` : "");
+  const dup = MA.some((x) => x.h === h);
+  $("msg").className = dup ? "bad" : "ok";
+  $("msg").textContent = dup ? "Mã này đã có trong danh sách MA rồi. Đổi mã khác, hoặc sửa dòng cũ." : "Chép dòng trên dán vào danh sách MA (trước dấu ]).";
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").value); $("msg").className = "ok"; $("msg").textContent = "Đã chép dòng."; }
+  catch (err) { $("out").select(); $("msg").textContent = "Máy không cho chép tự động: giữ tay vào ô dưới để chép."; }
+};
+</script>
+</body>
+</html>
