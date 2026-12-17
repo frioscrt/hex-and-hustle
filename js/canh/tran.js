@@ -6,8 +6,8 @@ import { phat } from "../am-thanh.js";
 import { giuVi } from "../hieu-ung.js";
 import { NHOM_ICON } from "../hinh-vat.js";
 import { t as chu } from "../chu.js";
-import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, locDich, DOI_HINH, CHIEU, hinhQuan, locQuan } from "../tran-du-lieu.js";
-import { doiHinh, heSoQuan } from "../trieu-hoi.js";
+import { QUAN, DICH, THU_TU_QUAN, DIEM, NEM, THU_TU_SKILL, THUOC_TRAN, VUNG_TRAN, locDich, DOI_HINH, CHIEU, CHIEU_CUOI, NO, hinhQuan, locQuan } from "../tran-du-lieu.js";
+import { doiHinh, heSoQuan, saoTH } from "../trieu-hoi.js";
 import { themKNTH } from "../th-cap.js";
 import { CAP_TH } from "../th-du-lieu.js";
 import * as TM from "../tran-may.js";
@@ -47,6 +47,13 @@ const NUT = { x: 1316, y: 40, w: 196, h: 96 };
 // ô thuốc và ô skill ở góc dưới trái, dưới chân phù thủy
 const O_THUOC = [0, 1, 2].map((i) => ({ i, x: 10 + i * 79, y: 700, w: 72, h: 74 }));
 const O_SK = THU_TU_SKILL.map((id, i) => ({ id, x: 10 + i * 79, y: 782, w: 72, h: 74 }));
+// Đợt 7 phiên 1: dải chiêu cuối ở mép phải (ngoài lưới, không đè ô nào): chân dung thuộc hạ đầy nộ, bấm là tung
+const O_CC = Array.from({ length: 5 }, (_, i) => ({ x: 1450, y: 226 + i * 118, w: 82, h: 110 }));
+const dsCC = () => (cur ? TM.dsSanCC(cur.s).slice(0, O_CC.length).map((q, i) => ({ q, ...O_CC[i] })) : []);
+const CC = "chieu-cuoi", DS_CC = Object.keys(CHIEU_CUOI);
+const MAU_HE = { lua: "224,96,48", moc: "92,170,70", nuoc: "70,150,220", sang: "236,200,90", toi: "130,70,200" };
+let catCanh = null; // { loai, he, bd } cắt cảnh chiêu cuối đang chạy (performance.now lúc bắt đầu)
+const daDay = new WeakSet(); // quân đã kêu "đầy nộ" (kêu một lần mỗi lần đầy)
 
 let cur = null; // { vung, i, s, ketQua }
 let chon = null; // loại quân đang cầm để đặt
@@ -78,6 +85,8 @@ function nghe(s, bay) {
       else if (h.so >= 80) rungMan(4, 160);
     } else if (h.loai === "hoi" || h.loai === "hoi-dich") phat("hoi");
     else if (h.loai.startsWith("sk-")) { phat("skill"); rungMan(9, 260, 60); }
+    else if (h.loai === "cc") { if (h.dich || !catCanh) { phat("trum"); rungMan(12, 360, 60); } } // chiêu cuối phe ta: tiếng nổ lúc cắt cảnh xong
+    else if (h.loai === "cc-bao") phat("bi-bat");
     else if (RUNG[h.loai]) { const [ti, r, d] = RUNG[h.loai]; phat(ti); rungMan(r, 240, d); }
   }
   // đạn mới bay ra: tiếng bắn xa (đạn phù thủy cũng vậy)
@@ -97,6 +106,11 @@ function nghe(s, bay) {
       if (!hangBan.has(u.hang) && !(laQuan && QUAN[u.loai]?.vai === "ho-tro")) phat("danh-gan");
     }
   }
+  // thuộc hạ vừa đầy nộ: kêu một tiếng
+  for (const q of s.quan) {
+    if (TM.coTheCC(s, q)) { if (!daDay.has(q)) { daDay.add(q); phat("sao"); } }
+    else daDay.delete(q);
+  }
   // lọ thuốc vừa ném
   for (const l of s.bayLo) if (!daNghe.has(l)) { daNghe.add(l); phat("nem"); }
 }
@@ -111,8 +125,9 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   if (vung === "ban" && !thanhDanh()) vung = "vung-1", i = tranKe(vung);
   const tran = vung === "ban" ? tranBan(thanhDanh()) : vung === "vo-tan" ? tranVoTan(i) : i === "noi-loan" ? tranNoiLoan(vung) : dsTran(vung)[i];
   if (vung === "ban") taiPhuThuy(thanhDanh().hinh);
-  cur = { vung, i, doi, s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs }) };
-  chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1;
+  const sao = Object.fromEntries(doi.map((l) => [l, saoTH(l)]));
+  cur = { vung, i, doi, s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
+  chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = 1; catCanh = null;
 }
 export const tranDang = () => cur;
 // tên trận: Tháp Vô Tận ghi số tầng
@@ -202,7 +217,11 @@ function veLinh(g, s, u, laQuan) {
   // trúng đòn: giật lùi vài điểm ảnh (quân ta lùi trái, địch lùi phải) rồi về chỗ
   const sauDau = st - u.dau, giat = sauDau >= 0 && sauDau < 0.16 ? (laQuan ? -1 : 1) * 12 * (1 - sauDau / 0.16) : 0;
   const tenKhung = laQuan ? `${ten}-${dang}` : khung(dang);
+  // đầy nộ: viền vàng sáng nhấp nháy quanh dáng (Clair thấy vòng dưới chân kì)
+  const sang = laQuan && TM.coTheCC(s, u);
+  if (sang) { g.save(); g.shadowColor = "#ffd75a"; g.shadowBlur = 22 + 16 * Math.abs(Math.sin(st * 5)); veHinh(g, nhom, tenKhung, x + lech + giat, y, co, lat); }
   veHinh(g, nhom, tenKhung, x + lech + giat, y, co, lat);
+  if (sang) { veHinh(g, nhom, tenKhung, x + lech + giat, y, co, lat); g.restore(); }
   if (tam || dien || loeDau) g.restore();
   // chớp trắng ~80 ms
   if (sauDau >= 0 && sauDau < 0.08) veTrang(g, nhom, tenKhung, x + lech + giat, y, co, lat, 0.85 * (1 - sauDau / 0.08));
@@ -213,6 +232,7 @@ function veLinh(g, s, u, laQuan) {
     g.beginPath(); g.ellipse(x, y - 4, 30 + q * 50, 9 + q * 14, 0, 0, Math.PI * 2); g.stroke(); g.restore();
   }
   const cao = laQuan ? QUAN[loai].cao : DICH[loai].cao;
+  if (laQuan && s.pha === "danh") veNo(g, s, u, x, y, cao);
   if (u.mau < u.mauMax) thanhMau(g, x, y - cao - 10, laQuan ? 70 : DICH[loai].trum ? 140 : 70, u.mau / u.mauMax, laQuan ? "#5ad06a" : "#e0503a");
   huy(g, u.he, x + (laQuan ? -44 : 40), y - cao + 6, 0.15);
   veTrangThai(g, s, u, laQuan, x, y, cao);
@@ -224,7 +244,7 @@ function veDan(g, b) {
   // đạn thuộc hạ thành bạn bay sang trái: lật hình quanh chỗ đạn
   if (b.lat) { const x = xO(b.x); g.save(); g.translate(2 * x, 0); g.scale(-1, 1); veDan(g, { ...b, lat: false }); g.restore(); return; }
   const y = chanY(b.hang) - 55;
-  if (b.loai === "cau-lua") veHinh(g, IC, "cau-lua", xO(b.x), y + 20, 0.45);
+  if (b.loai === "cau-lua") veHinh(g, IC, "cau-lua", xO(b.x), y + (b.to ? 40 : 20), b.to ? 0.8 : 0.45);
   else if (b.loai === "xu") {
     // Dơi Nợ ném đồng xu vàng xoay
     const x = xO(b.x), w = Math.abs(Math.cos(b.x * 5)) * 14 + 3;
@@ -337,7 +357,15 @@ function veHieu(g, s) {
 }
 function veHieu1(g, s, h, p, x, y) {
   {
-    if (h.loai === "trung") {
+    if (h.loai === "cc") veCC(g, s, h, p, x, y);
+    else if (h.loai === "cc-bao" && p < NO.bao) {
+      // thuộc hạ thành bạn sắp tung chiêu cuối: vòng đỏ nhấp nháy + chữ báo
+      g.save(); g.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(p * 14)); g.strokeStyle = "#ff5a4a"; g.lineWidth = 7;
+      g.beginPath(); g.ellipse(x, y - 4, 56, 16, 0, 0, Math.PI * 2); g.stroke();
+      chu1(g, chu("tran.cc-bao"), x, y - 170, 24, "#ff9a8a", "center"); g.restore();
+    } else if ((h.loai === "cui-chao" || h.loai === "ngap") && p < 1) {
+      g.save(); g.globalAlpha = 1 - p; chu1(g, chu(h.loai === "ngap" ? "tran.ngap" : "tran.xin-phep"), x, y - 160 - p * 20, 26, "#f2e6c8", "center"); g.restore();
+    } else if (h.loai === "trung") {
       if (p < 0.2) veHinh(g, IC, "trung-don", x, y - 40, 0.42 * (h.khac > 1 ? 1.3 : 1));
       if (p < 0.9) {
         const manh = h.khac > 1, yeu = h.khac < 1;
@@ -367,7 +395,7 @@ function veHieu1(g, s, h, p, x, y) {
       g.restore();
     } else if (h.loai === "no" && p < 0.9) {
       // Dơi Nợ đòi được nợ: +xu vàng bay lên
-      g.save(); g.globalAlpha = 1 - p / 0.9; chu1(g, chu("tran.no-xu").replace("{n}", CHIEU["doi-no"].xu), x, y - 130 - p * 40, 24, VANG, "center"); g.restore();
+      g.save(); g.globalAlpha = 1 - p / 0.9; chu1(g, chu("tran.no-xu").replace("{n}", h.so || CHIEU["doi-no"].xu), x, y - 130 - p * 40, 24, VANG, "center"); g.restore();
     } else if (h.loai === "no-mat" && p < 0.9) {
       // Dơi Nợ thành bạn đòi mất điểm triệu hồi
       g.save(); g.globalAlpha = 1 - p / 0.9; chu1(g, chu("tran.no-mat"), x, y - 130 - p * 40, 24, "#ff9a8a", "center"); g.restore();
@@ -761,6 +789,8 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
       g.restore();
     }
     if (u.khien > 0 && t < u.khienDen) { g.save(); g.globalAlpha = 0.55; veHinh(g, IC, "khien-bong", x, y + 8, cao / 150); g.restore(); }
+    if (t < (u.giamDen || -9)) { const k = boHinh(CC).khung?.["bu-hu"]; if (k) { g.save(); g.globalAlpha = 0.4; veHinh(g, CC, "bu-hu", x, y + 10, 200 / k.w); g.restore(); } } // Bù Bì chịu trận: vòm rơm
+    if (t < (u.nhanhDen || -9)) chu1(g, "»", x - 40, y - cao + 30 + Math.sin(t * 8) * 3, 26, "#7fe0a0", "center"); // Quạ duyệt chi: nhanh hơn
     if (t < u.lucDen) chu1(g, "▲", x + 40, y - cao + 30 + Math.sin(t * 6) * 4, 26, "#f2a030", "center");
     if (t < (u.yeuDen || -9)) chu1(g, "▼", x + 40, y - cao + 20 + Math.sin(t * 6) * 3, 24, "#f2e6a0", "center"); // Nến Thánh thành bạn: ăn năn
     if (t < (u.xiengDen || -9)) {
@@ -780,6 +810,14 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
     g.beginPath(); g.arc(x + 10, y - cao * 0.45, cao * 0.5, Math.PI * 0.72, Math.PI * 1.28); g.stroke(); g.restore();
   }
   if (t < u.nguDen) veHinh(g, IC, "ngu-zzz", x + 20, y - cao + 10 - (t % 1) * 10, 0.34);
+  if (t < (u.dongDen || -9)) {
+    // chiêu cuối: Cô Băng bọc băng, Bóng Đè phủ bóng tím có mắt
+    const bong = u.dongLoai === "bong", w = DICH[u.loai].trum ? 150 : 96, hh = Math.min(cao + 16, 220);
+    g.save(); g.globalAlpha = bong ? 0.55 : 0.45; g.fillStyle = bong ? "#3a1a5a" : "#bfeaff"; g.strokeStyle = bong ? "#9a5ae0" : "#e8f8ff"; g.lineWidth = 4;
+    g.beginPath(); g.roundRect(x - w / 2, y - hh, w, hh + 4, bong ? 40 : 6); g.fill(); g.stroke(); g.restore();
+    if (bong) { g.fillStyle = "#e0b0ff"; for (const [dx, dy] of [[-16, 0.45], [14, 0.6]]) { g.beginPath(); g.ellipse(x + dx, y - hh * dy, 6, 3, 0, 0, Math.PI * 2); g.fill(); } }
+  }
+  if (t < (u.truotDen || -9)) chu1(g, "♪", x + 30 + Math.sin(t * 7) * 6, y - cao - 6, 30, "#f0b0ff", "center"); // Hát Karaoke: đánh trượt
   if (t < u.chayDen) { g.save(); g.globalAlpha = 0.8; veHinh(g, IC, "cau-lua", x - 18 + Math.sin(t * 9) * 3, y - 10, 0.3); g.restore(); } // cháy
   if (t < u.bangDen) {
     // dính băng: vòng băng xanh nhạt quanh chân
@@ -802,12 +840,106 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
   }
 }
 
+// ---------- chiêu cuối (Đợt 7 phiên 1) ----------
+// thanh nộ mỏng dưới chân quân ta; đầy thì sao trên đầu (viền sáng quanh người vẽ ở veLinh)
+function veNo(g, s, u, x, y, cao) {
+  if (u.ccHet) return;
+  const day = TM.coTheCC(s, u), w = 64;
+  if (day) {
+    chu1(g, "★", x + 36, y - cao - 2 + Math.sin(s.t * 6) * 4, 30, VANG, "center");
+  }
+  g.fillStyle = VIEN; g.fillRect(x - w / 2 - 2, y + 6, w + 4, 9);
+  g.fillStyle = "#3a2e44"; g.fillRect(x - w / 2, y + 8, w, 5);
+  g.fillStyle = day ? "#ffe27a" : "#f2a030"; g.fillRect(x - w / 2, y + 8, w * Math.min(1, u.no || 0), 5);
+}
+// hình hiệu ứng chiêu cuối (tờ AB–AD) hiện ở chỗ trúng: rộng `w` điểm ảnh, chân hình ở `dy` dưới chân hàng
+const CC_VE = {
+  bu: { w: 250, dy: 12 }, nhay: { w: 560, dy: -10 }, qua: { w: 440, dy: 40 }, "ma-choi": { w: 380, dy: 20 }, "nam-lun": { w: 420, dy: 60 },
+  "ech-suong": { w: 190, dy: 12 }, "doi-no": { w: 230, dy: 10, roi: true }, "khong-dau": { w: 430, dy: -20 }, "buon-ran": { w: 250, dy: 12 },
+  "co-bang": { w: 300, dy: 16 }, "chuong-gio": { w: 760, dy: -6 }, "nen-thanh": { w: 420, dy: 90 }, "hoang-hau-tro": { w: 540, dy: 70 },
+  "re-co-thu": { w: 900, dy: 90 }, "thuy-than": { w: 560, dy: 30, bay: true }, "thien-su": { w: 480, dy: 40 }, "bong-khong-ten": { w: 1150, dy: 220 },
+};
+function veCC(g, s, h, p, x, y) {
+  if (catCanh && !h.dich) return; // đang cắt cảnh: hiệu ứng chờ hình nhân vật lướt qua xong
+  const HET = 1.25;
+  if (p >= HET) return;
+  const v = CC_VE[h.tu] || { w: 300, dy: 10 }, k = boHinh(CC).khung?.[h.tu + "-hu"];
+  if (!k) return;
+  const w = h.dich ? Math.min(v.w, 320) : v.w, sc = (w / k.w) * (0.9 + 0.15 * Math.min(1, p / 0.3));
+  let xx = x, yy = y + (h.x < 0 ? 0 : v.dy);
+  if (v.bay && !h.dich) xx = LX - 300 + (p / HET) * 1500; // cá voi bay ngang sân
+  if (v.roi) yy -= Math.max(0, 1 - p / 0.25) * 320; // túi tiền rơi xuống
+  g.save(); g.globalAlpha = p < 0.12 ? p / 0.12 : p > 0.85 ? Math.max(0, (HET - p) / (HET - 0.85)) : 1;
+  veHinh(g, CC, h.tu + "-hu", xx, yy, sc, !!h.dich);
+  g.restore();
+}
+// dải chân dung thuộc hạ đầy nộ ở mép phải
+function veDaiCC(g, s) {
+  const ds = dsCC();
+  if (!ds.length) return;
+  chu1(g, chu("tran.cc"), 1491, 214, 18, VANG, "center");
+  for (const o of ds) {
+    const a = 0.6 + 0.4 * Math.abs(Math.sin(s.t * 4 + o.y));
+    g.save(); g.shadowColor = "#ffd75a"; g.shadowBlur = 18 * a;
+    g.fillStyle = TIM; g.strokeStyle = `rgba(242,201,76,${a})`; g.lineWidth = 6;
+    g.beginPath(); g.roundRect(o.x, o.y, o.w, o.h, 10); g.fill(); g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.roundRect(o.x + 3, o.y + 3, o.w - 6, o.h - 6, 8); g.clip();
+    const loc = locQuan(o.q.loai); if (loc !== "none") g.filter = loc;
+    const ten = hinhQuan(o.q.loai) + "-the", kh = boHinh(Q).khung?.[ten];
+    if (kh) { const sc = (o.h - 6) / kh.h * (QUAN[hinhQuan(o.q.loai)].bac === "san" ? 1.25 : 1); veHinh(g, Q, ten, o.x + o.w / 2, o.y + 3 + kh.h * sc * (QUAN[hinhQuan(o.q.loai)].bac === "san" ? 1.08 : 1), sc); }
+    g.restore();
+    chu1(g, "★", o.x + o.w - 14, o.y + 26, 26, VANG, "center");
+  }
+}
+// bấm tung chiêu cuối: máy trận làm ngay, cảnh dừng hình NO.dung giây cho hình nhân vật lướt ngang
+function tungCC(q) {
+  const s = cur.s;
+  if (catCanh || !TM.tungCC(s, q)) return false;
+  catCanh = { loai: q.loai, he: q.he, bd: performance.now() };
+  dungDen = Math.max(dungDen, catCanh.bd + NO.dung * 1000);
+  chon = null; chonX = null;
+  phat("chuyen"); phat("skill");
+  return true;
+}
+// cắt cảnh: màn tối, dải chéo màu hệ, hình tung chiêu lướt từ trái sang, tên chiêu + một câu thoại
+function veCatCanh(g, t) {
+  if (!catCanh) return;
+  const p = (t - catCanh.bd) / (NO.dung * 1000);
+  if (p >= 1) { catCanh = null; phat("trum"); rungMan(12, 380, 0); return; }
+  const mo = p < 0.12 ? p / 0.12 : p > 0.82 ? (1 - p) / 0.18 : 1, mau = MAU_HE[catCanh.he] || "120,80,180";
+  g.save(); g.globalAlpha = 0.5 * mo; g.fillStyle = "#0a0610"; g.fillRect(-20, 0, 1576, 864); g.restore();
+  // dải chéo
+  const lech = (1 - Math.min(1, p / 0.15)) * 1600;
+  g.save(); g.globalAlpha = 0.92 * mo;
+  const gr = g.createLinearGradient(0, 260, 0, 640);
+  gr.addColorStop(0, `rgba(${mau},0.95)`); gr.addColorStop(1, "rgba(28,20,38,0.95)");
+  g.fillStyle = gr; g.strokeStyle = VANG; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(-60 - lech, 330); g.lineTo(1600 - lech, 230); g.lineTo(1600 - lech, 560); g.lineTo(-60 - lech, 660); g.closePath(); g.fill(); g.stroke();
+  // vệt tốc độ
+  g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 3;
+  for (let k = 0; k < 9; k++) { const yy = 300 + k * 38, xx = ((t * 2.2 + k * 397) % 1900) - 200; g.beginPath(); g.moveTo(xx, yy + 10); g.lineTo(xx + 160 + (k % 3) * 60, yy); g.stroke(); }
+  g.restore();
+  // hình nhân vật: vào nhanh, trôi chậm, ra nhanh
+  const k = boHinh(CC).khung?.[catCanh.loai + "-cc"];
+  if (k) {
+    const sc = 360 / k.h, x = p < 0.2 ? -400 + (p / 0.2) * 860 : p < 0.82 ? 460 + ((p - 0.2) / 0.62) * 90 : 550 + ((p - 0.82) / 0.18) * 1200;
+    g.save(); g.globalAlpha = mo; veHinh(g, CC, catCanh.loai + "-cc", x, 640, sc); g.restore();
+  }
+  const xc = p < 0.25 ? 1700 - (p / 0.25) * 860 : 840;
+  g.save(); g.globalAlpha = mo;
+  const ten = chu("cc." + catCanh.loai);
+  chu1(g, ten, xc, 420, ten.length > 16 ? 46 : 60, VANG);
+  chu1(g, "“" + chu("cc-noi." + catCanh.loai) + "”", xc, 478, 28, "#f2e6c8");
+  g.restore();
+}
+
 export default {
   id: "tran",
   get nen() { return cur?.vung === "vo-tan" ? "tran-thu-do" : VUNG_TRAN[cur?.vung]?.nen || "tran"; },
   tai: [
     [Q, HINH_QUAN.flatMap((l) => ["dung1", "dung2", "danh", "dau", "nga", "the"].map((d) => `${l}-${d}`))],
     [D, [...HINH_DICH.flatMap((l) => ["di1", "di2", "danh", "dau", "nga"].map((d) => `${l}-${d}`)), "solenne-quy", "solenne-gd2"]],
+    [CC, DS_CC.flatMap((l) => [l + "-cc", l + "-hu"])],
     [IC, ["he-lua", "he-moc", "he-nuoc", "he-sang", "he-toi", "diem-goi", "cau-lua", "sach-bay", "lap-lanh", "trung-don", "may-doc", "vo-lo1", "vo-lo2", "khien-bong", "ngu-zzz", ...THU_TU_SKILL.map((k) => "sk-" + k)]],
     NHOM_ICON,
   ],
@@ -860,10 +992,16 @@ export default {
     for (const [u, laQuan] of ds) veLinh(g, s, u, laQuan);
     for (const b of s.dan) veDan(g, b);
     veLo(g, s);
+    // Bóng Đè: cả sân tối tím
+    if (s.t < s.hutDen) { g.save(); g.globalAlpha = 0.18; g.fillStyle = "#3a1a5a"; g.fillRect(xO(0), LY, C * OW, R * OH); g.restore(); }
     veHieu(g, s);
+    if (s.pha === "danh") veDaiCC(g, s);
+    veCatCanh(g, performance.now());
   },
   lam(v, c) {
     const s = cur.s;
+    if (catCanh) return; // đang cắt cảnh chiêu cuối
+    if (v.cc) return void tungCC(v.cc);
     if (v.thuoc != null) {
       const id = loaiMang()[v.thuoc];
       if (s.pha === "xep") return moChonThuoc(() => { s.tui = tuiMang(); });
@@ -900,6 +1038,9 @@ export default {
         chonX = null;
         return;
       }
+      // bấm thẳng vào thuộc hạ đầy nộ trên sân cũng tung chiêu cuối
+      const qo = !chon && s.pha === "danh" && TM.quanTai(s, hang, cot);
+      if (qo && TM.coTheCC(s, qo)) return void tungCC(qo);
       if (chon) {
         if (TM.datQuan(s, chon, hang, cot)) { if (!TM.coTheDat(s, chon) || s.pha === "danh") chon = null; }
         else if (TM.quanTai(s, hang, cot) && s.pha === "xep" && !TM.goQuan(s, hang, cot)) c.bong(v, chu("tran.go-buon-ran"));
@@ -919,6 +1060,7 @@ export default {
       ds.push({ khoa: "tran.nut", ...NUT, nut: true, lam: true });
       for (const o of O_THUOC) ds.push({ khoa: "tran.o-thuoc", x: o.x, y: o.y, w: o.w, h: o.h, thuoc: o.i, lam: true });
       for (const o of O_SK) ds.push({ khoa: "sk." + o.id, x: o.x, y: o.y, w: o.w, h: o.h, sk: o.id, lam: true });
+      if (s.pha === "danh") for (const o of dsCC()) ds.push({ khoa: "cc." + o.q.loai, x: o.x, y: o.y, w: o.w, h: o.h, cc: o.q, lam: true });
       const cot = chonX && s.pha === "danh" ? C : 3;
       for (let j = 0; j < R; j++) for (let i = 0; i < cot; i++) ds.push({ khoa: "vat.o-quan", x: xO(i), y: LY + j * OH, w: OW, h: OH, o: [j, i], lam: true });
     }
