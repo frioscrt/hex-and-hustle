@@ -3,8 +3,8 @@
 
 // Cây: phut = phút thật để lớn hết (đã tưới), gia = giá hạt, ban = giá bán 1 nguyên liệu cho chợ, mau = màu (icon tạm + màu nước trong nồi)
 export const CAY = {
-  nam: { phut: 2, gia: 2, ban: 1, mau: "#9a5cc8", la: "#d9c8a0" },
-  co: { phut: 3, gia: 3, ban: 1, mau: "#e8d06a", la: "#7fa04a" },
+  nam: { phut: 1, gia: 2, ban: 1, mau: "#9a5cc8", la: "#d9c8a0" },
+  co: { phut: 1.5, gia: 3, ban: 1, mau: "#e8d06a", la: "#7fa04a" },
   rong: { phut: 5, gia: 5, ban: 2, mau: "#3f6fb0", la: "#2f5d5a" },
   gai: { phut: 8, gia: 8, ban: 3, mau: "#5a7a2a", la: "#3e5a24" },
   ot: { phut: 15, gia: 14, ban: 5, mau: "#e0503a", la: "#4f6b3a" },
@@ -77,6 +77,9 @@ export const LUAT = {
   bo: 0.2,
   bitLua: 0.35, // tỉ lệ bị phát hiện khi đưa Bùn Thất Bại
   quyTi: 0.1, // tỉ lệ thu ra nguyên liệu Quý
+  // Đợt 6.3 (số nháp, chờ Clair duyệt): thu 1 luống ra thuDau..thuCuoi nguyên liệu; chế đúng 1 mẻ ra meRa lọ (thuốc bí mật 1 lọ)
+  thu: [2, 4],
+  meRa: 3,
   quyKeo: 10, // mỗi lần chế có nguyên liệu Quý kéo tỉ lệ tốt thêm 10%
   thanhThao: 3, // số lần chế đúng để công thức hiện đủ số
   // Bảng đơn đặt trước: mỗi ngày (theo ngày trên máy) 3 đơn lớn, hết ngày thì đơn mới

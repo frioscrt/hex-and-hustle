@@ -52,7 +52,7 @@ export function tuoi(i) {
 export function thu(i) {
   const tr = trangLuong(i);
   if (!tr?.chin) return null;
-  const so = 1 + Math.floor(Math.random() * 3);
+  const so = LUAT.thu[0] + Math.floor(Math.random() * (LUAT.thu[1] - LUAT.thu[0] + 1));
   let quy = 0;
   for (let k = 0; k < so; k++) if (Math.random() < LUAT.quyTi) quy++;
   sua((v) => {
@@ -160,9 +160,10 @@ export function nau(chon, keo = 0) {
   for (const c of chon) { dem[c.id] = (dem[c.id] || 0) + 1; if (c.quy) coQuy = true; }
   const { id, lech } = ganNhat(dem);
   const ti = tiLe(lech, coQuy, keo);
-  let so = noiDang().doi ? 2 : 1;
   const r = Math.random() * 100;
   const kq = r < ti[0] ? "dung" : r < ti[0] + ti[1] ? "hong" : "no";
+  // chế đúng 1 mẻ ra LUAT.meRa lọ (thuốc bí mật 1 lọ); nồi đôi nhân 2. Hỏng thì vẫn 1 Bùn (nồi đôi 2).
+  let so = (noiDang().doi ? 2 : 1) * (kq === "dung" && !THUOC[id].biMat ? LUAT.meRa : 1);
   // skill Chế Đôi: chế đúng thì có tỉ lệ ra gấp đôi
   const cd = soSk("che-doi");
   const doi = kq === "dung" && cd && Math.random() * 100 < cd.ti;
@@ -198,6 +199,9 @@ export function muaNoi(loai) {
 }
 
 // ---------- tiệm ----------
+// Đợt 6.3: khách và đơn đặt trước chỉ đòi thuốc làm được bằng hạt thường, hoặc thuốc mình đã từng chế đúng
+export const lamDuoc = (id) => !!nha().congThuc[id] || Object.keys(THUOC[id].cong).every((nl) => !laHatHiem(nl));
+const locLamDuoc = (ds) => { const c = ds.filter(lamDuoc); return c.length ? c : ds; };
 const ngau = (a, b) => a + Math.random() * (b - a);
 // Gọi đều đặn: khách tới khi tới giờ, khách chờ quá lâu thì bỏ đi (bớt chút sao)
 export function nhipTiem(bay = Date.now()) {
@@ -217,7 +221,7 @@ export function nhipTiem(bay = Date.now()) {
       let r = Math.random() * Object.values(nang).reduce((a, b) => a + b);
       let kieu = "dan-lang";
       for (const [k, w] of Object.entries(nang)) { if ((r -= w) < 0) { kieu = k; break; } }
-      const ds = KHACH[kieu].muon;
+      const ds = locLamDuoc(KHACH[kieu].muon);
       // cho = chỗ đứng trước quầy (0–2), lấy chỗ trống đầu tiên để khách khác không bị dời chỗ
       const dung = new Set(v.nha.khach.map((k) => k.cho));
       const cho = [0, 1, 2].find((c) => !dung.has(c)) ?? 0;
@@ -279,8 +283,8 @@ export function donHomNay() {
   const ngay = ngayNay();
   if (nha().donDat.ngay !== ngay) {
     const r = taoNgauNhien(Number(ngay.replace(/-/g, "")));
-    const con = [...THU_TU_THUOC], ds = [];
-    for (let k = 0; k < LUAT.don.so; k++) {
+    const con = locLamDuoc([...THU_TU_THUOC]), ds = [];
+    for (let k = 0; k < LUAT.don.so && con.length; k++) {
       const thuoc = con.splice(Math.floor(r() * con.length), 1)[0];
       const gia = THUOC[thuoc].gia;
       const so = gia < 40 ? r.so(4, 6) : gia < 90 ? r.so(2, 4) : r.so(2, 3); // thuốc rẻ đặt nhiều lọ
