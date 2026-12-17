@@ -4,6 +4,41 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 17/12 · **ĐỢT 7: NHIỀU NHÂN VẬT, THOẠI HÀI, ĐÁNH NHAU XỊN HƠN.** Clair: "có cốt truyện sương sương thì cũng vẫn chán. Tớ muốn nhiều nhân vật, nhiều thuộc hạ hơn, nhiều thoại hài hài hơn. Hệ thống đánh nhau xịn hơn." Tớ chia 4 việc. **Clair chốt 17/12 11h30: trận đánh theo hướng A** (giữ thủ thành tự đánh, thêm chiêu cuối bấm tay). Đã bác B (đổi sang đánh theo lượt 5 đấu 5) và C (A + kéo quân đổi chỗ, phù thủy bắn tay), xem mục Đã bác. Ba việc kia là **đề xuất của tớ, CHƯA chốt** (chờ Clair gật/sửa), kèm câu hỏi "làm đồ" là làm luôn vào game hay thêm trang bị mới. Thứ tự tớ nghiêng: trận → thoại → thuộc hạ mới → nhân vật phụ. Không đụng ván ở 7.1–7.2 để khỏi giẫm phiên 6.4 (dẫn dắt, có tăng ván) của luồng khác.
+  1. **7.1 Nộ + chiêu cuối (đã chốt hướng, số là nháp).** Không đổi ván.
+     - Mỗi thuộc hạ trên sân có thanh nộ mỏng dưới thanh máu: tự đầy dần (~12 giây), đánh trúng hay bị đánh thì đầy nhanh hơn. Đầy thì **chân dung nó sáng lên ở một dải dưới màn** (cạnh nút skill phù thủy), bấm là tung. Nhiều con đầy cùng lúc thì dải có nhiều chân dung; bỏ đó không bấm thì cứ giữ đầy, không tự tung.
+     - Tung chiêu: dừng hình ~0,6 giây, **hình nhân vật lướt ngang màn** (dải tối chéo, tên chiêu chữ to, một câu thoại ngắn), rồi hiệu ứng nổ ra + rung màn + tiếng. Chưa có tờ AB–AD thì dùng chân dung có sẵn (`hinh/quan/<loại>-the.png`).
+     - Chiêu cuối mạnh hơn theo sao (nháp +15%/sao). Trận thành bạn: thuộc hạ phía địch đầy nộ thì tự tung (có báo trước 1 giây).
+     - 17 chiêu nháp (tên + câu thoại Clair sửa thoải mái, chữ ở `js/chu.js`):
+       - Bù Bì "Đứng Im Chịu Trận": kéo mọi địch trong 3 hàng quanh đánh mình 4 giây, mình chỉ nhận 40% sát thương.
+       - Nháy "Nóng Mặt": 5 cầu lửa liên tiếp dọc hàng, xuyên qua địch.
+       - Quạ Mỹ "Duyệt Chi": hồi cả đội 30% máu + đánh nhanh 20% trong 5 giây ("Chi lần này thôi đó nha!").
+       - Ma Chổi "Tổng Vệ Sinh": hàng mình và hai hàng kề: đẩy lùi địch 1 ô, quét hết đạn địch, gỡ hiệu ứng xấu cả đội.
+       - Nấm Lùn "Hoảng Loạn Tập Thể": mây bào tử 3×3, độc nặng + làm chậm.
+       - Ếch Sương "Ngủ Đông": ngủ 3 giây không chết được, hồi đầy máu; dậy ngáp một cái đẩy lùi địch trước mặt.
+       - Dơi Nợ "Siết Nợ": túi tiền to rơi vào địch máu cao nhất, sát thương theo % máu nó, rơi thêm xu.
+       - Không Đầu "Xin Phép Chém": cúi chào (không chết 1 giây) rồi chém cả 3 ô trước mặt trong hàng.
+       - Buôn Rắn "Xả Kho": +3 điểm triệu hồi ngay, thẻ rẻ thêm 2 điểm trong 6 giây.
+       - Cô Băng "Đóng Băng Cảm Xúc": đóng băng mọi địch trong hàng 3 giây.
+       - Chuông Gió "Hát Karaoke": mọi địch trên sân đánh trượt 2 giây, quân ta quanh mình hồi máu.
+       - Nến Thánh "Lễ Rửa Tội": cột sáng phủ 3 hàng, sát thương + địch ăn năn đi lùi 1,5 giây.
+       - Hoàng Hậu Tro "Mưa Than Hồng": mưa lửa 3 hàng × 4 cột, cháy.
+       - Rễ Cổ Thụ "Rừng Mọc": rễ trói mọi địch trên sân 2,5 giây, tự có khiên.
+       - Thủy Thần Nhỏ "Cá Voi Mây": cá voi bay ngang sân, hồi đầy cả đội, xô địch lùi 1 ô.
+       - Thiên Sứ Lạc Đường "Lạc Đường Có Chủ Đích": hồi sinh mọi quân ta đã ngã với 40% máu (một lần mỗi trận).
+       - Bóng Không Tên "Bóng Đè": bóng tối phủ sân 3 giây, địch đứng yên, quân ta đánh hút máu.
+     - Hình: tờ AB, AC, AD (prompt `thiet-ke/prompt-dot-7.md`). **17/12 11h40 Clair gửi đủ 3 tờ, đạt**, lưu ở `thiet-ke/tham-khao/dot-7/` (`to-ab-chieu-cuoi-san-r.png`, `to-ac-chieu-cuoi-sr.png`, `to-ad-chieu-cuoi-ssr.png`), chưa cắt. Mỗi hàng: dáng tung chiêu (trái) + hình hiệu ứng (phải); nhãn tên nằm bên trái dáng (tờ AC, AD nhãn hai dòng). Tờ AB nền sáng hơn, ô to hơn hai tờ kia; Dơi Nợ cầm giấy có chữ IOU (giữ, là đồ vật). Phiên 7.1 khai vào `BANG_TO` trong `cat.py` rồi cắt.
+     - Kiểm: máy chạy trận (mỗi chiêu một phép kiểm, cùng hạt giống cùng kết quả, ca cố ý sai), Playwright iPhone 13 ngang chụp cắt cảnh; vùng 1–6 vẫn thắng được với đội cũ.
+  2. **7.2 Cộng hưởng hệ + phá đòn + combo (đã chốt hướng, số là nháp).** Không đổi ván.
+     - Cộng hưởng: trên sân có 2/3 con cùng hệ thì cả đội được thưởng nhỏ/vừa (Lửa +công, Mộc đòn dính độc nhẹ, Nước +máu tối đa, Sáng khiên đầu trận, Tối hút máu). Hiện icon hệ sáng lên ở góc trên.
+     - Phá đòn: trùm và địch tinh nhuệ vốn đã báo đòn (ô đỏ) thì giờ tung chiêu cuối trúng nó trong lúc báo là **"Phá!"**: huỷ đòn + choáng 2 giây. Thêm báo đòn cho trùm vùng 1–2 (chưa có).
+     - Combo: hai chiêu cuối cách nhau dưới 2 giây thành "Combo x2" (+20% sát thương), x3 thì +40%.
+     - Nút tốc độ x2 trong trận.
+     - Cân lại trùm 6 vùng + Tháp Vô Tận cho đỡ dễ khi có chiêu cuối.
+  3. **(Chưa chốt) Thoại hài:** thuộc hạ nói trong trận (thả, tung chiêu, ngã, thắng); hai con cùng đội cãi qua lại; bấm thuộc hạ ở chòi thì than lương; mỗi con "hồ sơ nhân sự" 3 mẩu truyện mở theo sao. Lấy kho tiếng lóng của Clair (repo `tools`, `kho-tieng-long.md`).
+  4. **Thuộc hạ mới (Clair chốt 17/12 11h49 "Ok r"):** 12 con, danh sách + chiêu riêng + chiêu cuối nháp ở `thiet-ke/thuoc-ha-moi.md` (R: Ấm Trà Cáu, Sâu Bút Chì, Sứa Đèn Ngủ, Gối Ôm Lính, Mèo Đen Xui; SR: Cung Thủ Hướng Dương, Tiên Cá Mắc Cạn, Gương Tự Luyến, Bia Mộ Biết Đi; SSR: Rồng Cầm Đồ, Bà Đồng Mất Sóng, Kỳ Lân Đi Làm). Prompt 6 tờ AE–AJ cuối `thiet-ke/prompt-dot-7.md`. **17/12 11h58 Clair gửi đủ 6 tờ, đạt**, lưu ở `thiet-ke/tham-khao/dot-7/` (`to-ae/af/ag-thuoc-ha-*.png` thuộc hạ, `to-ah/ai/aj-chieu-cuoi-*.png` chiêu cuối), chưa cắt. Lưu ý khi cắt: tờ AE–AG có nhãn dáng (Idle 1, Attack…) dưới mỗi hình; Rồng Cầm Đồ và Bà Đồng đứng kèm đống đồ/TV, nến nên hình rộng; Tiên Cá nhìn hơi chính diện (vẫn dùng được). Làm sau 7.1 (cần có chiêu cuối). Số chỉ số là nháp lúc làm.
+  5. **(Chưa chốt) Dàn nhân vật phụ quay lại nhiều lần:** Cô Ngải (đồng môn cũ, mở tiệm đối diện bán phá giá, chen ngang trận khịa), Thanh tra Biên Lai (thu thuế sau mỗi vùng), Mẹ phù thủy (gọi qua quả cầu: "Con ăn cơm chưa? Chiếm được mấy vùng rồi?"), Trưởng công đoàn thuộc hạ (đòi tăng lương, sự kiện đình công).
+
 - [x] 17/12 11h58 · Clair "Ok ròi": duyệt nguyên bản nháp 6.4 (thoại mở đầu/kết, lời Quạ từng việc, thưởng 5/5/5/10/15/20/20/15/30/50 xu, thêm việc gieo Cỏ), gộp PR #34.
 - [x] 17/12 11h28 · Clair "Ok": duyệt nguyên số nháp 6.3: chế đúng 1 mẻ ra 3 lọ (bí mật 1 lọ, nồi đôi 6); thu cây 2–4; Nấm 1 phút, Cỏ 1,5 phút; khách + đơn chỉ đòi thuốc làm được bằng hạt thường hoặc đã chế đúng; thưởng trận giữ nguyên.
 - [ ] 16/12 · **LÀM GAME CUỐN HƠN (Đợt 6).** Clair thấy game "không hấp dẫn gì hết". Tớ chơi thử từ đầu trên khung iPhone ngang, thấy 6 chỗ: (1) vào game không có mở đầu, không có mục tiêu, mọi thứ mở hết một lúc; (2) trồng–chế–bán chậm và lời ít hơn đánh trận (Nấm chờ 2 phút thật, thuốc rẻ nhất 18 xu; trận Cổng làng chưa tới 1 phút cho 30 xu + 10 Đá); (3) khách đầu hay đòi thuốc cần hạt lái buôn; (4) chế thuốc là bảng 10 ô che mất cái nồi; (5) trận không có tiếng đòn nào, số sát thương nhỏ, trúng đòn không chớp không giật; (6) thưởng chỉ là dòng chữ. Đưa 5 cách A–E; **Clair chốt 16/12 17h58: làm C rồi D trước** ("C D trước cơ"). A (dẫn dắt 10 phút đầu + nhiệm vụ + mở dần), B (cân lại tiền), E (mục tiêu mỗi ngày) để sau, chưa bác. Mỗi phiên một PR, không đổi cấu trúc ván trừ khi ghi rõ.
@@ -139,6 +174,8 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 - Bố cục lối đi: Vườn (cửa chòi → Lò; biển trên → Tiệm; biển dưới → Bản đồ) · Lò (cửa trái → Vườn; rèm phải → Tiệm) · Tiệm (cửa → Vườn; rèm → Lò; bản đồ trên tường → Bản đồ) · Bản đồ (chòi → Vườn; Làng Rêm Mốc → Sân trận; vùng 2–6 khoá) · Sân trận (cờ → Bản đồ).
 
 ## Đã bác
+
+- 17/12 · Làm trận đánh xịn hơn bằng cách đổi sang đánh theo lượt 5 đấu 5 (B), hoặc thêm kéo quân đổi chỗ + phù thủy bắn tay (C) · Clair chọn A (giữ thủ thành, thêm chiêu cuối bấm tay): B phải làm lại trận, tháp, thành bạn, cân lại 6 vùng; C khó bấm chuẩn trên điện thoại.
 
 - 13/12 · Mua đất kiểu nhiều mảnh trên cùng nền Vườn, hoặc bỏ mua đất thay bằng nâng cấp luống · Clair chọn thêm cảnh Ruộng sau chòi.
 - 13/12 · Vẽ lại nhân vật bằng pixel code (khung 320×180, nhân vật 48 điểm ảnh) · Clair thấy xấu, chuyển sang dùng thẳng hình ChatGPT.
