@@ -1,6 +1,6 @@
 // Các bảng bật lên (HTML đè lên cảnh): chọn hạt, nồi chế thuốc, túi đồ + chợ, khách ở quầy, chọn phù thủy.
 import { van } from "./luu.js";
-import { t as chu } from "./chu.js";
+import { t as chu, layNgonNgu } from "./chu.js";
 import { CAY, THU_TU_CAY, THUOC, THU_TU_THUOC, THU_TU_BI_MAT, THU_TU_MOI_THUOC, NOI, KHACH, NUOC, BUN, LUAT } from "./du-lieu.js";
 import { anhNL, anhThuoc, anhXu } from "./hinh-vat.js";
 import * as TG from "./the-gioi.js";
@@ -49,7 +49,7 @@ export function chonHat(i, xong) {
   for (const id of THU_TU_CAY) {
     // hạt hiếm: gieo bằng gói mua ở lái buôn (hiện số gói), hạt thường: trả xu ngay ở luống
     const c = CAY[id], hiem = TG.laHatHiem(id), du = hiem ? TG.soHat(id) > 0 : nha().xu >= c.gia;
-    const b = el("button", "o-chon" + (du ? "" : " het"), img(anhNL(id)), el("b", "", chu("cay." + id)), el("small", "", `${c.phut} ${chu("don.phut")}`),
+    const b = el("button", "o-chon" + (du ? "" : " het"), img(anhNL(id)), el("b", "", chu("cay." + id)), el("small", "", `${c.phut.toLocaleString(layNgonNgu())} ${chu("don.phut")}`),
       hiem ? el("span", "xu", (du ? chu("hat.goi") : chu("hat.lai-buon")) + (du ? " ×" + TG.soHat(id) : "")) : xu(c.gia));
     b.disabled = !du;
     b.addEventListener("click", () => { if (TG.gieo(i, id)) { dongBang(); xong?.(id); } });
