@@ -38,11 +38,13 @@ export function moBangAm(capNhat) {
     nutTat.addEventListener("click", () => { datAm({ tat: !caiDat().tat }); veNutAm(); ve(); });
     const nutThu = el("button", "nut", chu("am.thu"));
     nutThu.addEventListener("click", () => phat("xu-to"));
+    const pv = phanVan(ve, capNhat);
     $("#bang-than").replaceChildren(
+      ...pv.ma,
       thanh("nhac", "am.nhac", "bam"), thanh("hieuUng", "am.hieu-ung", "xu"),
       el("div", "hang", nutTat, nutThu),
       el("p", "goi-y", chu("am.goi")), el("p", "goi-y nho", chu("am.iphone")),
-      ...phanVan(ve, capNhat),
+      ...pv.van,
     );
   };
   moBang(chu("bang.am"), []);
@@ -104,7 +106,7 @@ async function nhapMa(o, ve, capNhat) {
   capNhat?.();
   ve(thay("ma.duoc", { ds: ds.join(", ") }));
 }
-// trả các phần tử của mục Ván chơi; veAm vẽ lại cả bảng (giữ phần âm thanh)
+// trả các phần tử của mục Mã quà (đặt đầu bảng cho dễ thấy, Clair 17/12) và mục Ván chơi; veAm vẽ lại cả bảng (giữ phần âm thanh)
 let bao = null, hoiMo = null;
 function phanVan(veAm, capNhat) {
   const ve = (chuBao = null, loi = false, hoi = null) => { bao = chuBao ? { chuBao, loi } : null; hoiMo = hoi; veAm(); };
@@ -122,12 +124,12 @@ function phanVan(veAm, capNhat) {
   const dongBao = bao ? el("p", "bao-van" + (bao.loi ? " loi" : ""), bao.chuBao) : null;
   const hoi = hoiMo; bao = null; hoiMo = null;
   if (dongBao || hoi) setTimeout(() => (dongBao || hoi).scrollIntoView({ block: "nearest" }), 0);
-  return [
-    el("h3", "tieu-van", chu("van.tieu")),
-    hoi || el("div", "hang", luu, mo, chonFile),
-    hoi ? null : el("p", "goi-y nho", ghiChuSaoLuu(van().nha.saoLuuLuc) + " " + chu("van.iphone")),
-    el("h3", "tieu-van", chu("ma.tieu")),
-    el("div", "hang nhap-ma", o, nhan),
-    dongBao,
-  ].filter(Boolean);
+  return {
+    ma: [el("h3", "tieu-van dau", chu("ma.tieu")), el("div", "hang nhap-ma", o, nhan), dongBao].filter(Boolean),
+    van: [
+      el("h3", "tieu-van", chu("van.tieu")),
+      hoi || el("div", "hang", luu, mo, chonFile),
+      hoi ? null : el("p", "goi-y nho", ghiChuSaoLuu(van().nha.saoLuuLuc) + " " + chu("van.iphone")),
+    ].filter(Boolean),
+  };
 }

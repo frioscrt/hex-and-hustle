@@ -946,7 +946,7 @@ Object.assign(CHU.en, {
 
 // Ván chơi: sao lưu ra file / mở file + mã quà (mang từ Mini Corner, 17/12/2026). Nằm trong bảng của nút loa.
 Object.assign(CHU.vi, {
-  "bang.am": "Âm thanh · Ván chơi", "van.tieu": "Ván chơi",
+  "bang.am": "Mã quà · Âm thanh · Ván chơi", "van.tieu": "Ván chơi",
   "van.luu": "Lưu file sao lưu", "van.mo": "Mở file sao lưu",
   "van.chua": "Chưa sao lưu lần nào.", "van.hom-nay": "Lần sao lưu gần nhất: hôm nay.", "van.hom-qua": "Lần sao lưu gần nhất: hôm qua.",
   "van.ngay": "Lần sao lưu gần nhất: {n} ngày trước.", "van.cu": " Nên lưu bản mới.",
@@ -960,7 +960,7 @@ Object.assign(CHU.vi, {
   "ma.duoc": "Nhận được: {ds}.", "ma.xu": "{n} xu", "ma.da": "{n} Đá Linh Hồn", "ma.hat": "{n} hạt {ten}", "ma.moi": "{n} mồi câu",
 });
 Object.assign(CHU.en, {
-  "bang.am": "Sound · Save", "van.tieu": "Save",
+  "bang.am": "Gift code · Sound · Save", "van.tieu": "Save",
   "van.luu": "Save backup file", "van.mo": "Open backup file",
   "van.chua": "No backup yet.", "van.hom-nay": "Last backup: today.", "van.hom-qua": "Last backup: yesterday.",
   "van.ngay": "Last backup: {n} days ago.", "van.cu": " Time for a new one.",
