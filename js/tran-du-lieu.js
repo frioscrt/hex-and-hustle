@@ -93,6 +93,15 @@ export const CHIEU = {
 //   thuy-than: hồi đầy cả đội, xô mọi địch lùi `lui` ô
 //   thien-su: hồi sinh mọi quân ta đã ngã với `hoiSinh` máu (một lần mỗi trận); chưa ai ngã thì hồi cả đội `hoi` máu tối đa
 //   bong-khong-ten: bóng tối phủ sân `giay` giây: địch đứng im; quân ta đánh trúng thì hút `hut` sát thương thành máu
+// Đợt 7 phiên 2 (số nháp):
+// CONG_HUONG: trên sân có `can[0]` / `can[1]` loại thuộc hạ khác nhau cùng hệ (còn sống) thì cả đội được bậc 1 / bậc 2:
+//   lua: + công; moc: đòn thường trúng làm địch dính độc x/giây trong `docGiay` giây; nuoc: + máu tối đa;
+//   sang: mỗi quân được một khiên = x máu tối đa (một lần, giữ tới khi vỡ); toi: đòn thường hút x sát thương, hồi cho quân yếu nhất
+export const CONG_HUONG = { can: [2, 3], lua: [0.1, 0.2], moc: [3, 6], nuoc: [0.15, 0.3], sang: [0.15, 0.3], toi: [0.08, 0.16], docGiay: 3 };
+// PHA: tung chiêu cuối trúng địch đang báo đòn thì "Phá!": huỷ đòn đang báo + choáng `choang` giây
+// COMBO: chiêu cuối tung trong `giay` giây (giờ trận) sau chiêu trước thì Combo: mỗi bậc chiêu mạnh thêm `them`, tối đa x`toiDa`
+export const PHA = { choang: 2 };
+export const COMBO = { giay: 2, them: 0.2, toiDa: 5 };
 export const NO = { day: 12, danh: 0.04, bi: 0.03, sao: 0.15, dung: 1.0, bao: 1, dichCong: 3, dichHoi: 0.3 };
 export const CHIEU_CUOI = {
   bu: { giay: 4, giam: 0.4, keo: 3 },
@@ -133,14 +142,14 @@ export const DICH = {
   "tap-su": { he: null, mau: 60, cong: 9, nhip: 1.2, toc: 0.4, cao: 112 },
   "nem-sach": { he: "nuoc", mau: 50, cong: 11, nhip: 2.0, toc: 0.35, tam: 3, cao: 108 },
   "dan-quan": { he: "lua", mau: 170, cong: 12, nhip: 1.4, toc: 0.28, cao: 112 },
-  "truong-lang": { he: "moc", mau: 1600, cong: 40, nhip: 2.2, toc: 0.16, cao: 190, trum: true },
+  "truong-lang": { he: "moc", mau: 1600, cong: 40, nhip: 2.2, toc: 0.16, cao: 190, trum: true, donTo: { kieu: "cot", nhip: 11, bao: 1.6, cong: 35, ve: "bao-tu" } },
   // Vùng 2, Đầm Sương Mù (hệ Nước), hình ở tờ J. Loại nào chưa có tờ thì thêm hinhTam: "<loại có hình>" để mượn hình, nhuộm bằng LOC_TAM.
   //   cham: đạn sương làm quân ta đánh chậm (nhip x cham trong chamGiay giây) · hoi: hồi máu cho địch gần nhất đang mất máu (tam ô)
   //   song: trùm dâng sóng, đánh cả hàng quân trước mặt (nửa sát thương cho quân đứng sau)
   "khien-sen": { he: "nuoc", mau: 300, cong: 13, nhip: 1.5, toc: 0.24, cao: 116 },
   "phap-su-suong": { he: "nuoc", mau: 70, cong: 12, nhip: 2.2, toc: 0.32, tam: 3, cham: 1.6, chamGiay: 3, cao: 112 },
   "y-si-dia": { he: "nuoc", mau: 110, cong: 6, nhip: 1.4, toc: 0.3, hoi: 28, hoiNhip: 3, hoiTam: 2, cao: 108 },
-  "dam-truong": { he: "nuoc", mau: 2000, cong: 40, nhip: 2.4, toc: 0.14, cao: 210, trum: true, song: true },
+  "dam-truong": { he: "nuoc", mau: 2000, cong: 40, nhip: 2.4, toc: 0.14, cao: 210, trum: true, song: true, donTo: { kieu: "hang", nhip: 11, bao: 1.6, cong: 38, ve: "song" } },
   // Vùng 3, Rừng Gai Đen (hệ Mộc), Đợt 4 phiên 1, hình ở tờ S. Loại nào chưa có tờ thì thêm hinhTam + locTam (bộ lọc nhuộm riêng).
   //   gai: thuộc hạ đánh gần trúng nó thì bị gai đâm lại (phần sát thương của đòn đó)
   //   docDan/docGiay: tên tẩm độc, quân ta trúng mất docDan máu mỗi giây trong docGiay giây

@@ -688,6 +688,26 @@ Object.assign(CHU.en, {
   "dd.trieu-hoi.viec": "Summon a minion", "dd.trieu-hoi.qua": "Tap Minions, claim the opening gift, then summon. More hands, less work for me.",
 });
 
+// Đợt 7 phiên 2: cộng hưởng hệ, Phá!, combo (số nháp ở CONG_HUONG, PHA, COMBO trong tran-du-lieu.js)
+Object.assign(CHU.vi, {
+  "ch.lua": "cả đội +{n}% công", "ch.moc": "đòn thường làm địch dính độc {n}/giây",
+  "ch.nuoc": "cả đội +{n}% máu tối đa", "ch.sang": "mỗi quân một khiên {n}% máu",
+  "ch.toi": "đòn thường hút {n}% sát thương, hồi cho quân yếu nhất",
+  "ch.can": "thêm {n} loại cùng hệ để cộng hưởng", "ch.tiep": "đủ {n} loại: {mo}",
+  "ch.bat": "Cộng hưởng {he} {bac}",
+  "tran.pha": "Phá!", "tran.pha-choang": "Choáng {n} giây", "tran.pha-duoc": "Phá được!",
+  "tran.combo": "Combo x{n}!", "tran.combo-cho": "Combo x{n}?",
+});
+Object.assign(CHU.en, {
+  "ch.lua": "whole team +{n}% attack", "ch.moc": "basic hits poison {n}/sec",
+  "ch.nuoc": "whole team +{n}% max HP", "ch.sang": "each minion gets a {n}% HP shield",
+  "ch.toi": "basic hits drain {n}% damage to heal the weakest ally",
+  "ch.can": "{n} more type of this element to resonate", "ch.tiep": "{n} types: {mo}",
+  "ch.bat": "{he} Resonance {bac}",
+  "tran.pha": "Break!", "tran.pha-choang": "Stunned {n}s", "tran.pha-duoc": "Breakable!",
+  "tran.combo": "Combo x{n}!", "tran.combo-cho": "Combo x{n}?",
+});
+
 let ngonNgu = "vi";
 export const datNgonNgu = (n) => { ngonNgu = CHU[n] ? n : "vi"; document.documentElement.lang = ngonNgu; };
 export const layNgonNgu = () => ngonNgu;
