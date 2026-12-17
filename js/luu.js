@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 15;
+export const PHIEN_BAN = 16;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -117,6 +117,9 @@ function nhaBan() { return { ban: { thang: {}, so: 0, ...banSo() } }; }
 // Phần thêm ở phiên bản 15 (phiên 5.2): sổ giữ thành. nha.ban.nhat = [mã kết quả bạn gửi lại, mới nhất trước] (xem docKetQua trong
 // js/thanh-ban.js), giu = số lần bạn thua trước thành mình, biHa = số lần bạn hạ được thành mình.
 function banSo() { return { nhat: [], giu: 0, biHa: 0 }; }
+// Phần thêm ở phiên bản 16 (Đợt 6.4): chuỗi việc dẫn dắt 10 phút đầu (luật ở js/dan-dat.js).
+// danDat = { buoc (việc đang làm, đếm từ 0), het (đã xong chuỗi hoặc bỏ qua: mọi cảnh, nút mở hết) }
+function nhaDanDat() { return { danDat: { buoc: 0, het: false } }; }
 
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
 const NANG_CAP = {
@@ -167,6 +170,8 @@ const NANG_CAP = {
   12: (v) => { Object.assign(v.nha, nhaNoiLoan()); v.phienBan = 13; return v; },
   13: (v) => { Object.assign(v.nha, nhaBan()); v.thanh = { ...thanhThu(), ...v.thanh }; v.phienBan = 14; return v; },
   14: (v) => { v.nha.ban = { ...banSo(), ...v.nha.ban }; v.phienBan = 15; return v; },
+  // ván cũ đã chọn phù thủy (đã chơi) coi như xong chuỗi dẫn dắt: không khoá lại cảnh nào. Ván chưa chọn phù thủy thì đi chuỗi từ đầu.
+  15: (v) => { v.nha.danDat = { buoc: 0, het: !!v.nha.phuThuy }; v.phienBan = 16; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);
