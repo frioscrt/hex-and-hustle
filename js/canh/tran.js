@@ -217,7 +217,11 @@ function veLinh(g, s, u, laQuan) {
   // trúng đòn: giật lùi vài điểm ảnh (quân ta lùi trái, địch lùi phải) rồi về chỗ
   const sauDau = st - u.dau, giat = sauDau >= 0 && sauDau < 0.16 ? (laQuan ? -1 : 1) * 12 * (1 - sauDau / 0.16) : 0;
   const tenKhung = laQuan ? `${ten}-${dang}` : khung(dang);
+  // đầy nộ: viền vàng sáng nhấp nháy quanh dáng (Clair thấy vòng dưới chân kì)
+  const sang = laQuan && TM.coTheCC(s, u);
+  if (sang) { g.save(); g.shadowColor = "#ffd75a"; g.shadowBlur = 22 + 16 * Math.abs(Math.sin(st * 5)); veHinh(g, nhom, tenKhung, x + lech + giat, y, co, lat); }
   veHinh(g, nhom, tenKhung, x + lech + giat, y, co, lat);
+  if (sang) { veHinh(g, nhom, tenKhung, x + lech + giat, y, co, lat); g.restore(); }
   if (tam || dien || loeDau) g.restore();
   // chớp trắng ~80 ms
   if (sauDau >= 0 && sauDau < 0.08) veTrang(g, nhom, tenKhung, x + lech + giat, y, co, lat, 0.85 * (1 - sauDau / 0.08));
@@ -837,14 +841,11 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
 }
 
 // ---------- chiêu cuối (Đợt 7 phiên 1) ----------
-// thanh nộ mỏng dưới chân quân ta; đầy thì vầng vàng nhấp nháy dưới chân + sao trên đầu
+// thanh nộ mỏng dưới chân quân ta; đầy thì sao trên đầu (viền sáng quanh người vẽ ở veLinh)
 function veNo(g, s, u, x, y, cao) {
   if (u.ccHet) return;
   const day = TM.coTheCC(s, u), w = 64;
   if (day) {
-    const a = 0.45 + 0.35 * Math.abs(Math.sin(s.t * 5));
-    g.save(); g.globalAlpha = a; g.fillStyle = "#ffd75a";
-    g.beginPath(); g.ellipse(x, y - 4, 50, 15, 0, 0, Math.PI * 2); g.fill(); g.restore();
     chu1(g, "★", x + 36, y - cao - 2 + Math.sin(s.t * 6) * 4, 30, VANG, "center");
   }
   g.fillStyle = VIEN; g.fillRect(x - w / 2 - 2, y + 6, w + 4, 9);
