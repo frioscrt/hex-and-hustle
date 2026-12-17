@@ -120,6 +120,8 @@ export function moTui(capNhat) {
         nut([chu("nut.ban") + " ", xu(BUN.gia)], () => { TG.banBun(); ve(); capNhat(); }, "nho")));
     }
     khoi.push(el("h3", "", chu("tui.thuoc")), coTh ? th : el("p", "goi-y", chu("tui.thuoc-trong")));
+    // Đợt 8.1: mồi câu mang về từ đi làm (dùng ở câu cá, 8.3)
+    if (k.moi) khoi.push(el("h3", "", chu("tui.khac")), el("div", "danh-sach", el("div", "dong", img("hinh/viec-lam/moi-cau.png"), el("span", "ten", chu("tui.moi"), el("br"), el("small", "", chu("tui.moi-mo"))), el("b", "", "×" + k.moi))));
     khoi.push(el("p", "goi-y", chu("goi.cho")));
     than.replaceChildren(...khoi);
   };

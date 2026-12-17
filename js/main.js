@@ -10,6 +10,8 @@ import tiem from "./canh/tiem.js";
 import banDo from "./canh/ban-do.js";
 import tran from "./canh/tran.js";
 import ruong from "./canh/ruong.js";
+import canTin from "./canh/can-tin.js";
+import { soChoNhan } from "./bang-viec.js";
 import { moTui, chonPhuThuy } from "./bang.js";
 import { nhipTiem } from "./the-gioi.js";
 import { nhipNoiLoan, vungNoiLoan } from "./noi-loan.js";
@@ -24,8 +26,8 @@ import { coTheLenSao } from "./th-cap.js";
 import { capPT, diemSk, datKhiLenCap } from "./phu-thuy-cap.js";
 import { moCanh, chiDiem, canhCan, nhipDanDat, khoiDanDat, moDau } from "./dan-dat.js";
 
-const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong };
-const THU_TU = ["vuon", "lo", "tiem", "ban-do", "tran"];
+const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong, "can-tin": canTin };
+const THU_TU = ["vuon", "lo", "tiem", "can-tin", "ban-do", "tran"];
 
 const $ = (s) => document.querySelector(s);
 const man = $("#man"), g = man.getContext("2d");
@@ -210,6 +212,8 @@ const ICON = {
   lo: (g) => { elip(g, 7, 8, 7, 5, "#a8583a"); elip(g, 7, 4, 6, 1, "#4a9a5a"); o(g, 3, 12, 8, 2, M.lua); },
   tiem: (g) => { elip(g, 7, 9, 5, 5, "#c8d8e8"); elip(g, 7, 10, 4, 3, M.hong); o(g, 6, 1, 3, 4, "#c8d8e8"); o(g, 6, 0, 3, 1, M.go); },
   "ban-do": (g) => { o(g, 0, 2, 14, 10, M.giay); o(g, 0, 2, 1, 10, sac(M.giay, -0.2)); o(g, 13, 2, 1, 10, sac(M.giay, -0.2)); d(g, 4, 8, M.hong); d(g, 6, 7, M.hong); d(g, 8, 6, M.hong); o(g, 9, 4, 2, 2, M.co); },
+  // Căng tin (Đợt 8.1): bát canh bốc khói
+  "can-tin": (g) => { o(g, 4, 0, 1, 3, "#d8d0e0"); o(g, 8, 1, 1, 3, "#d8d0e0"); o(g, 1, 6, 12, 2, "#c8b8e0"); elip(g, 7, 9, 6, 4, "#8a5ac8"); o(g, 1, 6, 12, 1, "#f2e6c8"); o(g, 4, 13, 6, 1, M.go); },
   tran: (g) => { for (let i = 0; i < 10; i++) d(g, 2 + i, 11 - i, "#d8e0f0"), d(g, 3 + i, 11 - i, "#a0a8c0"); o(g, 1, 10, 4, 1, M.vang); o(g, 3, 8, 1, 5, M.vang); },
 };
 const nav = $("#nav");
@@ -296,6 +300,8 @@ function capNhatHud() {
   capNhatKhoa();
   const b = nav.querySelector('[data-canh="tiem"]');
   b.dataset.khach = n.khach.length || "";
+  // nút Căng tin: số chuyến đi làm đã về, chờ nhận
+  nav.querySelector('[data-canh="can-tin"]').dataset.khach = soChoNhan() || "";
   // nút Bản đồ: đuốc nhỏ khi có vùng nổi loạn
   nav.querySelector('[data-canh="ban-do"]').dataset.loan = vungNoiLoan() ? "1" : "";
 }
@@ -315,10 +321,12 @@ datKhiLenCap(({ cap, len }) => {
   baoGiua(chu("bao.len-cap").replace("{n}", cap).replace("{d}", len));
   capNhatHud();
 });
+let soVeTruoc = 0;
 setInterval(() => {
   nhipDanDat();
   const { di, toi } = nhipTiem();
-  if (di.length || toi) capNhatHud();
+  const ve = soChoNhan();
+  if (di.length || toi || ve !== soVeTruoc) { soVeTruoc = ve; capNhatHud(); }
   // vùng đã chiếm nổi loạn (không báo giữa trận, để báo lúc ra khỏi trận)
   if (canh?.id !== "tran") {
     const vung = nhipNoiLoan();
