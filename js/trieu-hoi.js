@@ -6,6 +6,7 @@ import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
 import { SK_CAP } from "./pt-du-lieu.js";
 import { heSoTH } from "./th-du-lieu.js";
+import { bao } from "./viec-ngay.js";
 
 export const BANNER = {
   gia1: 100, gia10: 900, // Đá cho 1 lượt / 10 lượt
@@ -113,6 +114,7 @@ export function goi(n, bn = BANNER_THUONG) {
       kq.push({ id, bac, moi, manh: moi ? 0 : BANNER.manh[bac], noiBat: !!bv && id === bv.noiBat });
     }
   });
+  bao("goi", n);
   return kq; // tiếng do hoạt cảnh triệu hồi phát
 }
 

@@ -6,6 +6,7 @@ import { phat } from "./am-thanh.js";
 import { themKN, soSk } from "./phu-thuy-cap.js";
 import { CAP } from "./pt-du-lieu.js";
 import { tgTrongVuon, dangTrongVuon, NHANH_VUON } from "./di-lam.js";
+import { bao } from "./viec-ngay.js";
 
 const PHUT = 60000;
 const nha = () => van().nha;
@@ -69,6 +70,7 @@ export function thu(i) {
     nl.t += so - quy; nl.q += quy;
   });
   phat(quy ? "quy" : "thu");
+  bao("thu", so);
   return { cay: tr.cay, so, quy };
 }
 
@@ -186,7 +188,7 @@ export function nau(chon, keo = 0) {
     else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
   });
   phat(kq === "dung" ? "nau-dung" : kq === "hong" ? "nau-hong" : "no");
-  if (kq === "dung") themKN(CAP.kn.cheDung);
+  if (kq === "dung") { themKN(CAP.kn.cheDung); bao("che"); }
   return { kq, thuoc: id, lech, ti, so, cheDoi: !!doi, phatMinh };
 }
 export function suaLo() {
@@ -269,6 +271,7 @@ export function giao(khachId, lua = false) {
   });
   phat(bit ? "bi-bat" : "xu-to");
   if (!lua) themKN(CAP.kn.ban);
+  if (!bit) bao("ban");
   const kq = { gia, bo, bit, lua };
   khiGiao(kq);
   return kq;
@@ -322,6 +325,7 @@ export function giaoDon(i) {
   });
   phat("don-xong");
   themKN(CAP.kn.don);
+  bao("don");
   return d;
 }
 // giờ còn lại tới hết ngày (ms)

@@ -22,6 +22,7 @@ import { tranBan, thangBan, thanhDanh, maKetQua } from "../thanh-ban.js";
 import { taiPhuThuy } from "../phu-thuy.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
 import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
+import { bao } from "../viec-ngay.js";
 
 export const LUOI = { x: 250, y: 222, cot: 9, hang: 5, ow: 133, oh: 120 };
 const { x: LX, y: LY, ow: OW, oh: OH, cot: C, hang: R } = LUOI;
@@ -1264,6 +1265,7 @@ function ketThuc() {
     const sao = TM.saoTran(s);
     const kq = vung === "ban" ? thangBan(s.tran, s.r, s.no) : vung === "vo-tan" ? thangVoTan(i, s.r, s.no) : i === "noi-loan" ? depLoan(vung, s.r, s.no) : thang(vung, i, sao, s.r, s.no);
     kq.th = knQuan(s, kq.kn);
+    bao("tran");
     cur.chiem = kq.chiemVung; // chiếm vùng: sau bảng kết quả là thoại kết chương
     ctx?.capNhat();
     moKetQua({ thang: true, sao, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem, maKQ: maKQ(s) }, sauKetQua);

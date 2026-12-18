@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 22;
+export const PHIEN_BAN = 23;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau(), ...nhaCau() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau(), ...nhaCau(), ...nhaNgay() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -136,6 +136,11 @@ function nhaCau() {
   return { cau: { so: {}, moc: 0, lan: 0, moi: true } };
 }
 
+// Phần thêm ở phiên bản 23: Việc hôm nay (3 việc nhỏ mỗi ngày + chuỗi ngày) và Sổ sưu tầm (món đã nấu, mốc quà đã nhận).
+function nhaNgay() {
+  return { viecNgay: { ngay: "", ds: [], doi: 0, du: false }, chuoi: { n: 0, last: "", qua: 0 }, so: { mon: {}, moc: {} } };
+}
+
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
   2: (v) => { Object.assign(v.nha, nhaDot1b()); v.phienBan = 3; return v; },
@@ -209,6 +214,12 @@ const NANG_CAP = {
   20: (v) => { Object.assign(v.nha, nhaSau()); v.phienBan = 21; return v; },
   // Đợt 8.3 câu cá: sổ câu cá trống, túi đồ câu trống
   21: (v) => { Object.assign(v.nha, nhaCau()); v.nha.kho.cau ||= {}; v.phienBan = 22; return v; },
+  // Việc hôm nay + Sổ sưu tầm: món đang có trong kho coi như đã từng nấu (ghi vào sổ), mốc sổ chưa nhận cái nào
+  22: (v) => {
+    Object.assign(v.nha, nhaNgay());
+    for (const [id, o] of Object.entries(v.nha.kho?.mon || {})) if (id !== "chay" && (o.t || o.n)) v.nha.so.mon[id] = true;
+    v.phienBan = 23; return v;
+  },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

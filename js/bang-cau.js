@@ -7,6 +7,10 @@ import * as C from "./cau.js";
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 
 export function moSoCau() {
+  moBang(chu("bang.so-cau"), noiDungSoCau());
+}
+// nội dung sổ câu cá (dùng cả ở trang Cá của Sổ sưu tầm)
+export function noiDungSoCau() {
   const n = C.soLoai(), moc = MOC.map((m, i) => {
     const qua = [m.xu && m.xu + " " + chu("sv.xu"), m.da && m.da + " " + chu("cau.da"), m.moi && m.moi + " " + chu("sv.moi")].filter(Boolean).join(" + ");
     return el("span", "so-cau-moc" + (n >= m.loai ? " xong" : ""), (n >= m.loai ? "✓ " : "") + m.loai + ": " + qua);
@@ -19,10 +23,10 @@ export function moSoCau() {
       d ? el("small", "", chu("cau.da-cau").replace("{n}", d.n) + (d.cm ? " · " + chu("cau.cm").replace("{n}", d.cm) : "")) : null,
       c.dem ? el("small", "dem", "☾ " + chu("cau.chi-dem")) : null);
   }));
-  moBang(chu("bang.so-cau"), [
+  return [
     el("p", "goi-y", chu("cau.so-goi").replace("{n}", n).replace("{tong}", THU_TU_CA.length)),
     el("div", "so-cau-mocs", ...moc),
     luoi,
     el("p", "goi-y nho", chu("cau.luat")),
-  ]);
+  ];
 }

@@ -4,6 +4,7 @@
 //      nha.kho.cau = { <id>: số } (cá + đồ linh tinh giữ được; nấu ăn và bán ở Túi)
 import { van, sua } from "./luu.js";
 import { CA, THU_TU_CA, NHOM_W, CAU, MOC } from "./cau-du-lieu.js";
+import { bao } from "./viec-ngay.js";
 
 const nha = () => van().nha;
 export const laDem = (d = new Date()) => d.getHours() >= CAU.dem[0] || d.getHours() < CAU.dem[1];
@@ -61,6 +62,7 @@ export function nhan(id, rnd = Math.random) {
     if (c.giu) v.nha.kho.cau[id] = (v.nha.kho.cau[id] || 0) + 1;
   });
   kq.qua = nhanMoc();
+  bao("cau");
   return kq;
 }
 export const soLoai = () => Object.keys(nha().cau?.so || {}).filter((id) => CA[id]).length;
