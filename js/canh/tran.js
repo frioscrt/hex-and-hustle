@@ -74,6 +74,8 @@ const motaCH = (he, bac) => {
 };
 let chTruoc = {}, baoCH = null; // bậc cộng hưởng khung trước; baoCH = { he, bac, bd } dòng báo vừa bật cộng hưởng
 let catCanh = null; // { loai, he, bd } cắt cảnh chiêu cuối đang chạy (performance.now lúc bắt đầu)
+let daCatCanh = new Set(); // loại thuộc hạ đã có cắt cảnh đầy đủ trong trận này (Clair chốt 18/12: chỉ lần đầu mỗi con)
+let tenNho = []; // lần tung sau: tên chiêu nhỏ nổi trên đầu con đó, trận không dừng { loai, hang, cot, bd }
 const daDay = new WeakSet(); // quân đã kêu "đầy nộ" (kêu một lần mỗi lần đầy)
 
 let cur = null; // { vung, i, s, ketQua }
@@ -150,7 +152,7 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   if (vung === "ban") taiPhuThuy(thanhDanh().hinh);
   const sao = Object.fromEntries(doi.map((l) => [l, saoTH(l)]));
   cur = { vung, i, doi, vang: vangDoi(), s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
-  chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; chTruoc = {}; baoCH = null;
+  chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; daCatCanh = new Set(); tenNho = []; chTruoc = {}; baoCH = null;
 }
 export const tranDang = () => cur;
 // tên trận: Tháp Vô Tận ghi số tầng
@@ -1050,11 +1052,27 @@ function veDaiCC(g, s) {
 function tungCC(q) {
   const s = cur.s;
   if (catCanh || !TM.tungCC(s, q)) return false;
+  chon = null; chonX = null;
+  if (daCatCanh.has(q.loai)) { // lần sau của con này: chỉ tên chiêu nhỏ trên đầu, không tối màn, không dừng trận
+    tenNho.push({ loai: q.loai, hang: q.hang, cot: q.cot, bd: performance.now() });
+    phat("skill");
+    return true;
+  }
+  daCatCanh.add(q.loai);
   catCanh = { loai: q.loai, he: q.he, bd: performance.now(), combo: s.combo };
   dungDen = Math.max(dungDen, catCanh.bd + NO.dung * 1000);
-  chon = null; chonX = null;
   phat("chuyen"); phat("skill");
   return true;
+}
+// tên chiêu nhỏ nổi lên trên đầu thuộc hạ (lần tung thứ hai trở đi trong trận)
+function veTenNho(g, t) {
+  tenNho = tenNho.filter((o) => t - o.bd < 1100);
+  for (const o of tenNho) {
+    const p = (t - o.bd) / 1100;
+    g.save(); g.globalAlpha = p < 0.1 ? p / 0.1 : p > 0.7 ? (1 - p) / 0.3 : 1;
+    chu1(g, chu("cc." + o.loai), xO(o.cot + 0.5), chanY(o.hang) - 150 - p * 25, 24, VANG, "center");
+    g.restore();
+  }
 }
 // cắt cảnh: màn tối, dải chéo màu hệ, hình tung chiêu lướt từ trái sang, tên chiêu + một câu thoại
 function veCatCanh(g, t) {
@@ -1156,6 +1174,7 @@ export default {
     if (s.t < s.hutDen) { g.save(); g.globalAlpha = 0.18; g.fillStyle = "#3a1a5a"; g.fillRect(xO(0), LY, C * OW, R * OH); g.restore(); }
     veHieu(g, s);
     if (s.pha === "danh") veDaiCC(g, s);
+    veTenNho(g, performance.now());
     veCatCanh(g, performance.now());
   },
   lam(v, c) {
