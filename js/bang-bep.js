@@ -6,13 +6,15 @@ import { THU_TU_CAY } from "./du-lieu.js";
 import { anhNL } from "./hinh-vat.js";
 import { phat } from "./am-thanh.js";
 import * as B from "./bep.js";
-import { MON, THU_TU_MON, CHAO, PHAN, LAT, NGON } from "./bep-du-lieu.js";
+import { MON, THU_TU_MON, CHAO, PHAN, LAT, NGON, NL_CAU, CO_CAU } from "./bep-du-lieu.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const lenDau = () => { const b = document.querySelector("#bang .bang"); if (b) b.scrollTop = 0; };
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
 export const anhMon = (m) => `hinh/bep/${m}.png`;
-const anhCong = (id) => (B.laNLCau(id) ? null : anhNL(id));
+// nguyên liệu câu cá (8.3): hình đại diện từ tờ AO
+const ANH_CAU = { ca: "hinh/cau-ca/ca-ro-tim.png", cua: "hinh/cau-ca/cua-ma.png", ung: "hinh/cau-ca/ung.png" };
+const anhCong = (id) => (B.laNLCau(id) ? ANH_CAU[id] : anhNL(id));
 const tenNL = (id) => chu(B.laNLCau(id) ? "bep.nl." + id : "cay." + id);
 // công thức một món: icon × số
 const congThuc = (m) => el("span", "bep-cong", ...Object.entries(MON[m].cong).map(([id, n]) => {
@@ -43,10 +45,10 @@ export function moBep(sau) {
       : m ? el("p", "bep-ra", img(anhMon(m)), chu("bep.sap-ra").replace("{mon}", chu("mon." + m)).replace("{n}", PHAN))
         : el("p", "bep-ra chay", img(anhMon("chay")), chu("bep.khong-ra"));
     // nguyên liệu trong kho
-    const nl = el("div", "bep-nl", ...THU_TU_CAY.map((id) => {
+    const nl = el("div", "bep-nl", ...[...THU_TU_CAY, ...(CO_CAU ? NL_CAU : [])].map((id) => {
       const con = B.soNL(id) - chao.filter((x) => x === id).length;
-      const b = el("button", "o-nl" + (con > 0 && chao.length < CHAO ? "" : " het"), img(anhNL(id)), el("i", "", String(con)));
-      b.title = chu("cay." + id);
+      const b = el("button", "o-nl" + (con > 0 && chao.length < CHAO ? "" : " het"), img(anhCong(id)), el("i", "", String(con)));
+      b.title = tenNL(id);
       b.addEventListener("click", () => {
         if (chao.length >= CHAO) { phat("khong"); return; }
         if (!B.conNL(chao, id)) { phat("khong"); return; }

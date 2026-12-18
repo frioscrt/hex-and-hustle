@@ -4,13 +4,14 @@
 import { van, sua } from "./luu.js";
 import { noBung, dangDi } from "./di-lam.js";
 import { NO } from "./viec-du-lieu.js";
+import { soNLCau, truNLCau } from "./cau.js";
 import { MON, THU_TU_MON, NL_CAU, CO_CAU, CHAY, PHAN, NGON, KHOAI, KHAU_VI } from "./bep-du-lieu.js";
 
 const kho = () => van().nha.kho;
 export const laNLCau = (id) => NL_CAU.includes(id);
 // số nguyên liệu đang có (thường + Quý; nguyên liệu câu cá: 8.3 mới có chỗ cất)
 export function soNL(id) {
-  if (laNLCau(id)) return CO_CAU ? kho().cau?.[id] || 0 : 0;
+  if (laNLCau(id)) return CO_CAU ? soNLCau(id) : 0;
   const x = kho().nl[id];
   return x ? x.t + x.q : 0;
 }
@@ -40,7 +41,7 @@ export function nau(chao, kieu) {
   sua((v) => {
     const kh = v.nha.kho;
     for (const [x, n] of Object.entries(d)) {
-      if (laNLCau(x)) { kh.cau[x] -= n; continue; }
+      if (laNLCau(x)) { truNLCau(kh, x, n); continue; }
       const o = kh.nl[x], bot = Math.min(o.t, n);
       o.t -= bot; o.q -= n - bot;
     }
