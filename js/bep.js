@@ -6,6 +6,7 @@ import { noBung, dangDi } from "./di-lam.js";
 import { NO } from "./viec-du-lieu.js";
 import { soNLCau, truNLCau } from "./cau.js";
 import { MON, THU_TU_MON, NL_CAU, CO_CAU, CHAY, PHAN, NGON, KHOAI, KHAU_VI } from "./bep-du-lieu.js";
+import { bao, ghiMon } from "./viec-ngay.js";
 
 const kho = () => van().nha.kho;
 export const laNLCau = (id) => NL_CAU.includes(id);
@@ -48,6 +49,8 @@ export function nau(chao, kieu) {
     const o = ((kh.mon ||= {})[id] ||= { t: 0, n: 0 });
     o[k === "ngon" ? "n" : "t"] += PHAN;
   });
+  bao("nau");
+  ghiMon(id);
   return { mon: id, kieu: k, so: PHAN };
 }
 
@@ -80,6 +83,7 @@ export function choAn(loai, mon, ngon) {
     const d = (v.nha.diLam ||= { no: {}, chuyen: [], so: 0 }), cuX = d.no[loai];
     d.no[loai] = { v: moi, luc: bay, ...(la || cuX?.khoai ? { khoai: true } : {}) };
   });
+  bao("an");
   return { tang: Math.round(moi - cu), khoai: la, ghet: mon === ghet(loai) };
 }
 export const dangKhoai = (loai) => !!van().nha.diLam?.no?.[loai]?.khoai;

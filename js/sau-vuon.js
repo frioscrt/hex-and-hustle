@@ -19,6 +19,7 @@ import { font } from "./phong-chu.js";
 import { moBang, el } from "./bang.js";
 import { anhXu } from "./hinh-vat.js";
 import { W } from "./ve.js";
+import { bao } from "./viec-ngay.js";
 
 // ---------- SỐ NHÁP (chờ Clair duyệt) ----------
 export const SAU = {
@@ -254,6 +255,7 @@ function ketThucVoi(tam, ctx) {
     Object.assign(v.nha.sau, { cho: [], ke: 0, conLai: 0, tam: tamMoi(), buBi: false, dot: (v.nha.sau.dot || 0) + 1 });
   });
   phat("thang");
+  bao("sau");
   ctx?.capNhat();
   const img = (src) => Object.assign(new Image(), { src, alt: "", className: "icon" });
   const dong = (src, so) => el("span", "xu", img(src), so);

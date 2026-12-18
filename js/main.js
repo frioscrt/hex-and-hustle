@@ -27,6 +27,9 @@ import { coQua, coBannerMoi } from "./trieu-hoi.js";
 import { coTheLenSao } from "./th-cap.js";
 import { capPT, diemSk, datKhiLenCap } from "./phu-thuy-cap.js";
 import { moCanh, chiDiem, canhCan, nhipDanDat, khoiDanDat, moDau } from "./dan-dat.js";
+import { moBangSo } from "./bang-so.js";
+import { VIEC_NGAY } from "./ngay-du-lieu.js";
+import { coViecNgay, soChoNhanSo, layVuaXong, ngayCua } from "./viec-ngay.js";
 
 const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong, "can-tin": canTin, "bo-ao": boAo };
 const THU_TU = ["vuon", "lo", "tiem", "can-tin", "ban-do", "tran"];
@@ -293,6 +296,11 @@ function capNhatHud() {
   capNhatVi("da", n.da || 0);
   $("#da").title = chu("hud.da");
   $("#nut-tui").textContent = chu("nut.tui");
+  // nút Sổ (việc hôm nay + sưu tầm): mở sau chuỗi dẫn dắt; chấm đỏ = số thứ chờ nhận
+  const ns = $("#nut-so");
+  ns.hidden = !coViecNgay();
+  ns.textContent = chu("nut.so"); ns.title = chu("hud.so");
+  ns.dataset.diem = ns.hidden ? "" : soChoNhanSo() || "";
   // nút Phù thủy: cấp + chấm đỏ khi còn điểm skill chưa dùng
   const np = $("#nut-pt");
   np.textContent = chu("nut.pt").replace("{n}", capPT());
@@ -314,6 +322,7 @@ function capNhatHud() {
   nav.querySelector('[data-canh="ban-do"]').dataset.loan = vungNoiLoan() ? "1" : "";
 }
 $("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
+$("#nut-so").addEventListener("click", () => moBangSo(capNhatHud));
 $("#nut-am").addEventListener("click", () => moBangAm(capNhatHud));
 $("#nut-pt").addEventListener("click", () => moBangPT(capNhatHud));
 $("#nut-th").addEventListener("click", () => moBangTH(capNhatHud));
@@ -329,8 +338,14 @@ datKhiLenCap(({ cap, len }) => {
   baoGiua(chu("bao.len-cap").replace("{n}", cap).replace("{d}", len));
   capNhatHud();
 });
-let soVeTruoc = 0;
+let soVeTruoc = 0, ngayTruoc = ngayCua();
 setInterval(() => {
+  // việc hôm nay vừa xong: báo một dải vàng (để dành tới lúc ra khỏi trận); sang ngày mới thì vẽ lại chấm đỏ
+  if (canh?.id !== "tran") {
+    const xong = layVuaXong();
+    if (xong.length) { baoGiua(chu("vn.xong").replace("{viec}", xong.map((id) => chu("vn." + id).replace("{n}", VIEC_NGAY[id].n)).join(", "))); phat("don-xong"); capNhatHud(); }
+  }
+  if (ngayCua() !== ngayTruoc) { ngayTruoc = ngayCua(); capNhatHud(); }
   nhipDanDat();
   const { di, toi } = nhipTiem();
   const ve = soChoNhan();

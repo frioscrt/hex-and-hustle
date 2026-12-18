@@ -1200,6 +1200,44 @@ Object.assign(CHU.en, {
   "lb.moi": "Fishing bait", "lb.moi-mo": "A jar of fresh grubs, odd fish love it",
 });
 
+// Việc hôm nay + Sổ sưu tầm (phiên bản 23). Chữ nháp chờ Clair duyệt.
+Object.assign(CHU.vi, {
+  "nut.so": "Sổ", "hud.so": "Sổ: việc hôm nay + sưu tầm", "bang.so": "Sổ",
+  "so.tab.hom-nay": "Hôm nay", "so.tab.thuoc": "Thuốc", "so.tab.mon": "Món", "so.tab.th": "Thuộc hạ", "so.tab.ca": "Cá",
+  "vn.chua-mo": "Làm xong mấy việc Quạ dặn lúc đầu đã, rồi ngày nào Quạ cũng giao việc nhỏ có thưởng.",
+  "vn.loi-qua": "Quạ Mỹ: Hôm nay làm giùm tớ ba việc này nha. Xong việc nào nhận lương việc đó, đủ ba việc có thưởng thêm.",
+  "vn.thu": "Thu {n} nguyên liệu", "vn.che": "Chế đúng {n} mẻ thuốc", "vn.ban": "Bán thuốc cho {n} khách", "vn.don": "Giao {n} đơn đặt trước",
+  "vn.tran": "Thắng {n} trận", "vn.goi": "Gọi thuộc hạ {n} lượt", "vn.cau": "Câu {n} lần ở bờ ao", "vn.nau": "Nấu {n} món ở Căng tin",
+  "vn.an": "Cho thuộc hạ ăn {n} lần", "vn.di": "Sai thuộc hạ đi làm {n} chuyến", "vn.sau": "Đập xong {n} đợt sâu ở vườn",
+  "vn.nhan": "Nhận", "vn.doi": "Đổi việc", "vn.du": "Đủ 3 việc:", "vn.du-roi": "Xong hết việc hôm nay rồi. Mai Quạ giao việc mới.",
+  "vn.xong": "Xong việc hôm nay: {viec}! Mở Sổ nhận lương.",
+  "vn.chuoi": "Chuỗi: {n} ngày", "vn.chuoi-con": "Còn {k} ngày nữa:", "vn.chuoi-vua": "Vừa tròn chuỗi, đã nhận:",
+  "vn.luat": "Qua 0h là ngày mới. Mỗi ngày đổi được {d} việc không thích. Chuỗi cộng dồn số ngày xong đủ 3 việc, nghỉ vài hôm không mất.",
+  "vn.luat-lien": "Qua 0h là ngày mới. Mỗi ngày đổi được {d} việc không thích. Chuỗi tính ngày liền nhau: bỏ một ngày là đếm lại từ đầu.",
+  "so.dem": "Đã có {n}/{tong}. Đủ mốc thì nhận quà.", "so.moc": "Mốc {n}:", "so.san": "Có sẵn",
+  "so.goi.thuoc": "Chế đúng một lần là ghi vào sổ. Thuốc bí mật chỉ hiện sau khi tình cờ phát minh.",
+  "so.goi.mon": "Nấu thành món (không cháy) một lần là ghi vào sổ.",
+  "so.goi.th": "Gọi được ở banner là ghi vào sổ.",
+});
+Object.assign(CHU.en, {
+  "nut.so": "Log", "hud.so": "Log: today's chores + collection", "bang.so": "Log",
+  "so.tab.hom-nay": "Today", "so.tab.thuoc": "Potions", "so.tab.mon": "Dishes", "so.tab.th": "Minions", "so.tab.ca": "Fish",
+  "vn.chua-mo": "Finish the Crow's first errands, then every day the Crow hands out small paid chores.",
+  "vn.loi-qua": "Crow Clerk: Do these three for me today. Each one pays on its own, all three pays extra.",
+  "vn.thu": "Harvest {n} ingredients", "vn.che": "Brew {n} correct batches", "vn.ban": "Sell potions to {n} customers", "vn.don": "Deliver {n} pre-order",
+  "vn.tran": "Win {n} battles", "vn.goi": "Summon {n} time", "vn.cau": "Fish {n} times at the pond", "vn.nau": "Cook {n} dishes in the Canteen",
+  "vn.an": "Feed minions {n} times", "vn.di": "Send minions on {n} job", "vn.sau": "Finish {n} grub-whacking round",
+  "vn.nhan": "Claim", "vn.doi": "Swap", "vn.du": "All 3 done:", "vn.du-roi": "All done for today. New chores tomorrow.",
+  "vn.xong": "Chore done: {viec}! Open the Log to get paid.",
+  "vn.chuoi": "Streak: {n} days", "vn.chuoi-con": "{k} more days:", "vn.chuoi-vua": "Streak complete, received:",
+  "vn.luat": "New day at midnight. You can swap {d} chore a day. The streak counts total days with all 3 done; skipping days doesn't reset it.",
+  "vn.luat-lien": "New day at midnight. You can swap {d} chore a day. The streak counts days in a row: skip one and it starts over.",
+  "so.dem": "Collected {n}/{tong}. Milestones give rewards.", "so.moc": "Milestone {n}:", "so.san": "Starter",
+  "so.goi.thuoc": "Brew it right once to log it. Secret potions only show after you stumble on them.",
+  "so.goi.mon": "Cook it properly (not burnt) once to log it.",
+  "so.goi.th": "Summon it on a banner to log it.",
+});
+
 let ngonNgu = "vi";
 export const datNgonNgu = (n) => { ngonNgu = CHU[n] ? n : "vi"; document.documentElement.lang = ngonNgu; };
 export const layNgonNgu = () => ngonNgu;

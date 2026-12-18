@@ -9,6 +9,7 @@ import { taoNgauNhien } from "./ngau-nhien.js";
 import { chotVuon } from "./the-gioi.js";
 import { KHOAI } from "./bep-du-lieu.js";
 import { NO, THOI_GIAN, MOI_CHUYEN, SO_CHUYEN, VIEC, HOP, THEO_SAO, THEO_CAP, MANH_DA, SO_CAU_CHUNG, CAU_RIENG } from "./viec-du-lieu.js";
+import { bao } from "./viec-ngay.js";
 
 const GIO = 3600000, PHUT = 60000;
 const dl = () => van().nha.diLam || { no: {}, chuyen: [], so: 0 };
@@ -60,6 +61,7 @@ export function guiDi(viec, ds, k) {
     // trừ no bụng ngay; đang đi thì không hồi (luc = lúc về)
     for (const id of ds) d.no[id] = { v: Math.max(0, noBung(id, bay) - tg.no), luc: het(c) };
   });
+  bao("di");
   return null;
 }
 
