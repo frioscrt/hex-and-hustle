@@ -27,7 +27,7 @@ export const NGAY = {
   doi: 1, // số lần đổi việc mỗi ngày
   chuoi: 7, // đủ bấy nhiêu ngày (xong cả 3 việc) thì có quà lớn
   quaChuoi: { da: 100 },
-  lienNhau: false, // true = bỏ một ngày thì chuỗi về 0; false = cộng dồn (chờ Clair chọn)
+  lienNhau: false, // true = bỏ một ngày thì chuỗi về 0; false = cộng dồn (Clair chốt 18/12: cộng dồn)
 };
 
 // Sổ sưu tầm: mốc quà mỗi trang (nhận một lần, chạm nút Nhận). Trang Cá dùng mốc của sổ câu cá (cau-du-lieu.js, tự nhận lúc câu).
