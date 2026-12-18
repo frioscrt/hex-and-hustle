@@ -32,6 +32,7 @@ const hangSao = (n, cls = "hang-sao") => el("span", cls, ...Array.from({ length:
 // khung chân dung đổi theo sao: 3 sao viền bạc, 5 sao viền cầu vồng (lớp sao-N trên khung)
 const lopSao = (id) => (TH.daCo(id) ? " sao-" + TH.saoTH(id) : "");
 
+export const MO_HS = [1, 3, 5]; // sao cần để mở từng mẩu hồ sơ nhân sự (nháp)
 let the = "goi"; // "goi" | "doi"
 let manTruoc = ""; // màn vừa vẽ (để biết lúc nào cuộn về đầu)
 let xem = null; // thuộc hạ đang xem chi tiết trong thẻ Đội hình (null = lưới)
@@ -180,6 +181,12 @@ export function moBangTH(capNhat) {
       CHIEU[id] ? el("p", "chieu-xem", el("b", "", "✦ " + chu("chieu." + id)), " ", moChieu(id)) : null,
       CHIEU_CUOI[id] ? el("p", "chieu-xem", el("b", "", "★ " + chu("th.cc") + ": " + chu("cc." + id)), " ", moCC(id), sao > 1 ? ` (+${Math.round(NO.sao * (sao - 1) * 100)}%)` : "") : null,
     ];
+    // Đợt 9: hồ sơ nhân sự, 3 mẩu mở ở 1 / 3 / 5 sao (nháp ở chu-thoai.js)
+    const hs = chu("tn.hs." + id);
+    if (Array.isArray(hs)) khoi.push(el("h3", "", chu("hs.tieu-de")), el("div", "hs-ds", ...hs.map((x, i) => {
+      const can = MO_HS[i], mo = sao >= can;
+      return el("p", "hs-mau" + (mo ? "" : " khoa"), mo ? x : "🔒 " + chu("hs.khoa").replace("{n}", can));
+    })));
     // lên sao
     const ch = TC.chanSao(id);
     let giaChu;

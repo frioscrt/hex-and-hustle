@@ -38,6 +38,7 @@ function oNha() {
 }
 let ngoi = []; // [{ loai, x }] vẽ khung trước, để bấm
 const cham = {}; // loại → lúc bị bấm (nhảy lên)
+const demBam = {}; // loại → câu Căng tin vừa nói (lần bấm sau nói câu kế)
 
 function veThuocHa(g, t, loai, x, k) {
   const k1 = boHinh(Q).khung?.[`${loai}-dung1`];
@@ -202,7 +203,9 @@ export default {
       cham[v.thuocHa] = performance.now();
       phat("noi");
       const n = Math.floor(noBung(v.thuocHa));
-      c.bong(v, chu("quan." + v.thuocHa) + " · " + chu("vl.no").replace("{n}", n) + " · " + chu(n < 30 ? "vl.doi-noi" : n < 70 ? "vl.vua-noi" : "vl.no-noi"));
+      // Đợt 9: đói thì than đói như cũ; không đói thì nói câu riêng của nó (xoay vòng, nháp ở chu-thoai.js)
+      const ds = chu("tn.ct." + v.thuocHa), cau = n >= 30 && Array.isArray(ds) ? ds[(demBam[v.thuocHa] = ((demBam[v.thuocHa] ?? -1) + 1) % ds.length)] : null;
+      c.bong(v, chu("quan." + v.thuocHa) + (cau ? ": “" + cau + "”" : "") + " · " + chu("vl.no").replace("{n}", n) + (cau ? "" : " · " + chu(n < 30 ? "vl.doi-noi" : n < 70 ? "vl.vua-noi" : "vl.no-noi")));
       return;
     }
     if (v.bep) { chonMon = null; return moBep(() => c.capNhat()); }

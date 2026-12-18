@@ -4,6 +4,15 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 18/12 · ✅ **Đã làm (PR nháp, không đổi ván), chờ Clair duyệt thoại nháp.** **ĐỢT 9 PHIÊN 1: THUỘC HẠ BIẾT NÓI** (Clair chọn "Ok, làm 9.1 trước"). Không cần hình mới. Toàn bộ thoại ở `js/chu-thoai.js` (29 thuộc hạ, 2 thứ tiếng), số nháp ở `js/noi-tran.js` (`NOI`).
+  - Trong trận: bóng chữ nhỏ trên đầu lúc thả (cứ 2 lần thả nói 1 lần) và lúc ngã; mỗi lúc 1 bóng, cách nhau ≥ 6 giây, hiện 2,4 giây, trận không dừng, đang cắt cảnh chiêu cuối thì im.
+  - 14 cặp đôi cãi nhau 2 câu (một cặp mỗi trận, sau 4 giây đánh).
+  - Bảng kết quả: một thuộc hạ đã ra sân nói một câu thắng/thua.
+  - Căng tin: bấm thuộc hạ không đói thì nói câu riêng (3 câu xoay vòng); đói thì than đói như cũ.
+  - Hồ sơ nhân sự 3 mẩu (Lý lịch / Quạ nhận xét / Bí mật) trong bảng Thuộc hạ, mở ở 1, 3, 5 sao.
+  - Sổ sưu tầm: bấm thứ đã có thì hiện lời tả (13 thuốc, 12 món; thuộc hạ = câu cửa miệng + lý lịch; cá giữ lời tả 8.3).
+  - Kiểm: `thiet-ke/kiem/thoai.mjs` (19 đạt + 1 ca cố ý sai trượt). Chưa thử trên iPhone thật.
+- [ ] 18/12 · **(Chưa làm) Đợt 9 phiên 2: dàn nhân vật phụ** Cô Ngải, Thanh tra Biên Lai, Mẹ phù thủy (quả cầu), Trưởng công đoàn. Cần 1 tờ hình (4 chân dung × 3 nét mặt, prompt viết lúc vào 9.2) + Clair chọn luật (thuế có trừ tiền thật không, đình công ra sao).
 - [ ] 18/12 · ✅ **Đã làm (PR nháp, ván v23), chờ Clair duyệt số nháp.** **VIỆC HÔM NAY + SỔ SƯU TẦM** (cách E Đợt 6 / B Đợt 8 chill). Nút **Sổ** trên thanh (hiện sau chuỗi dẫn dắt), 5 trang: Hôm nay · Thuốc · Món · Thuộc hạ · Cá. Số nháp ở `js/ngay-du-lieu.js`. **Clair chốt 18/12 23h06: chuỗi cộng dồn, bỏ ngày không mất** (`NGAY.lienNhau = false`, đúng như đã làm). Chưa làm: câu mô tả hài cho từng ô sổ (70 câu x 2 thứ tiếng, chờ Clair muốn mới viết).
 - [ ] 18/12 · **Bớt cảnh chiêu cuối (Clair chốt 18/12: "Chỉ lần đầu mỗi con").** Mỗi thuộc hạ chỉ có cắt cảnh đầy đủ (tối màn, dải chéo, câu thoại, dừng trận 1 giây) lần đầu tung trong trận; lần sau chỉ tên chiêu nhỏ nổi trên đầu con đó, trận không dừng. PR nháp, chờ Clair gộp.
 - [ ] 17/12 21h · **Mã quà Đá để quay thuộc hạ** (nhánh `claude/project-thread-o224id`, PR nháp gộp luôn PR #40 sao lưu + mã quà và đã nối với main). **Ván lên v20**: bước 19→20 thêm `maQua`, `saoLuuLuc` (PR #40 cũ dùng v19, trùng với bếp 8.2 nên đánh số lại). Thêm 1 mã Đá trong `MA` của `js/ma-qua.js` (chỉ lưu băm; mã thật Clair giữ): **Clair chốt 17/12 20h51: một mã, 18000 Đá**, không hạn, mỗi ván một lần. Gộp PR này thì đóng PR #40.
