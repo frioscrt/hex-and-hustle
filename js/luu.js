@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 21;
+export const PHIEN_BAN = 22;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau(), ...nhaCau() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -31,7 +31,7 @@ function nhaDot1() {
     sao: 3,
     // 9 luống: null = trống; { cay, gieo, tienDo (ms đã lớn), luc (lần tính cuối), uot }
     vuon: Array(9).fill(null),
-    kho: { nl: {}, thuoc: {}, bun: 0, hat: {}, moi: 0, mon: {} }, // hat: hạt hiếm mua ở lái buôn { gai: 2 }; nl: { nam: { t: 3, q: 1 } } (t = thường, q = Quý)
+    kho: { nl: {}, thuoc: {}, bun: 0, hat: {}, moi: 0, mon: {}, cau: {} }, // hat: hạt hiếm mua ở lái buôn { gai: 2 }; nl: { nam: { t: 3, q: 1 } } (t = thường, q = Quý)
     lo: { loai: "dat", ben: 1, vo: false },
     congThuc: {}, // số lần chế đúng mỗi công thức
     khach: [], // { id, kieu, muon, toi (lúc tới) }
@@ -131,6 +131,11 @@ function nhaVanChoi() { return { maQua: [], saoLuuLuc: 0 }; }
 function nhaSau() { return { sau: { cho: [], ke: 0, dot: 0, conLai: 0, tam: { con: 0, diem: 0, thuong: 0, xu: 0, moi: 0, qua: 0, me: 0 }, buBi: false } }; }
 
 // Đổi ván cũ lên phiên bản mới. Mỗi lần đổi cấu trúc ván thì thêm một bước ở đây, đừng xoá bước cũ.
+// Phần thêm ở phiên bản 22 (Đợt 8.3 câu cá, js/cau.js): sổ câu cá + bật/tắt dùng mồi. Đồ câu được cất ở kho.cau.
+function nhaCau() {
+  return { cau: { so: {}, moc: 0, lan: 0, moi: true } };
+}
+
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
   2: (v) => { Object.assign(v.nha, nhaDot1b()); v.phienBan = 3; return v; },
@@ -202,6 +207,8 @@ const NANG_CAP = {
   19: (v) => { Object.assign(v.nha, nhaVanChoi()); v.phienBan = 20; return v; },
   // Đập sâu ở vườn: ván cũ chưa có sâu nào, hẹn lần đầu tính từ lúc mở game
   20: (v) => { Object.assign(v.nha, nhaSau()); v.phienBan = 21; return v; },
+  // Đợt 8.3 câu cá: sổ câu cá trống, túi đồ câu trống
+  21: (v) => { Object.assign(v.nha, nhaCau()); v.nha.kho.cau ||= {}; v.phienBan = 22; return v; },
 };
 function nangCap(v) {
   while (v.phienBan < PHIEN_BAN && NANG_CAP[v.phienBan]) v = NANG_CAP[v.phienBan](v);

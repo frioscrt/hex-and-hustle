@@ -172,6 +172,13 @@ BANG_TO = {
                      o=[f"{s}-{d}" for s in ["sau", "vang"] for d in ["ngoi", "gam", "bep", "thut"]]
                        + ["xanh-ngoi", "xanh-gam", "xanh-bep", "me-bo", "me-chay", "qua-sa", "qua-mo", "qua-bay",
                           "muoi", "bop", "lo-dat", "hu-moi"]),
+    # Đợt 8.3 (18/12): tờ AO đồ câu + 16 thứ câu được (cá vẽ nhìn sang trái). Tên thứ câu được theo id trong js/cau-du-lieu.js
+    "cau-ca": dict(nguon="dot-8/to-ao-cau-ca.png", ra="cau-ca", giu_lo=True, lo_nho=150, sat_chu=65, gop_dong=True,
+                   mem={"gon-nho", "gon-to"},
+                   o=["can", "phao", "phao-chim", "toe", "gon-nho", "gon-to", "chop",
+                      "ca-bun", "ca-ro-tim", "ca-thoi-loi", "ca-chep-ech", "luon-nen",
+                      "cua-ma", "koi-trang", "doi-ray", "tre-phu-thuy", "vua-ao",
+                      "ung", "lon", "thu-chai", "tat", "vit-nguyen", "tui-vang"]),
     "trieu-hoi": dict(nguon="dot-3/to-q-trieu-hoi.png", ra="trieu-hoi", giu_lo=True, lo_nho=150,
                       o=["vong", "vong-sang", "cot-R", "cot-SR", "cot-SSR", "lung-the", "khung-R", "khung-SR", "khung-SSR",
                          "manh-R", "manh-SR", "manh-SSR", "sao", "sao-rong", "ve"]),
@@ -467,7 +474,8 @@ CANH = {"vuon": ("1-vuon.png", 0), "lo": ("2-lo.png", 82), "tiem": ("3-tiem.png"
         "ruong": ("6-ruong.png", 70), "tran-dam": ("7-san-tran-dam.png", "vua"),
         "tran-rung": ("8-san-tran-rung.png", "vua"), "tran-mo": ("9-san-tran-mo.png", "vua"),
         "tran-cang": ("10-san-tran-cang.png", "vua"), "tran-thu-do": ("11-san-tran-thu-do.png", "vua"),
-        "can-tin": ("12-cang-tin.png", "vua")}  # Đợt 8.1: tờ AK
+        "can-tin": ("12-cang-tin.png", "vua"),  # Đợt 8.1: tờ AK
+        "bo-ao": ("13-bo-ao.png", "vua")}  # Đợt 8.3: tờ AN
 
 
 def cat_canh(ten):

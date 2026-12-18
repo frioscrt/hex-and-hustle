@@ -4,7 +4,7 @@
 
 // Nguyên liệu câu cá (có ở 8.3): cá, cua ma, ủng rách. Món cần mấy thứ này hiện ổ khoá "cần câu cá" tới lúc đó.
 export const NL_CAU = ["ca", "cua", "ung"];
-export const CO_CAU = false; // 8.3 bật lên khi có câu cá
+export const CO_CAU = true; // 8.3: có câu cá (js/cau.js). Cá = mọi loại cá câu được, dùng cá rẻ trước
 
 // 12 món, công thức cố định (đủ đúng số mới ra món, không tính %). no = no bụng hồi khi ăn một phần món thường.
 export const MON = {

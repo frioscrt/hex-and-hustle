@@ -11,6 +11,7 @@ import banDo from "./canh/ban-do.js";
 import tran from "./canh/tran.js";
 import ruong from "./canh/ruong.js";
 import canTin from "./canh/can-tin.js";
+import boAo from "./canh/bo-ao.js";
 import { soChoNhan } from "./bang-viec.js";
 import { moTui, chonPhuThuy } from "./bang.js";
 import { nhipTiem } from "./the-gioi.js";
@@ -27,7 +28,7 @@ import { coTheLenSao } from "./th-cap.js";
 import { capPT, diemSk, datKhiLenCap } from "./phu-thuy-cap.js";
 import { moCanh, chiDiem, canhCan, nhipDanDat, khoiDanDat, moDau } from "./dan-dat.js";
 
-const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong, "can-tin": canTin };
+const CANH = { vuon, lo, tiem, "ban-do": banDo, tran, ruong, "can-tin": canTin, "bo-ao": boAo };
 const THU_TU = ["vuon", "lo", "tiem", "can-tin", "ban-do", "tran"];
 
 const $ = (s) => document.querySelector(s);
@@ -165,6 +166,8 @@ man.addEventListener("pointerdown", (ev) => {
     if (v.no && !no.dang) { no.tu = bay; no.den = bay + 3000; phat("no"); } else phat("bam");
   }
 });
+// thả tay (câu cá: thả để quăng, thả khi dây căng). Nghe cả cửa sổ để kéo tay ra ngoài khung vẫn tính là thả.
+for (const ten of ["pointerup", "pointercancel"]) addEventListener(ten, () => { if (canh?.tha) canh.tha(CTX); });
 man.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse" || !canh) return;
   const [x, y] = diemTai(ev);

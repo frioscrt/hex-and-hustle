@@ -7,6 +7,9 @@ import * as TG from "./the-gioi.js";
 import { PHU_THUY } from "./phu-thuy.js";
 import { phat } from "./am-thanh.js";
 import { soSk } from "./phu-thuy-cap.js";
+import * as CAUL from "./cau.js";
+import { CA, THU_TU_CA, CAU } from "./cau-du-lieu.js";
+import { moSoCau } from "./bang-cau.js";
 
 const $ = (s) => document.querySelector(s);
 const nha = () => van().nha;
@@ -79,6 +82,10 @@ export function moLaiBuon(capNhat, khiMua) {
         el("span", "ten", chu("cay." + id), el("br"), el("small", "", chu("lb.con").replace("{so}", so) + " · " + chu("hat.goi") + " ×" + TG.soHat(id))),
         nut([chu("nut.mua") + " ", xu(gia)], () => { if (TG.muaHat(id)) { ve(); capNhat(); khiMua?.(); } }, "nho" + (so > 0 && n.xu >= gia ? "" : " tat"))));
     }
+    // Đợt 8.3: mồi câu, bán không giới hạn
+    ds.append(el("div", "dong", img("hinh/viec-lam/moi-cau.png"),
+      el("span", "ten", chu("lb.moi"), el("br"), el("small", "", chu("lb.moi-mo") + " · " + chu("cau.moi") + " ×" + CAUL.soMoi())),
+      nut([chu("nut.mua") + " ", xu(CAU.giaMoi)], () => { if (CAUL.muaMoi()) { phat("mua"); ve(); capNhat(); } }, "nho" + (n.xu >= CAU.giaMoi ? "" : " tat"))));
     than.replaceChildren(el("p", "goi-y", chu("lb.goi")), ds, el("p", "goi-y nho", chu("lb.mai")));
   };
   moBang(chu("bang.lai-buon"), []);
@@ -125,6 +132,12 @@ export function moTui(capNhat) {
     const mon = Object.entries(k.mon || {}).flatMap(([m, o]) => [[m, true, o.n], [m, false, o.t]]).filter((x) => x[2]);
     if (mon.length) khoi.push(el("h3", "", chu("tui.mon")), el("div", "danh-sach", ...mon.map(([m, ngon, so]) =>
       el("div", "dong", img(`hinh/bep/${m}.png`), el("span", "ten", chu("mon." + m) + (ngon ? " ★" : ""), el("br"), el("small", "", chu("tui.mon-mo"))), el("b", "", "×" + so)))));
+    // Đợt 8.3: đồ câu được (cá nấu ăn ở Căng tin hoặc bán; đồ linh tinh bán ve chai)
+    const cau = THU_TU_CA.filter((id) => k.cau?.[id]);
+    if (cau.length || van().nha.cau?.lan) khoi.push(el("h3", "", chu("tui.cau")), el("div", "danh-sach", ...cau.map((id) =>
+      el("div", "dong", img(`hinh/cau-ca/${id}.png`), el("span", "ten", chu("cau.ten." + id), el("br"), el("small", "", chu(CA[id].nau ? "tui.cau-nau" : "tui.cau-mo"))), el("b", "", "×" + k.cau[id]),
+        nut([chu("nut.ban") + " ", xu(CA[id].gia)], () => { CAUL.ban(id); ve(); capNhat(); }, "nho")))),
+      nut(chu("tui.so-cau"), () => moSoCau(), "nho"));
     if (k.moi) khoi.push(el("h3", "", chu("tui.khac")), el("div", "danh-sach", el("div", "dong", img("hinh/viec-lam/moi-cau.png"), el("span", "ten", chu("tui.moi"), el("br"), el("small", "", chu("tui.moi-mo"))), el("b", "", "×" + k.moi))));
     khoi.push(el("p", "goi-y", chu("goi.cho")));
     than.replaceChildren(...khoi);

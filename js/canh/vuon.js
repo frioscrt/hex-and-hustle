@@ -118,6 +118,6 @@ export default {
     { khoa: "vat.loi-ruong", x: 445, y: 215, w: 100, h: 120, toi: "ruong" }, // khe giữa chòi và hàng rào: lối ra ruộng sau chòi
     ...LUONG.map(([x, y, w, h], i) => ({ khoa: "vat.o-dat", x: x - 6, y: y - 40, w: w + 12, h: h + 46, luong: i, lam: true })),
     { khoa: "vat.bu-nhin", x: 1085, y: 270, w: 165, h: 240, noi: "noi.bu-nhin" },
-    { khoa: "vat.dam", x: 1200, y: 545, w: 336, h: 150, noi: "noi.dam" },
+    { khoa: "vat.dam", x: 1200, y: 545, w: 336, h: 150, toi: "bo-ao" }, // Đợt 8.3: ra bờ ao câu cá
   ],
 };
