@@ -4,6 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 19/12 19h28 · **ĐỢT 10: GHÉP THUỐC DỊ (chế thuốc kiểu giả kim).** Clair thấy chế thuốc nhạt, muốn như game Alchemy trên Google Play (`com.ilyin.alchemy`: ghép 2 thứ ra thứ mới) nhưng là thuốc dị. **Clair chốt: thay hẳn cách chế cũ** (bỏ trộn %, giữ khuấy, nổ lò, độ bền). Đã bác: thêm Bàn Thí Nghiệm riêng song song với nồi cũ. Kế hoạch, cây ghép nháp 50 thứ (36 thuốc mới, giữ id 13 thuốc cũ), luật, 2 phiên 10.1/10.2 và prompt 3 tờ icon AQ, AR, AS ở `thiet-ke/gia-kim.md`. **Chờ Clair duyệt tên + cặp ghép + câu tả nháp**, rồi gửi tờ AQ–AS (10.1 làm được trước bằng lọ tạm). Làm sau khi PR #49 gộp (cùng sửa `chu.js`, Sổ, số ván).
 - [ ] 18/12 · ✅ **Đã làm (PR nháp, ván v23), chờ Clair duyệt số nháp.** **VIỆC HÔM NAY + SỔ SƯU TẦM** (cách E Đợt 6 / B Đợt 8 chill). Nút **Sổ** trên thanh (hiện sau chuỗi dẫn dắt), 5 trang: Hôm nay · Thuốc · Món · Thuộc hạ · Cá. Số nháp ở `js/ngay-du-lieu.js`. **Clair chốt 18/12 23h06: chuỗi cộng dồn, bỏ ngày không mất** (`NGAY.lienNhau = false`, đúng như đã làm). Chưa làm: câu mô tả hài cho từng ô sổ (70 câu x 2 thứ tiếng, chờ Clair muốn mới viết).
 - [ ] 18/12 · **Bớt cảnh chiêu cuối (Clair chốt 18/12: "Chỉ lần đầu mỗi con").** Mỗi thuộc hạ chỉ có cắt cảnh đầy đủ (tối màn, dải chéo, câu thoại, dừng trận 1 giây) lần đầu tung trong trận; lần sau chỉ tên chiêu nhỏ nổi trên đầu con đó, trận không dừng. PR nháp, chờ Clair gộp.
 - [ ] 17/12 21h · **Mã quà Đá để quay thuộc hạ** (nhánh `claude/project-thread-o224id`, PR nháp gộp luôn PR #40 sao lưu + mã quà và đã nối với main). **Ván lên v20**: bước 19→20 thêm `maQua`, `saoLuuLuc` (PR #40 cũ dùng v19, trùng với bếp 8.2 nên đánh số lại). Thêm 1 mã Đá trong `MA` của `js/ma-qua.js` (chỉ lưu băm; mã thật Clair giữ): **Clair chốt 17/12 20h51: một mã, 18000 Đá**, không hạn, mỗi ván một lần. Gộp PR này thì đóng PR #40.
@@ -236,6 +237,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đã bác
 
+- 19/12 · Chế thuốc kiểu giả kim bằng Bàn Thí Nghiệm riêng, giữ nồi trộn % để chế hàng · Clair chọn thay hẳn cách chế cũ bằng ghép đôi (một hệ, đỡ rối).
 - 17/12 · Làm trận đánh xịn hơn bằng cách đổi sang đánh theo lượt 5 đấu 5 (B), hoặc thêm kéo quân đổi chỗ + phù thủy bắn tay (C) · Clair chọn A (giữ thủ thành, thêm chiêu cuối bấm tay): B phải làm lại trận, tháp, thành bạn, cân lại 6 vùng; C khó bấm chuẩn trên điện thoại.
 
 - 13/12 · Mua đất kiểu nhiều mảnh trên cùng nền Vườn, hoặc bỏ mua đất thay bằng nâng cấp luống · Clair chọn thêm cảnh Ruộng sau chòi.
