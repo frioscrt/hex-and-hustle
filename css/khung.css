@@ -1,0 +1,97 @@
+/* Khung giao diện bằng hình thật (tờ AU, Clair gửi 19/12/2026; cắt bằng thiet-ke/cat/cat-khung.py ra hinh/khung/).
+   Đè lên khung tự tô trong game.css: nạp SAU game.css. Mọi khung dùng border-image cắt 9 mảnh (góc giữ nguyên, cạnh kéo dãn). */
+:root { --k: url(../hinh/khung/); }
+
+/* ---------- nút ---------- */
+.nut, .nav button, .the.so {
+  background: none; box-shadow: none; border-radius: 0;
+  border: 9px solid transparent; border-image: url(../hinh/khung/nut.png) 26 fill / 9px stretch;
+  text-shadow: 0 1px 0 #1c1426, 0 0 3px #1c1426;
+}
+.nut:active, .nav button:active { transform: translateY(2px); box-shadow: none; border-image-source: url(../hinh/khung/nut-an.png); }
+.nut.chinh, .nav button.dang { background: none; color: #2b1608; text-shadow: 0 1px 0 rgba(255,240,190,.6); border-image-source: url(../hinh/khung/nut-chinh.png); }
+.nut.tat, .nut:disabled { opacity: 1; filter: saturate(.6); color: #c8bcd4; border-image-source: url(../hinh/khung/nut-tat.png); }
+.nut.lua { background: none; filter: hue-rotate(-10deg) saturate(1.4); }
+.the.so, .hud > .the { border-image-source: url(../hinh/khung/nut-an.png); }
+.hud > .the { background: none; box-shadow: none; border: 9px solid transparent; border-image: url(../hinh/khung/nut-an.png) 26 fill / 9px stretch; }
+
+/* nút trên hai cột bên (điện thoại ngang) + thanh dưới: ô gỗ vuông */
+.nav button { border-width: 10px; border-image: url(../hinh/khung/o-ben.png) 30 fill / 10px stretch; }
+.nav button.dang { border-image-source: url(../hinh/khung/o-ben-chon.png); color: var(--vang); text-shadow: 0 1px 0 #1c1426, 0 0 3px #1c1426; }
+.nav button:active { border-image-source: url(../hinh/khung/o-ben-chon.png); }
+
+/* cột hai bên: thanh gỗ dọc làm nền (chỉ điện thoại ngang, lúc thanh thành cột) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hud, .nav { border: 10px solid transparent; border-image: url(../hinh/khung/thanh-ben.png) 22 fill / 10px stretch; }
+  .hud { padding: 0; width: 80px; border-width: 8px 7px; border-image-width: 8px 7px; }
+  .nav { padding: 0; border-width: 8px 7px; border-image-width: 8px 7px; }
+  .hang-hud { gap: 3px; }
+  .hang-hud > * { padding: 0 1px; border-width: 6px; border-image-width: 6px; min-height: 30px; font-size: 13px; }
+  .nav button { border-width: 8px; border-image-width: 8px; }
+  #nut-th { min-height: 40px; }
+  .hang-hud > .the.so { white-space: nowrap; gap: 2px; min-height: 30px; }
+  .hang-hud { gap: 2px; }
+}
+
+/* chấm số đỏ (khách chờ, điểm chưa dùng): con dấu sáp */
+.nav button[data-khach]:not([data-khach=""])::after, .pt-tab .cham {
+  background: url(../hinh/khung/dau-do.png) center / contain no-repeat; border: 0; border-radius: 0; text-shadow: 0 1px 0 #1c1426;
+}
+
+/* ---------- bảng bật lên: khung gỗ + da tím ---------- */
+.hop > .the.to {
+  position: relative; background: none; box-shadow: none; border: 0; border-radius: 0; isolation: isolate;
+  padding: 26px 30px 26px 34px;
+}
+.hop > .the.to::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-style: solid; border-color: transparent;
+  border-width: 32px 26px 32px 46px;
+  border-image: url(../hinh/khung/bang.png) 92 68 88 132 fill / 32px 26px 32px 46px stretch;
+  filter: drop-shadow(0 6px 0 rgba(10,6,16,.6));
+}
+/* bảng chính: khung đứng yên, chỉ phần thân cuộn */
+#bang > .bang { overflow: hidden; display: flex; flex-direction: column; }
+#bang-than { overflow: auto; flex: 1; min-height: 0; padding: 0 4px 4px 0; overscroll-behavior: contain; }
+#bang-than::-webkit-scrollbar { width: 8px; }
+#bang-than::-webkit-scrollbar-thumb { background: #8a5a2a; border: 2px solid #1c1426; border-radius: 4px; }
+.bang-dau { position: static; background: none; margin: -14px 0 2px; padding: 0; }
+#bang-dong { margin-top: 4px; }
+.doi-dinh { top: 0; background: #3a2244; }
+
+/* tiêu đề trên dải lụa */
+#bang-tieu-de, #chon-pt-tieu-de {
+  display: inline-block; min-width: 200px; text-align: center; padding: 3px 46px 15px; margin-left: -8px; font-size: 19px; line-height: 1.2;
+  background: url(../hinh/khung/dai-tieu-de.png) center / 100% 100% no-repeat;
+  color: #ffe9a8; font-weight: 600; text-shadow: 0 2px 0 #1c1426, 0 0 4px #1c1426;
+}
+/* nút đóng: hình nút X gỗ */
+#bang-dong { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-image: none; font-size: 0; color: transparent; text-shadow: none;
+  background: url(../hinh/khung/nut-dong.png) center / contain no-repeat; }
+#bang-dong:active { transform: translateY(2px); filter: brightness(.85); }
+/* nút i trên thẻ thuộc hạ */
+.nut-i { background: url(../hinh/khung/nut-i.png) center / contain no-repeat; border: 0; color: transparent; font-size: 0; width: 28px; height: 28px; }
+
+/* gạch chia dưới tiêu đề mục */
+.bang h3 { padding-bottom: 10px; background: url(../hinh/khung/gach.png) left bottom / auto 9px no-repeat; }
+
+/* ---------- tab: thẻ đánh dấu sách ---------- */
+.pt-tab .nut { border-width: 12px 10px 4px; border-image: url(../hinh/khung/tab.png) 34 28 10 28 fill / 12px 10px 4px stretch; min-height: 38px; }
+.pt-tab { margin: 2px 0 4px; }
+.pt-tab .nut.chinh { color: #fff4d8; text-shadow: 0 1px 0 #1c1426, 0 0 3px #1c1426; border-image-source: url(../hinh/khung/tab-chon.png); }
+
+/* ---------- thẻ thuộc hạ: khung theo bậc ---------- */
+.th-o, .th-the { background: none; box-shadow: none; border-radius: 0; border: 12px solid transparent;
+  border-image: url(../hinh/khung/the-san.png) 46 40 46 40 fill / 12px stretch; }
+.th-o.bac-R, .th-the.bac-R { border-image-source: url(../hinh/khung/the-r.png); }
+.th-o.bac-SR, .th-the.bac-SR { border-image-source: url(../hinh/khung/the-sr.png); }
+.th-o.bac-SSR, .th-the.bac-SSR { background: none; border-image-source: url(../hinh/khung/the-ssr.png); border-width: 14px; border-image-width: 14px; }
+.th-luoi.gon .th-o { padding: 6px 2px 2px; }
+.th-luoi.gon .th-o.dang { background: none; outline: 0; filter: drop-shadow(0 0 5px rgba(242,201,76,.95)); }
+.th-luoi.gon .th-o.dang::after { content: ""; position: absolute; inset: -4px; border: 3px solid var(--vang); border-radius: 10px; pointer-events: none; }
+.th-o i.bac { top: 2px; left: 8px; }
+.gia-o { top: 0; right: 24px; }
+.nut-i { top: -8px; right: -8px; }
+.khung-mat.doi-mat.trong { border-color: rgba(242,201,76,.45); }
+.th-xem { background: rgba(28,20,38,.45); border: 0; border-radius: 6px; }
+@media (max-height: 430px) { .hop > .the.to { padding: 22px 24px 20px 30px; } }

@@ -9,7 +9,7 @@ import * as B from "./bep.js";
 import { MON, THU_TU_MON, CHAO, PHAN, LAT, NGON, NL_CAU, CO_CAU } from "./bep-du-lieu.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
-const lenDau = () => { const b = document.querySelector("#bang .bang"); if (b) b.scrollTop = 0; };
+const lenDau = () => { for (const s of ["#bang-than", "#bang .bang"]) { const b = document.querySelector(s); if (b) b.scrollTop = 0; } };
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
 export const anhMon = (m) => `hinh/bep/${m}.png`;
 // nguyên liệu câu cá (8.3): hình đại diện từ tờ AO

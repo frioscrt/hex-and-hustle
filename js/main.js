@@ -176,6 +176,7 @@ for (const ten of ["pointerup", "pointercancel"]) addEventListener(ten, () => { 
 man.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse" || !canh) return;
   const [x, y] = diemTai(ev);
+  canh.re?.(x, y);
   man.style.cursor = vatTai(x, y) ? "pointer" : "default";
 });
 
@@ -210,8 +211,8 @@ function sangCanh(id, ngay = false) {
   if (ngay) return taiTruoc(...canTai(id)).then(doi);
   dangChuyen = true;
   mo.classList.add("toi");
-  // tải lâu quá 4 giây hay hỏng thì vẫn sang cảnh, hình nào tới sau thì hiện sau (trước đây kẹt màn tối, không bấm được)
-  const tai = Promise.race([taiTruoc(...canTai(id)).catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]);
+  // tải lâu quá 2 giây hay hỏng thì vẫn sang cảnh, hình nào tới sau thì hiện sau (trước đây kẹt màn tối, không bấm được)
+  const tai = Promise.race([taiTruoc(...canTai(id)).catch(() => {}), new Promise((ok) => setTimeout(ok, 2000))]);
   Promise.all([tai, new Promise((ok) => setTimeout(ok, 220))]).then(doi).catch(() => {}).finally(() => {
     mo.classList.remove("toi"); dangChuyen = false;
   });

@@ -78,7 +78,7 @@ await p.evaluate(() => window.__hh.sang("vuon")); await p.waitForTimeout(500);
 await p.evaluate(() => document.querySelector("#nut-th").click()); await p.waitForTimeout(400);
 await p.evaluate(() => [...document.querySelectorAll(".pt-tab button")][1].click()); await p.waitForTimeout(300);
 const xemHS = async (ten) => {
-  await p.evaluate((ten) => [...document.querySelectorAll(".th-o")].find((x) => x.textContent.includes(ten)).click(), ten); await p.waitForTimeout(300);
+  await p.evaluate((ten) => [...document.querySelectorAll(".th-o")].find((x) => x.textContent.includes(ten)).querySelector(".nut-i").click(), ten); await p.waitForTimeout(300);
   const r = await p.evaluate(() => [...document.querySelectorAll(".hs-mau")].map((x) => ({ khoa: x.classList.contains("khoa"), chu: x.textContent })));
   await p.evaluate(() => document.querySelector("#bang-than .nut.nho").click()); await p.waitForTimeout(200);
   return r;
@@ -87,7 +87,7 @@ const hsDoi = await xemHS("Dơi Nợ"), hsKy = await xemHS("Kỳ Lân");
 ok("Dơi Nợ 3 sao: mở 2 mẩu, khoá 1", hsDoi.length === 3 && hsDoi.filter((x) => !x.khoa).length === 2 && hsDoi[2].khoa);
 ok("Kỳ Lân 1 sao: mở 1 mẩu, mẩu khoá ghi cần 3 sao", hsKy.filter((x) => !x.khoa).length === 1 && hsKy[1].chu.includes("3 sao"));
 if (ANH) {
-  await p.evaluate(() => [...document.querySelectorAll(".th-o")].find((x) => x.textContent.includes("Dơi Nợ")).click()); await p.waitForTimeout(300);
+  await p.evaluate(() => [...document.querySelectorAll(".th-o")].find((x) => x.textContent.includes("Dơi Nợ")).querySelector(".nut-i").click()); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector(".hs-ds")?.scrollIntoView()); await p.waitForTimeout(200);
   await p.screenshot({ path: ANH + "/ho-so.png" });
 }
