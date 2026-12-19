@@ -20,6 +20,7 @@ import { tranNoiLoan, depLoan, dangNoiLoan } from "../noi-loan.js";
 import { moThoai, moKetTruyen } from "../truyen.js";
 import { tranBan, thangBan, thanhDanh, maKetQua } from "../thanh-ban.js";
 import * as NT from "../noi-tran.js";
+import { khiaTran } from "../nhan-vat-phu.js";
 import { taiPhuThuy } from "../phu-thuy.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
 import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
@@ -157,6 +158,7 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   cur = { vung, i, doi, vang: vangDoi(), s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; daCatCanh = new Set(); tenNho = []; chTruoc = {}; baoCH = null;
   NT.moiTran();
+  khiaTran(); // 9.2: Cô Ngải chen câu khịa (cứ 4 trận một lần)
 }
 export const tranDang = () => cur;
 // tên trận: Tháp Vô Tận ghi số tầng

@@ -1,4 +1,5 @@
 // Luật Đợt 1: vườn lớn theo phút thật, lò chế theo độ lệch, khách tới tiệm. Mọi thay đổi ván đi qua sua() của luu.js.
+import { demBan } from "./nhan-vat-phu.js";
 import { van, sua } from "./luu.js";
 import { CAY, THUOC, THU_TU_THUOC, BUN, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
 import { GOC, GHEP, KET_QUA, NO, THU_TU_TIM, GIA_KIM, KHACH_DI, khoaCap, gocCheLai } from "./gia-kim-du-lieu.js";
@@ -307,7 +308,7 @@ export function giao(khachId, lua = false) {
   const bit = lua && Math.random() < LUAT.bitLua;
   sua((v) => {
     const kho = v.nha.kho;
-    if (lua) kho.bun--; else kho.thuoc[k.muon]--;
+    if (lua) kho.bun--; else { kho.thuoc[k.muon]--; demBan(v.nha); } // 9.2: Cô Ngải đếm lần bán
     v.nha.khach = v.nha.khach.filter((x) => x.id !== khachId);
     if (!bit) v.nha.xu += gia + bo;
     v.nha.sao = Math.min(5, Math.max(1, +(v.nha.sao + (bit ? -0.5 : lua ? 0 : 0.1)).toFixed(1)));

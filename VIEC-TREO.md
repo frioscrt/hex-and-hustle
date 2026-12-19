@@ -4,7 +4,12 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
-- [ ] 19/12 20h · **ĐỢT 9 PHIÊN 2: DÀN NHÂN VẬT PHỤ (chưa làm, chờ Clair).** Cô Ngải, Thanh tra Biên Lai, Mẹ phù thủy (quả cầu), Trưởng công đoàn. Kế hoạch nháp, luật cần chọn (nhân vật phụ có làm mất đồ thật không) và prompt tờ AT (4 chân dung × 3 nét mặt + 6 đồ) ở `thiet-ke/nhan-vat-phu.md`. Xây trên 9.1 (PR #49): nhánh 9.2 gộp luôn nhánh 9.1. Cần tăng ván. **Clair chốt 19/12 20h29: nhân vật phụ không làm mất gì** (thuế nộp tuỳ ý lấy dấu biên lai, từ chối công đoàn chỉ không có thưởng). Còn chờ tờ AT.
+- [ ] 19/12 20h · ✅ **Đã làm (PR nháp, ván v25, gộp luôn 9.1), chờ Clair duyệt thoại + số nháp.** **ĐỢT 9 PHIÊN 2: DÀN NHÂN VẬT PHỤ.** **Clair chốt 19/12 20h29: không ai làm mất đồ thật.** Tờ AT (đạt) ở `thiet-ke/tham-khao/dot-9/`, cắt ra `hinh/nhan-vat-phu/` (12 nét mặt + 6 đồ + 4 thẻ tên chưa dùng). Kế hoạch gốc `thiet-ke/nhan-vat-phu.md`. Code `js/nhan-vat-phu.js` (số nháp ở đầu file: ME, THUE, NGAI, CD), chữ `js/chu-nvp.js`.
+  - Mẹ: nút quả cầu reo trên thanh, mỗi ngày một lần; hỏi han theo tiến độ thật; quà xen kẽ 2 phần món / 2 hạt hiếm, đưa ngay lúc bắt máy; chọn "Con ăn rồi"/"Chưa ạ" chỉ đổi câu.
+  - Thanh tra: ghé Tiệm sau mỗi vùng mới chiếm + 2 ngày một lần; thuế 10% xu (tối đa 200, dưới 10 thì miễn); nộp được dấu, 5 dấu = 300 Đá; từ chối không mất gì.
+  - Cô Ngải: cứ 8 lần bán cho khách thì sang Tiệm thách một lọ thuốc dị đã tìm (chưa có thì thuốc thường), 10 phút, nút đếm giờ trên thanh; bán cho cô ấy giá x2; hết giờ thì cười, không mất gì. Khịa trong trận: dải nhỏ trên sân cứ 4 trận một lần, chiếm từ vùng 3 thì giọng nể.
+  - Công đoàn: cứ 6 chuyến đi làm đã nhận thì có yêu sách ở Căng tin, xoay vòng tăng lương 80 xu / liên hoan 1 món / nghỉ 15 phút. Đồng ý: chuyến gửi trong 1 giờ sau mang về +10%. Từ chối: không mất gì.
+  - Kiểm: `thiet-ke/kiem/nhan-vat-phu.mjs` (39 đạt + 1 ca cố ý sai trượt), các phép kiểm cũ vẫn đạt. Chưa thử trên iPhone thật.
 - [ ] 18/12 · ✅ **Đã làm (PR nháp, không đổi ván), chờ Clair duyệt thoại nháp. Gộp vào nhánh 9.2 (19/12), gộp PR 9.2 là có cả 9.1.** **ĐỢT 9 PHIÊN 1: THUỘC HẠ BIẾT NÓI** (Clair chọn "Ok, làm 9.1 trước"). Không cần hình mới. Toàn bộ thoại ở `js/chu-thoai.js` (29 thuộc hạ, 2 thứ tiếng), số nháp ở `js/noi-tran.js` (`NOI`).
   - Trong trận: bóng chữ nhỏ trên đầu lúc thả (cứ 2 lần thả nói 1 lần) và lúc ngã; mỗi lúc 1 bóng, cách nhau ≥ 6 giây, hiện 2,4 giây, trận không dừng, đang cắt cảnh chiêu cuối thì im.
   - 14 cặp đôi cãi nhau 2 câu (một cặp mỗi trận, sau 4 giây đánh).

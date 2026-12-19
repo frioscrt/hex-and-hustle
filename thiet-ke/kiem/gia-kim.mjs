@@ -21,7 +21,7 @@ await p.reload(); await p.waitForTimeout(1500);
 const kq = await p.evaluate(async () => {
   const out = [], ok = (ten, dk) => out.push((dk ? "DAT  " : "TRUOT") + " " + ten);
   const v = () => window.__hh.van(), TG = await import("/js/the-gioi.js"), D = await import("/js/du-lieu.js"), VN = await import("/js/viec-ngay.js");
-  ok("nâng lên v24, có giaKim", v().phienBan === 24 && v().nha.giaKim?.goiY === 0);
+  ok("nâng lên v24 trở lên, có giaKim", v().phienBan >= 24 && v().nha.giaKim?.goiY === 0);
   ok("ván cũ: Thuốc Cảm + Độc đã tìm, Bùn đang có nên cũng tính", TG.daTim("cam") && TG.daTim("doc") && TG.daTim("bun") && TG.soDaTim() === 3);
   ok("mốc sổ thuốc: đã nhận đủ 3 mốc cũ → coi như nhận mốc 10", v().nha.so.moc.thuoc === 1 && VN.mocKe("thuoc").so === 20);
   ok("50 thứ trong sổ, 36 thuốc mới có giá", VN.DS_SO.thuoc.length === 50 && D.THU_TU_MOI_THUOC.length === 49 && D.THU_TU_MOI_THUOC.every((id) => D.THUOC[id].gia > 0));

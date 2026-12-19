@@ -2,6 +2,7 @@
 // Ván: nha.diLam = { no: { <loại>: { v, luc, khoai? } } (no bụng lúc luc; chưa có = đầy), chuyen: [{ id, viec, ds, tu, phut }], so (số chuyến đã gửi) }
 //      nha.kho.moi = số mồi câu (dùng ở 8.3).
 // Tính theo giờ thật như cây: đóng game vẫn chạy. Chuyến hết giờ thì "đã về", chờ bấm nhận (thưởng bốc thăm lúc nhận, theo hạt giống của chuyến).
+import { demChuyen, dangNghi, dangVui, CD } from "./nhan-vat-phu.js";
 import { van, sua } from "./luu.js";
 import { QUAN } from "./tran-du-lieu.js";
 import { daCo, saoTH, capTH } from "./trieu-hoi.js";
@@ -48,6 +49,7 @@ export function guiDi(viec, ds, k) {
   if (!VIEC[viec] || !moViec(viec)) return "khoa";
   if (!ds.length || ds.length > MOI_CHUYEN) return "so";
   if (dl().chuyen.length >= SO_CHUYEN) return "day";
+  if (dangNghi()) return "nghi"; // 9.2: cả đội nghỉ theo yêu sách công đoàn
   for (const id of ds) { const ly = lyDoKhongDi(id, k); if (ly) return ly; }
   const tg = THOI_GIAN[k], bay = Date.now();
   sua((v) => {
@@ -56,6 +58,7 @@ export function guiDi(viec, ds, k) {
     // 8.2: đứa vừa ăn trúng món khoái mang cờ theo chuyến (thưởng thêm lúc nhận), cờ dùng một lần
     const khoai = ds.filter((id) => d.no[id]?.khoai);
     if (khoai.length) c.khoai = khoai;
+    if (dangVui(bay)) c.cd = true; // 9.2: công đoàn đang vui, chuyến này mang về thêm CD.them
     d.so++;
     d.chuyen.push(c);
     // trừ no bụng ngay; đang đi thì không hồi (luc = lúc về)
@@ -74,7 +77,7 @@ export function nhan(idChuyen) {
   const lam = (e) => Math.floor(e) + (r() < e - Math.floor(e) ? 1 : 0);
   const kq = { viec: c.viec, ds: c.ds, phut: c.phut, khoai: c.khoai || [], xu: 0, da: 0, moi: 0, nl: {}, manh: {}, daManh: 0, cau: [] };
   for (const id of c.ds) {
-    const m = tg.he * heSoTH(c.viec, id) * (c.khoai?.includes(id) ? 1 + KHOAI.thuong : 1);
+    const m = tg.he * heSoTH(c.viec, id) * (c.khoai?.includes(id) ? 1 + KHOAI.thuong : 1) * (c.cd ? 1 + CD.them : 1);
     kq.xu += lam((v.xu || 0) * m);
     kq.da += lam((v.da || 0) * m);
     kq.moi += lam((v.moi || 0) * m);
@@ -95,6 +98,7 @@ export function nhan(idChuyen) {
     for (const [cay, x] of Object.entries(kq.nl)) { const o = (n.kho.nl[cay] ??= { t: 0, q: 0 }); o.t += x.t; o.q += x.q; }
     for (const [id, so] of Object.entries(kq.manh)) if (n.th[id]) n.th[id].manh = (n.th[id].manh || 0) + so;
     n.diLam.chuyen = n.diLam.chuyen.filter((x) => x.id !== idChuyen);
+    demChuyen(n); // 9.2: trưởng công đoàn đếm chuyến
   });
   return kq;
 }

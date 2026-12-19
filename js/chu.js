@@ -1,4 +1,5 @@
 import { THOAI } from "./chu-thoai.js";
+import { CHU_NVP } from "./chu-nvp.js";
 // Chữ trong game, hai thứ tiếng. Thêm chữ mới thì thêm cả hai bên.
 const CHU = {
   vi: {
@@ -1247,6 +1248,9 @@ Object.assign(CHU.en, {
 // Đợt 9 phiên 1: thoại hài thuộc hạ (nháp), soạn riêng ở chu-thoai.js cho dễ đọc
 Object.assign(CHU.vi, THOAI.vi);
 Object.assign(CHU.en, THOAI.en);
+// Đợt 9 phiên 2: dàn nhân vật phụ (nháp), soạn riêng ở chu-nvp.js
+Object.assign(CHU.vi, CHU_NVP.vi);
+Object.assign(CHU.en, CHU_NVP.en);
 
 let ngonNgu = "vi";
 export const datNgonNgu = (n) => { ngonNgu = CHU[n] ? n : "vi"; document.documentElement.lang = ngonNgu; };
