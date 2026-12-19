@@ -49,8 +49,8 @@ ok("bấm ô đội trên đầu: rút ra", !(await doi()).startsWith("doi-no"))
 await theCua("Ếch Sương"); await p.waitForTimeout(200);
 ok("thẻ chưa có: không vào đội", !(await doi()).includes("ech-suong"));
 // cuộn xuống: ô đội vẫn thấy
-await p.evaluate(() => { const e = document.querySelector(".hop .bang"); e.scrollTop = 600; }); await p.waitForTimeout(200);
-const dinh = await p.evaluate(() => { const r = document.querySelector(".doi-dinh").getBoundingClientRect(), k = document.querySelector(".hop .bang").getBoundingClientRect(); return r.top >= k.top - 1 && r.bottom < k.top + 160; });
+await p.evaluate(() => { const e = document.querySelector("#bang-than"); e.scrollTop = 600; }); await p.waitForTimeout(200);
+const dinh = await p.evaluate(() => { const r = document.querySelector(".doi-dinh").getBoundingClientRect(), k = document.querySelector("#bang-than").getBoundingClientRect(); return r.top >= k.top - 1 && r.bottom < k.top + 160; });
 ok("cuộn xuống vẫn thấy 5 ô đội", dinh);
 if (ANH) await p.screenshot({ path: ANH + "/doi-2.png" });
 // nút i mở chi tiết, không đổi đội
