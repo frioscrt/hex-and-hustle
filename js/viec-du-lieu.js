@@ -24,11 +24,12 @@ export const THEO_SAO = 0.1, THEO_CAP = 0.02;
 // nhân hệ số thời gian; phần lẻ thì bốc thăm. nl = nguyên liệu (tu = chọn từ mấy loại, quy = tỉ lệ ra bản Quý),
 // da = Đá Linh Hồn, manh = mảnh sao của chính con đi làm (3 quân có sẵn lên sao bằng Đá nên được Đá: manhDa mỗi mảnh), moi = mồi câu (dùng ở 8.3).
 // hop = loại thuộc hạ hoặc hệ hợp việc (+30%).
+// Lục lọi (19/12, nháp): tu có hạt hiếm lặp 2 lần nên 2/3 số nguyên liệu nhặt về là sen/ớt/gai (trước 1/2); nl 0.6 → 0.8.
 export const VIEC = {
   "trong-vuon": { mo: null, xu: 3, nl: 0.5, tu: ["nam", "co", "rong"], quy: 0.05, vuon: 0.2, hop: { he: ["moc"], loai: ["bu"] } },
   "ban-dao": { mo: null, xu: 9, hop: { loai: ["doi-no", "buon-ran", "rong-cam-do", "ba-dong"] } },
   "don-dep": { mo: "vung-1", xu: 4, moi: 0.35, hop: { loai: ["ma-choi", "goi-om", "am-tra"] } },
-  "luc-loi": { mo: "vung-2", xu: 2, nl: 0.6, tu: ["nam", "co", "rong", "gai", "ot", "sen"], quy: 0.25, moi: 0.15, hop: { he: ["toi"], loai: ["nam-lun"] } },
+  "luc-loi": { mo: "vung-2", xu: 2, nl: 0.8, tu: ["sen", "ot", "gai", "sen", "ot", "gai", "nam", "co", "rong"], quy: 0.25, moi: 0.15, hop: { he: ["toi"], loai: ["nam-lun"] } },
   "dua-thu": { mo: "vung-3", xu: 5, da: 0.3, manh: 0.12, hop: { loai: ["qua", "thien-su", "sau-but", "nhay"] } },
   "ca-mo": { mo: "vung-4", xu: 4, da: 0.7, hop: { he: ["lua"], loai: ["khong-dau", "bia-mo", "re-co-thu"] } },
 };

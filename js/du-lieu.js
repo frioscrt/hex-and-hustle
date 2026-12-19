@@ -89,6 +89,7 @@ export const LUAT = {
   // Ruộng sau chòi (số nháp, chờ Clair duyệt): luống thứ k mua (k = số luống đã mua, từ 0) giá giaDau + them × k
   dat: { so: 16, giaDau: 60, them: 30 },
   // Lái buôn hạt (Clair chốt 14/12): 3 hạt hiếm chỉ mua được ở lái buôn, mỗi ngày bày cả 3 loại, mỗi loại số gói theo hạt giống ngày.
-  // Giá gói = giá hạt trong CAY. Số gói/ngày là số nháp.
-  laiBuon: { hiem: ["gai", "ot", "sen"], goi: [2, 4] },
+  // Giá gói = giá hạt trong CAY. Số gói/ngày là số nháp (19/12: Clair thấy khó kiếm, nâng từ 2–4 lên 5–8 mỗi loại).
+  // lo: đổi số này thì hàng hôm nay bày lại ngay theo số mới (không cần đợi qua ngày).
+  laiBuon: { hiem: ["gai", "ot", "sen"], goi: [5, 8], lo: 2 },
 };
