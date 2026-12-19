@@ -373,6 +373,10 @@ export function veUI() {
     const cho = TG.goiYMienPhiSau();
     cot.append(nut([img("hinh/do/qua-bu-nhin/qua.png", "gk-qua"), " " + (cho > 0 ? chu("gk.nut-goi-y-xu").replace("{xu}", GIA_KIM.goiYGia) : chu("gk.nut-goi-y"))], () => goiY(), "lo-do gk-goi-y"));
   }
+  if (chon.length === 1 && !cheLaiId && TG.noiDang().hienSo) {
+    const con = TG.capMoiCon(chon[0].id);
+    cot.append(el("p", "gk-dem gk-con-cap", con ? chu("gk.con-cap").replace("{n}", con) : chu("gk.het-cap")));
+  }
   if (chon.length === 1 && !dangBay && !cheLaiId) cot.append(nut(chu("gk.nut-lay-ra"), () => upNoi(), "lo-do"));
   khoi.push(cot);
   ui.replaceChildren(...khoi);

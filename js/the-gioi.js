@@ -1,7 +1,7 @@
 // Luật Đợt 1: vườn lớn theo phút thật, lò chế theo độ lệch, khách tới tiệm. Mọi thay đổi ván đi qua sua() của luu.js.
 import { van, sua } from "./luu.js";
 import { CAY, THUOC, THU_TU_THUOC, BUN, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
-import { GOC, GHEP, KET_QUA, NO, THU_TU_TIM, GIA_KIM, khoaCap, gocCheLai } from "./gia-kim-du-lieu.js";
+import { GOC, GHEP, KET_QUA, NO, THU_TU_TIM, GIA_KIM, KHACH_DI, khoaCap, gocCheLai } from "./gia-kim-du-lieu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
 import { themKN, soSk } from "./phu-thuy-cap.js";
@@ -227,6 +227,8 @@ export function xinGoiY() {
   const [a, b] = g;
   return { a, b, free };
 }
+// 10.2, Vạc Đồng trở lên: còn bao nhiêu cặp ra thuốc chưa tìm với thứ này
+export const capMoiCon = (id) => GHEP.filter(([a, b, ra]) => (a === id || b === id) && !daTim(ra)).length;
 export function suaLo() {
   const n = nha(), noi = noiDang();
   if (!n.lo.vo || n.xu < noi.sua) return false;
@@ -274,7 +276,9 @@ export function nhipTiem(bay = Date.now()) {
       let kieu = "dan-lang";
       for (const [k, w] of Object.entries(nang)) { if ((r -= w) < 0) { kieu = k; break; } }
       if (lk.kieu) kieu = lk.kieu;
-      const ds = lk.muon ? [lk.muon] : locLamDuoc(KHACH[kieu].muon);
+      // 10.2: đã tìm ra thuốc dị khách này hay đòi thì có lúc khách đòi thuốc dị
+      const di = diKhachDoi(kieu);
+      const ds = lk.muon ? [lk.muon] : di.length && Math.random() < GIA_KIM.khachDi ? di : locLamDuoc(KHACH[kieu].muon);
       // cho = chỗ đứng trước quầy (0–2), lấy chỗ trống đầu tiên để khách khác không bị dời chỗ
       const dung = new Set(v.nha.khach.map((k) => k.cho));
       const cho = [0, 1, 2].find((c) => !dung.has(c)) ?? 0;
@@ -286,6 +290,10 @@ export function nhipTiem(bay = Date.now()) {
   if (toi) phat("khach-toi"); else if (di.length) phat("khach-di");
   return { di, toi };
 }
+// 10.2: thuốc dị đã tìm ra mà kiểu khách này hay đòi
+export const diKhachDoi = (kieu) => (KHACH_DI[kieu] || []).filter(daTim);
+// 10.2: kiểu khách nào hay đòi thuốc này (cho Túi, Sổ)
+export const aiMua = (id) => Object.keys(KHACH).filter((k) => KHACH[k].muon.includes(id) || KHACH_DI[k]?.includes(id));
 // skill Miệng Ngọt: khách trả thêm phần trăm
 export const giaBan = (k) => Math.round(THUOC[k.muon].gia * KHACH[k.kieu].he * (1 + (soSk("mieng-ngot")?.them || 0) / 100));
 // Giao thuốc. lua = đưa Bùn Thất Bại thay thuốc thật.
@@ -340,8 +348,14 @@ export function donHomNay() {
   if (nha().donDat.ngay !== ngay) {
     const r = taoNgauNhien(Number(ngay.replace(/-/g, "")));
     const con = locLamDuoc([...THU_TU_THUOC]), ds = [];
+    // 10.2: tối đa GIA_KIM.donDi đơn là thuốc dị đã tìm ra (trong các thuốc dị khách hay đòi)
+    const di = [...new Set(Object.keys(KHACH).flatMap(diKhachDoi))];
+    let soDi = 0;
     for (let k = 0; k < LUAT.don.so && con.length; k++) {
-      const thuoc = con.splice(Math.floor(r() * con.length), 1)[0];
+      const layDi = di.length && soDi < GIA_KIM.donDi && r() < 0.5;
+      if (layDi) soDi++;
+      const nguon = layDi ? di : con;
+      const thuoc = nguon.splice(Math.floor(r() * nguon.length), 1)[0];
       const gia = THUOC[thuoc].gia;
       const so = gia < 40 ? r.so(4, 6) : gia < 90 ? r.so(2, 4) : r.so(2, 3); // thuốc rẻ đặt nhiều lọ
       ds.push({ thuoc, so, thuong: Math.round(gia * so * LUAT.don.nhanGia), xong: false });

@@ -9,6 +9,10 @@ import { anhMon } from "./bang-bep.js";
 import { matQuan } from "./bang-th.js";
 import { noiDungSoCau } from "./bang-cau.js";
 import { QUAN } from "./tran-du-lieu.js";
+import { THUOC } from "./du-lieu.js";
+import { GOC, THU_TU_TIM, LAM_TU, tang } from "./gia-kim-du-lieu.js";
+import { tenNL, anhThu } from "./lo-noi.js";
+import { aiMua } from "./the-gioi.js";
 import { VIEC_NGAY, NGAY, MOC_SO } from "./ngay-du-lieu.js";
 import * as VN from "./viec-ngay.js";
 
@@ -96,7 +100,47 @@ function theSuuTam(tr, xong) {
   return [
     el("p", "goi-y", chu("so.dem").replace("{n}", n).replace("{tong}", ds.length)),
     mocs, nhan,
-    el("div", "so-luoi", ...ds.map((id) => oSo(tr, id))),
+    ...(tr === "thuoc" ? cayThuoc(xong) : [el("div", "so-luoi", ...ds.map((id) => oSo(tr, id)))]),
     el("p", "goi-y nho", chu("so.goi." + tr)),
   ];
+}
+
+// ---------- Đợt 10.2: trang Thuốc thành cây phát minh ----------
+// Chia theo tầng (Đồ gốc → Tầng 1 → ...). Lọ đã tìm ghi cặp ghép bằng hai icon nhỏ; chưa tìm thì bóng đen + "? + ?".
+// Bấm lọ đã tìm: khung chi tiết đầu trang (câu tả, dùng làm gì, khách nào hay đòi, ghép tiếp ra gì).
+let chonThuoc = null;
+function cayThuoc(xong) {
+  const co = (id) => VN.daCoSo("thuoc", id);
+  const khoi = [el("p", "goi-y nho", chu("so.tieu-cay"))];
+  if (chonThuoc && co(chonThuoc)) khoi.push(chiTietThuoc(chonThuoc, xong));
+  khoi.push(el("h3", "so-tang", chu("so.goc")), el("div", "so-goc", ...GOC.map((id) => el("span", "so-goc-o", img(anhThu(id), "so-goc-anh"), el("small", "", tenNL(id))))));
+  const tangs = {};
+  for (const id of THU_TU_TIM) (tangs[tang(id)] ||= []).push(id);
+  for (const [t, ds] of Object.entries(tangs)) {
+    khoi.push(el("h3", "so-tang", chu("so.tang").replace("{n}", t)), el("div", "so-luoi", ...ds.map((id) => {
+      const da = co(id), [a, b] = LAM_TU[id];
+      const o = el("div", "so-o so-cay" + (da ? "" : " chua") + (chonThuoc === id ? " dang-chon" : ""),
+        img(anhThu(id), "so-anh"), el("b", "", da ? tenNL(id) : "???"),
+        da ? el("span", "so-cap", img(anhThu(a), "so-cap-anh"), "+", img(anhThu(b), "so-cap-anh")) : el("small", "", chu("so.chua-ghep")));
+      if (da) o.addEventListener("click", () => { chonThuoc = chonThuoc === id ? null : id; phat("bam"); xong(); });
+      return o;
+    })));
+  }
+  return khoi;
+}
+function chiTietThuoc(id, xong) {
+  const ta = chu("gk.ta." + id), dung = chu("dung." + id), [a, b] = LAM_TU[id];
+  const ai = THUOC[id] ? aiMua(id) : [];
+  // thứ đã tìm mà ghép từ thuốc này
+  const tiep = THU_TU_TIM.filter((x) => LAM_TU[x].includes(id) && VN.daCoSo("thuoc", x));
+  return el("div", "so-chi-tiet",
+    img(anhThu(id), "so-ct-anh"),
+    el("div", "so-ct-than",
+      el("b", "", tenNL(id)),
+      el("span", "so-cap", img(anhThu(a), "so-cap-anh"), " " + tenNL(a) + " + " + tenNL(b) + " ", img(anhThu(b), "so-cap-anh")),
+      ta.startsWith("gk.ta.") ? null : el("p", "", ta),
+      dung.startsWith("dung.") ? null : el("p", "goi-y nho", dung),
+      ai.length ? el("p", "goi-y nho", chu("tui.ai-mua").replace("{ds}", ai.map((k) => chu("khach." + k)).join(", "))) : null,
+      tiep.length ? el("span", "so-cap", "→ ", ...tiep.map((x) => img(anhThu(x), "so-cap-anh"))) : null),
+    nut("✕", () => { chonThuoc = null; xong(); }, "nho"));
 }

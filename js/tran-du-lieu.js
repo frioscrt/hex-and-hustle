@@ -372,6 +372,13 @@ export const THUOC_TRAN = {
   //   sam-set: sét đánh `set` sát thương (không hệ) + choáng `choang` giây (đứng im, không đánh)
   "hon-loan": { phe: "dich", bon: ["ngu", "quen", "doc", "moc-toc"] },
   "sam-set": { phe: "dich", set: 70, choang: 1.5 },
+  // Đợt 10 phiên 2, thuốc dị ghép ra (số nháp):
+  //   bay-tron: địch trong vùng trượt té, nằm `te` giây (đứng im, không đánh)
+  //   giap-gai: quân ta phản `phan` phần sát thương nhận vào về địch đánh mình, trong `giay` giây
+  //   bat-tu: quân ta không chết được trong `batTu` giây (máu tụt tới 1 thì dừng)
+  "bay-tron": { phe: "dich", te: 2 },
+  "giap-gai": { phe: "ta", phan: 0.3, giay: 10 },
+  "bat-tu": { phe: "ta", batTu: 3 },
 };
 
 // Skill phù thủy nhánh Chiến, dùng trong trận: bấm skill rồi bấm ô, trúng ô đó và 8 ô quanh. cho = giây hồi chiêu.
