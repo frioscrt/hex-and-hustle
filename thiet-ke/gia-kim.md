@@ -110,6 +110,8 @@ Lưu ý: PR #49 (thoại thuộc hạ, Đợt 9.1) đang mở và sửa Sổ (`j
 
 ## Prompt hình (3 tờ, mỗi tờ 12 lọ)
 
+**19/12 19h44 Clair gửi đủ 3 tờ AQ, AR, AS, đạt** (đủ 36 lọ, đúng thứ tự, nhãn dưới mỗi lọ), lưu ở `thiet-ke/tham-khao/dot-10/to-aq|ar|as-thuoc-di.png`, chưa cắt. Lưu ý khi cắt: vài lọ có đồ thò ra ngoài (Bất Tử 10 Giây có cánh, Nghỉ Phép có võng + dù, Ác Mộng có khói), nên khung cắt rộng; nhãn chữ nằm dưới, cắt bỏ. Đợt 10 không cần xin hình nữa.
+
 Gửi trong **cuộc chat ChatGPT đã vẽ tờ D, R và AA** (lọ thuốc), để lọ cùng cỡ, cùng nét. Chat mới thì đính kèm tờ AA (`thiet-ke/tham-khao/dot-4/to-aa-bi-mat.png`) làm mẫu. Mỗi tờ: dán khối STYLE TỜ RỜI ở `prompt-dot-4.md`, rồi khối chung, rồi khối tờ.
 
 Khối chung (dán sau STYLE):
