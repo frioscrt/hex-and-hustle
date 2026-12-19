@@ -1,3 +1,4 @@
+import { THOAI } from "./chu-thoai.js";
 // Chữ trong game, hai thứ tiếng. Thêm chữ mới thì thêm cả hai bên.
 const CHU = {
   vi: {
@@ -1242,6 +1243,10 @@ Object.assign(CHU.en, {
   "so.goi.mon": "Cook it properly (not burnt) once to log it.",
   "so.goi.th": "Summon it on a banner to log it.",
 });
+
+// Đợt 9 phiên 1: thoại hài thuộc hạ (nháp), soạn riêng ở chu-thoai.js cho dễ đọc
+Object.assign(CHU.vi, THOAI.vi);
+Object.assign(CHU.en, THOAI.en);
 
 let ngonNgu = "vi";
 export const datNgonNgu = (n) => { ngonNgu = CHU[n] ? n : "vi"; document.documentElement.lang = ngonNgu; };

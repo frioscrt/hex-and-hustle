@@ -10,6 +10,7 @@ import { van } from "./luu.js";
 import { lucChienTa, lucChienTran, capPT } from "./phu-thuy-cap.js";
 import { phat } from "./am-thanh.js";
 import { demSo, thaVi } from "./hieu-ung.js";
+import { matQuan } from "./bang-th.js";
 
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
 const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.addEventListener("click", fn); return b; };
@@ -90,6 +91,8 @@ export function moKetQua(info, sau) {
     else if (info.vung === "ban") khoi.push(el("p", k.dau ? "chiem" : "goi-y", chu(k.dau ? "ban.thang-dau" : "ban.thang-lai")));
     else if (!k.dau && !k.depLoan) khoi.push(el("p", "goi-y", chu("tran.danh-lai-it")));
   } else khoi.push(el("p", "ket-tieu thua", chu("tran.ket-thua")), el("p", "", chu(info.hetGio ? "tran.het-gio" : "tran.thua-loi")), el("p", "goi-y", chu(info.vung === "vo-tan" ? "tran.thua-goi-vo-tan" : info.vung === "ban" ? "ban.thua-goi" : "tran.thua-goi-" + info.vung.slice(5))), info.kq ? dongKN(info.kq) : null, dongKNTH(info.kq?.th));
+  // Đợt 9: một thuộc hạ đã ra sân nói một câu (nháp ở chu-thoai.js)
+  if (info.noi) khoi.push(el("p", "noi-ket", matQuan(info.noi.loai, "noi-mat"), el("span", "", el("b", "", chu("quan." + info.noi.loai) + ": "), "“" + info.noi.cau + "”")));
   if (info.kq?.no) khoi.push(el("p", "goi-y", chu("tran.doi-no").replace("{n}", ""), xu(info.kq.no)));
   if (info.noMat) khoi.push(el("p", "goi-y", chu("tran.no-mat-tong").replace("{n}", info.noMat)));
   if (info.maKQ) khoi.push(...khoiMaKQ(info.maKQ));

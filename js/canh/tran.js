@@ -19,6 +19,7 @@ import { dsTran, tranKe, hatMoi, thang, thua, tuiMang, loaiMang, truThuoc, tranV
 import { tranNoiLoan, depLoan, dangNoiLoan } from "../noi-loan.js";
 import { moThoai, moKetTruyen } from "../truyen.js";
 import { tranBan, thangBan, thanhDanh, maKetQua } from "../thanh-ban.js";
+import * as NT from "../noi-tran.js";
 import { taiPhuThuy } from "../phu-thuy.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
 import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
@@ -122,16 +123,17 @@ function nghe(s, bay) {
   for (const [ds, laQuan] of [[s.quan, true], [s.dich, false]]) for (const u of ds) {
     if (!daNghe.has(u)) {
       daNghe.add(u); danhCu.set(u, u.danh);
-      if (laQuan) phat("tha");
+      if (laQuan) { phat("tha"); if (!u.hon) NT.tha(u, bay, !!catCanh); }
       else if (DICH[u.loai]?.trum) { phat("trum"); rungMan(10, 400); }
       continue;
     }
-    if (u.chet) { if (!daNga.has(u)) { daNga.add(u); phat("nga"); } continue; }
+    if (u.chet) { if (!daNga.has(u)) { daNga.add(u); phat("nga"); if (laQuan && !u.hon) NT.nga(u, bay, !!catCanh); } continue; }
     if (u.danh !== danhCu.get(u)) {
       danhCu.set(u, u.danh);
       if (!hangBan.has(u.hang) && !(laQuan && QUAN[u.loai]?.vai === "ho-tro")) phat("danh-gan");
     }
   }
+  NT.xemCap(s, bay, !!catCanh); // cặp đôi cãi nhau (một lần mỗi trận)
   // thuộc hạ vừa đầy nộ: kêu một tiếng
   for (const q of s.quan) {
     if (TM.coTheCC(s, q)) { if (!daDay.has(q)) { daDay.add(q); phat("sao"); } }
@@ -154,6 +156,7 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   const sao = Object.fromEntries(doi.map((l) => [l, saoTH(l)]));
   cur = { vung, i, doi, vang: vangDoi(), s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
   chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; daCatCanh = new Set(); tenNho = []; chTruoc = {}; baoCH = null;
+  NT.moiTran();
 }
 export const tranDang = () => cur;
 // tên trận: Tháp Vô Tận ghi số tầng
@@ -161,6 +164,7 @@ const tenTran = (t) => (t.id === "ban" ? chu(t.cuaTa ? "ban.tran-ta" : "ban.tran
 
 const xO = (cot) => LX + cot * OW;
 const chanY = (hang) => LY + hang * OH + OH - 12;
+const dauQuan = NT.dinhDau(xO, chanY);
 
 function veO(g, t) {
   const s = cur.s, coChon = chon && (s.pha === "xep" || s.pha === "danh");
@@ -1190,6 +1194,7 @@ export default {
     veHieu(g, s);
     if (s.pha === "danh") veDaiCC(g, s);
     veTenNho(g, performance.now());
+    if (!catCanh) NT.ve(g, performance.now(), dauQuan);
     veCatCanh(g, performance.now());
   },
   lam(v, c) {
@@ -1282,12 +1287,12 @@ function ketThuc() {
     bao("tran");
     cur.chiem = kq.chiemVung; // chiếm vùng: sau bảng kết quả là thoại kết chương
     ctx?.capNhat();
-    moKetQua({ thang: true, sao, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem, maKQ: maKQ(s) }, sauKetQua);
+    moKetQua({ thang: true, sao, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem, maKQ: maKQ(s), noi: NT.cauKet(s, true) }, sauKetQua);
   } else {
     const kq = thua(s.no);
     kq.th = knQuan(s, CAP_TH.thua);
     ctx?.capNhat();
-    moKetQua({ thang: false, hetGio: s.hetGio, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem, maKQ: maKQ(s), noMat: s.noMat }, sauKetQua);
+    moKetQua({ thang: false, hetGio: s.hetGio, kq, vung, i, ten: tenTran(s.tran), daNem: s.daNem, maKQ: maKQ(s), noMat: s.noMat, noi: NT.cauKet(s, false) }, sauKetQua);
   }
 }
 // thành bạn (không phải thành mình): mã kết quả gửi lại cho chủ thành
