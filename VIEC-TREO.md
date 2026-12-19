@@ -4,7 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
-- [ ] 19/12 20h · ✅ **Đã làm (PR nháp, ván v25, gộp luôn 9.1), chờ Clair duyệt thoại + số nháp.** **ĐỢT 9 PHIÊN 2: DÀN NHÂN VẬT PHỤ.** **Clair chốt 19/12 20h29: không ai làm mất đồ thật.** Tờ AT (đạt) ở `thiet-ke/tham-khao/dot-9/`, cắt ra `hinh/nhan-vat-phu/` (12 nét mặt + 6 đồ + 4 thẻ tên chưa dùng). Kế hoạch gốc `thiet-ke/nhan-vat-phu.md`. Code `js/nhan-vat-phu.js` (số nháp ở đầu file: ME, THUE, NGAI, CD), chữ `js/chu-nvp.js`.
+- [ ] 19/12 20h · ✅ **Đã làm (PR #54, ván v25, gộp luôn 9.1). Clair "ok rồi" 19/12 20h56: duyệt nguyên thoại + số nháp 9.2.** **ĐỢT 9 PHIÊN 2: DÀN NHÂN VẬT PHỤ.** **Clair chốt 19/12 20h29: không ai làm mất đồ thật.** Tờ AT (đạt) ở `thiet-ke/tham-khao/dot-9/`, cắt ra `hinh/nhan-vat-phu/` (12 nét mặt + 6 đồ + 4 thẻ tên chưa dùng). Kế hoạch gốc `thiet-ke/nhan-vat-phu.md`. Code `js/nhan-vat-phu.js` (số nháp ở đầu file: ME, THUE, NGAI, CD), chữ `js/chu-nvp.js`.
   - Mẹ: nút quả cầu reo trên thanh, mỗi ngày một lần; hỏi han theo tiến độ thật; quà xen kẽ 2 phần món / 2 hạt hiếm, đưa ngay lúc bắt máy; chọn "Con ăn rồi"/"Chưa ạ" chỉ đổi câu.
   - Thanh tra: ghé Tiệm sau mỗi vùng mới chiếm + 2 ngày một lần; thuế 10% xu (tối đa 200, dưới 10 thì miễn); nộp được dấu, 5 dấu = 300 Đá; từ chối không mất gì.
   - Cô Ngải: cứ 8 lần bán cho khách thì sang Tiệm thách một lọ thuốc dị đã tìm (chưa có thì thuốc thường), 10 phút, nút đếm giờ trên thanh; bán cho cô ấy giá x2; hết giờ thì cười, không mất gì. Khịa trong trận: dải nhỏ trên sân cứ 4 trận một lần, chiếm từ vùng 3 thì giọng nể.
