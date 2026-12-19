@@ -29,6 +29,7 @@ Thoại hiện bằng khung thoại có chân dung như cốt truyện (`js/truy
 - **[CHỌN] Từ chối thì sao** (xem mục Luật cần chọn).
 
 ## Luật cần chọn: nhân vật phụ có làm cậu mất đồ thật không?
+**Clair chốt 19/12 20h29: cách 1, không mất gì.**
 1. **Không mất gì (tớ nghiêng, giống luật nổi loạn Clair đã chọn):** thuế là nộp tuỳ ý (10% xu, tối đa 200) để lấy dấu biên lai; không nộp thì ông ấy hăm doạ vui rồi đi. Từ chối công đoàn thì chỉ không có thưởng.
 2. **Mất nhẹ, có cách né:** thuế thu thật 10% xu (tối đa 200), đưa 1 lọ thuốc dị "hối lộ" thì còn nửa. Từ chối công đoàn thì 30 phút không ai đi làm.
 3. **Mất thật:** thuế 15% không né được; từ chối công đoàn thì 1 giờ không ai đi làm.
