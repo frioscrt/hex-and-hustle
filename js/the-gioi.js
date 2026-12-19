@@ -90,9 +90,9 @@ export function muaDat(j) {
 // ---------- lái buôn hạt ----------
 // Hàng hôm nay: mỗi hạt hiếm vài gói, sinh theo hạt giống = ngày (mở lại game cùng ngày vẫn ra đúng số đó).
 export function hangLaiBuon() {
-  const ngay = ngayNay();
+  const ngay = ngayNay() + (LUAT.laiBuon.lo > 1 ? "#" + LUAT.laiBuon.lo : ""); // có số lô: hàng bày lại một lần khi đổi luật
   if (nha().laiBuon.ngay !== ngay) {
-    const r = taoNgauNhien(Number(ngay.replace(/-/g, "")) * 7 + 3);
+    const r = taoNgauNhien(Number(ngayNay().replace(/-/g, "")) * 7 + 3);
     const con = {};
     for (const id of LUAT.laiBuon.hiem) con[id] = r.so(...LUAT.laiBuon.goi);
     sua((v) => { v.nha.laiBuon = { ngay, con }; });
