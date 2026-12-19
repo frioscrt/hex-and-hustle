@@ -209,6 +209,14 @@ function hoiSinhDich(s, bi) {
   s.hieu.push({ loai: "hoi-sinh", hang: bi.hang, x: bi.x, luc: s.t });
   return true;
 }
+// Thuốc Giáp Gai (Đợt 10): quân ta đang khoác giáp gai thì phản một phần sát thương vừa mất về địch đánh mình
+function gaiTa(s, q, d, truoc) {
+  if (!d || d.chet || !(s.t < (q.gaiTaDen || -9))) return;
+  const mat = Math.max(0, truoc - Math.max(0, q.mau));
+  if (!mat) return;
+  trung(s, d, mat * q.gaiTa, null, false);
+  s.hieu.push({ loai: "gai-ta", hang: q.hang, x: q.cot + 0.85, luc: s.t });
+}
 // quân ta đánh gần trúng địch: gai đâm lại (Lính Giáp Gai), Không Đầu của thành bạn phản đòn, Thủy Binh Băng đóng băng
 function danhGanTrung(s, q, d, cong, coGai = true) {
   const gai = coGai && DICH[d.loai].gai;
@@ -650,22 +658,26 @@ function buoc(s) {
       // Pháp Sư Bão Tuyết: bão tuyết quanh nó, trúng mọi quân ta ở 3 hàng trong tầm, làm chậm
       const bt = m.baoTuyet;
       for (const b of s.quan) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && d.x - (b.cot + 0.5) <= m.tam) {
+        const truocB = b.mau;
         trung(s, b, cong, d.he, true);
+        gaiTa(s, b, d, truocB);
         if (!b.chet) { b.cham = bt.cham; b.chamDen = s.t + bt.giay; }
       }
       if (toiPT) trungPT(s, cong);
       s.hieu.push({ loai: "bao-tuyet", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, luc: s.t });
     } else if (m.vungQ) {
       // thuộc hạ đánh vùng của thành bạn: trúng mọi quân ta trước mặt trong `tam` ô, ở hàng mình và hai hàng kề
-      for (const b of s.quan) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && d.x - (b.cot + 0.5) <= m.tam && d.x > b.cot + 0.5) { trung(s, b, cong, d.he, true); dinhChieuQuan(s, b, m.quan); }
+      for (const b of s.quan) if (!b.chet && Math.abs(b.hang - d.hang) <= 1 && d.x - (b.cot + 0.5) <= m.tam && d.x > b.cot + 0.5) { const truocB = b.mau; trung(s, b, cong, d.he, true); gaiTa(s, b, d, truocB); dinhChieuQuan(s, b, m.quan); }
       if (toiPT) trungPT(s, cong);
       s.hieu.push({ loai: "vung", hang: d.hang, x: d.x - m.tam / 2, tam: m.tam, he: d.he, luc: s.t });
     } else if (m.tam) {
-      s.dan.push({ loai: m.dan || (m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : m.hutDan ? "nguyen" : m.doiHe ? "cau-vong" : "sach-bay"), phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}), ...(m.hutDan ? { hut: m.hutDan, tu: d.id } : {}), ...(m.quan || m.pt ? { lat: true } : {}), ...(m.quan === "doi-no" ? { doiNo: true } : {}) });
+      s.dan.push({ loai: m.dan || (m.cham ? "suong" : m.docDan ? "ten-doc" : m.chayDan ? "than" : m.hutDan ? "nguyen" : m.doiHe ? "cau-vong" : "sach-bay"), phe: "dich", hang: d.hang, x: d.x - 0.3, toc: m.cham ? -5 : -6, cong, he: d.he, cham: m.cham, chamGiay: m.chamGiay, doc: m.docDan, docGiay: m.docGiay, chay: m.chayDan, chayGiay: m.chayGiay, ...(m.xuyen ? { loai: "lao", xuyen: m.xuyen, sau: m.sau, trungId: [] } : {}), nguon: d.id, ...(m.hutDan ? { hut: m.hutDan, tu: d.id } : {}), ...(m.quan || m.pt ? { lat: true } : {}), ...(m.quan === "doi-no" ? { doiNo: true } : {}) });
       // Pháp Sư Lăng Kính: bắn xong đổi hệ
       if (m.doiHe) { d.heI = (d.heI + 1) % m.doiHe.length; d.he = m.doiHe[d.heI]; }
     } else if (q) {
+      const truocQ = q.mau;
       trung(s, q, cong, d.he, true);
+      gaiTa(s, q, d, truocQ);
       // Rễ Cổ Thụ của thành bạn: rễ lan sang quân ta cùng cột ở hai hàng kề, nửa sát thương
       if (m.quan === "re-co-thu") {
         for (const b of s.quan) if (!b.chet && b.cot === q.cot && Math.abs(b.hang - q.hang) === 1) trung(s, b, cong / 2, d.he, true);
@@ -711,6 +723,7 @@ function buoc(s) {
       } else if (q) {
         const truoc = q.mau;
         trung(s, q, b.cong, b.he, true);
+        if (b.nguon) gaiTa(s, q, s.dich.find((d) => d.id === b.nguon), truoc);
         // đạn nguyền (Tín Đồ Bóng Đêm): người bắn hồi lại một phần sát thương
         if (b.hut) { const d = s.dich.find((d) => d.id === b.tu && !d.chet), mat = Math.max(0, truoc - q.mau); if (d && mat) { d.mau = Math.min(d.mauMax, d.mau + mat * b.hut * heHoiDich(s, d)); s.hieu.push({ loai: "hut-dich", hang: d.hang, x: d.x, tu: q.cot + 0.5, hangTu: q.hang, luc: s.t }); } }
         // lao xuyên (Lính Lao Móc): bay tiếp, trúng người sau yếu hơn
@@ -839,6 +852,8 @@ function voLo(s, l) {
       if (m.hoi) { const c0 = q.mau; q.mau = Math.min(q.mauMax, q.mau + m.hoi); s.hieu.push({ loai: "hoi", hang: q.hang, x: q.cot + 0.5, luc: s.t, so: Math.round(q.mau - c0) }); }
       if (m.luc) { q.luc = m.luc; q.lucDen = s.t + m.giay; }
       if (m.khien) { q.khien = m.khien; q.khienDen = s.t + m.giay; }
+      if (m.phan) { q.gaiTa = m.phan; q.gaiTaDen = s.t + m.giay; }
+      if (m.batTu) { q.batTuDen = Math.max(q.batTuDen || -9, s.t + m.batTu); s.hieu.push({ loai: "bat-tu", hang: q.hang, x: q.cot + 0.5, luc: s.t }); }
     }
   } else {
     for (const d of s.dich) {
@@ -847,6 +862,8 @@ function voLo(s, l) {
       if (m.ngu) d.nguDen = s.t + m.ngu;
       if (m.quen) d.quenDen = s.t + m.quen;
       if (m.toc) d.tocDen = s.t + m.toc;
+      // Thuốc Bẫy Trơn: té nằm im (dùng chung trạng thái choáng)
+      if (m.te) { d.choangDen = Math.max(d.choangDen || -9, s.t + m.te); s.hieu.push({ loai: "te-tron", hang: d.hang, x: d.x, luc: s.t }); }
       // Thuốc Hỗn Loạn: mỗi địch bốc thăm một hiệu ứng (theo hạt giống trận)
       if (m.bon) {
         const k = THUOC_TRAN[s.r.chon(m.bon)];

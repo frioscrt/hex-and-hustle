@@ -38,13 +38,24 @@ export const THUOC_DI = {
 };
 
 export const GIA_KIM = {
-  nhanTang: 2, // giá thuốc mới = tổng giá bán nguyên liệu gốc × (nhanTang + số tầng), làm tròn
+  // 10.2 (số nháp): giá thuốc mới = (giaGoc + nhanBan × tổng giá bán nguyên liệu gốc) × (1 + themTang × (số tầng − 1)), làm tròn.
+  // Cách 10.1 (tổng × (2 + tầng)) ra rẻ quá (Ngáp Lây 6 xu, rẻ hơn Thuốc Cảm 3 lần); cách này bám giá 8 thuốc cũ (Cảm ≈ 18, Khiên ≈ 100).
+  giaGoc: 10, nhanBan: 6, themTang: 0.25,
   giaToiThieu: 6,
+  khachDi: 0.45, // 10.2: khách có thuốc dị (đã tìm ra) trong danh sách thì chừng này phần khách đòi thuốc dị
+  donDi: 1, // 10.2: mỗi ngày tối đa chừng này đơn đặt trước là thuốc dị (khi đã tìm ra thuốc dị khách hay đòi)
   canNoiSat: 5, // thuốc cần từ chừng này nguyên liệu gốc (không tính Nước) phải có Nồi Sắt trở lên
   goiYPhut: 10, // gợi ý của Quạ miễn phí mỗi 10 phút thật
   goiYGia: 15, // hết lượt miễn phí thì 15 xu một lần
   khuayDep: 6, // chế lại: điểm khuấy từ chừng này (trúng giữa 4, trúng vùng 2) thì thêm 1 lọ
   soCauKhia: 20, // số câu Quạ khịa khi ghép bậy (gk.khia.1..n)
+};
+
+// 10.2: thuốc dị mỗi kiểu khách hay đòi (chỉ đòi khi đã tìm ra). Đơn đặt trước cũng bốc trong các thuốc này.
+export const KHACH_DI = {
+  "dan-lang": ["ngua", "hat-xi", "mang-ca", "ngap-lay", "ca-sau", "hoi", "toc-bo-di", "nuoc-lau"],
+  linh: ["giap-gai", "bat-tu", "li-don", "mo-hoi", "xu-long", "bay-tron"],
+  "quy-toc": ["hai-mat", "an-va", "doi-no", "giau-1p", "kiep-sau", "ac-mong", "nghi-phep", "thien-su"],
 };
 
 export const khoaCap = (a, b) => [a, b].sort().join("+");

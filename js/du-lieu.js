@@ -39,11 +39,12 @@ Object.assign(THUOC, {
 });
 export const THU_TU_BI_MAT = ["hon-loan", "sam-set", "vang-long", "hoi-han"];
 export const BUN = { gia: 1, mau: "#6a5a3a" }; // Bùn Thất Bại
-// Đợt 10: 36 thuốc dị ghép ra (khách đòi + ném trong trận ở phiên 10.2). Giá = tổng giá bán nguyên liệu gốc × (2 + số tầng).
+// Đợt 10: 36 thuốc dị ghép ra (khách đòi + ném trong trận ở phiên 10.2). Giá theo GIA_KIM (gia-kim-du-lieu.js).
 export const THU_TU_MOI_THUOC = [...THU_TU_THUOC, ...THU_TU_BI_MAT, ...THU_TU_DI];
 for (const id of THU_TU_DI) {
   const g = goc(id), tong = Object.entries(g).reduce((a, [k, n]) => a + n * (k === "nuoc" ? 0 : k === "bun" ? BUN.gia : CAY[k].ban), 0);
-  THUOC[id] = { gia: Math.max(GIA_KIM.giaToiThieu, Math.round(tong * (GIA_KIM.nhanTang + tang(id)))), mau: THUOC_DI[id], di: true };
+  const gia = (GIA_KIM.giaGoc + GIA_KIM.nhanBan * tong) * (1 + GIA_KIM.themTang * (tang(id) - 1));
+  THUOC[id] = { gia: Math.max(GIA_KIM.giaToiThieu, Math.round(gia)), mau: THUOC_DI[id], di: true };
 }
 for (const id of THU_TU_MOI_THUOC) THUOC[id].cong = goc(id);
 

@@ -555,6 +555,18 @@ function veHieu1(g, s, h, p, x, y) {
     } else if (h.loai === "hut" && p < 0.8) {
       // giọt máu tím bay về phù thủy
       const q = p / 0.8; veHinh(g, IC, "lap-lanh", x + (150 - x) * q, y - 50 + (480 - y) * q, 0.4);
+    } else if (h.loai === "gai-ta" && p < 0.5) {
+      // Thuốc Giáp Gai: gai đâm ra phía địch vừa đánh
+      g.save(); g.globalAlpha = 1 - p / 0.5; g.fillStyle = "#7a4a5a"; g.strokeStyle = VIEN; g.lineWidth = 3;
+      for (let k = -1; k <= 1; k++) { const yy = y - 50 + k * 22, d = 30 * Math.min(1, p * 8); g.beginPath(); g.moveTo(x - 10, yy - 7); g.lineTo(x + d, yy); g.lineTo(x - 10, yy + 7); g.closePath(); g.fill(); g.stroke(); }
+      g.restore();
+    } else if (h.loai === "te-tron" && p < 0.9) {
+      // Thuốc Bẫy Trơn: vũng nhớt xanh dưới chân + chữ "Té!"
+      g.save(); g.globalAlpha = 0.7 * (1 - p / 0.9); g.fillStyle = "#6ab0e0"; g.strokeStyle = VIEN; g.lineWidth = 3;
+      g.beginPath(); g.ellipse(x, y + 6, 56, 14, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore();
+      g.save(); g.globalAlpha = 1 - p / 0.9; chu1(g, chu("tran.te"), x, y - 130 - p * 24, 28, "#a8dcff", "center"); g.restore();
+    } else if (h.loai === "bat-tu" && p < 0.8) {
+      g.save(); g.globalAlpha = 1 - p / 0.8; chu1(g, chu("tran.bat-tu"), x, y - 150 - p * 24, 26, VANG, "center"); g.restore();
     } else if (h.loai === "gai" && p < 0.5) {
       // gai đâm ngược lại quân đánh gần
       g.save(); g.globalAlpha = 1 - p / 0.5; g.fillStyle = "#6a8a2a"; g.strokeStyle = VIEN; g.lineWidth = 3;
@@ -925,6 +937,8 @@ function veTrangThai(g, s, u, laQuan, x, y, cao) {
     if (t < (u.nhanhDen || -9)) chu1(g, "»", x - 40, y - cao + 30 + Math.sin(t * 8) * 3, 26, "#7fe0a0", "center"); // Quạ duyệt chi: nhanh hơn
     if (t < u.lucDen || t < (u.traDen || -9)) chu1(g, "▲", x + 40, y - cao + 30 + Math.sin(t * 6) * 4, 26, "#f2a030", "center"); // Tăng Lực, hơi trà nóng
     if (t < (u.batTuDen || -9) && u.loai === "ky-lan") chu1(g, "⏰", x - 40, y - cao + 10, 26, VANG, "center"); // Tăng Ca Thần Thánh
+    if (t < (u.gaiTaDen || -9)) { g.save(); g.globalAlpha = 0.5; g.strokeStyle = "#7a4a5a"; g.lineWidth = 4; g.setLineDash([6, 8]); g.beginPath(); g.ellipse(x, y - cao * 0.45, 50, cao * 0.55, 0, 0, Math.PI * 2); g.stroke(); g.restore(); } // Thuốc Giáp Gai: viền gai
+    if (t < (u.batTuDen || -9) && u.loai !== "ky-lan" && u.loai !== "ech-suong" && u.loai !== "khong-dau") { g.save(); g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 8); g.strokeStyle = VANG; g.lineWidth = 4; g.beginPath(); g.ellipse(x, y - cao - 6, 26, 8, 0, 0, Math.PI * 2); g.stroke(); g.restore(); } // Thuốc Bất Tử 10 Giây: vòng hào quang
     if (u.loai === "goi-om" && t >= (u.goiCho || 0)) { g.save(); g.globalAlpha = 0.35; g.strokeStyle = "#fff3d8"; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y - cao * 0.45, 52, cao * 0.55, 0, 0, Math.PI * 2); g.stroke(); g.restore(); } // gối còn phồng: đỡ được đòn kế
     if (t < (u.yeuDen || -9)) chu1(g, "▼", x + 40, y - cao + 20 + Math.sin(t * 6) * 3, 24, "#f2e6a0", "center"); // Nến Thánh thành bạn: ăn năn
     if (t < (u.xiengDen || -9)) {

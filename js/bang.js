@@ -10,6 +10,7 @@ import { soSk } from "./phu-thuy-cap.js";
 import * as CAUL from "./cau.js";
 import { CA, THU_TU_CA, CAU } from "./cau-du-lieu.js";
 import { moSoCau } from "./bang-cau.js";
+import { THUOC_TRAN } from "./tran-du-lieu.js";
 
 const $ = (s) => document.querySelector(s);
 const nha = () => van().nha;
@@ -118,7 +119,10 @@ export function moTui(capNhat) {
       if (!so) continue;
       coTh = true;
       // Vàng Lỏng (công thức bí mật): bán thẳng cho chợ
-      th.append(el("div", "dong", img(anhThuoc(id)), el("span", "ten", chu("thuoc." + id)), el("b", "", "×" + so),
+      // 10.2: thuốc dị ghi thêm khách nào hay đòi, ném được trong trận không
+      const ai = THUOC[id].di ? TG.aiMua(id) : [];
+      const phu = [ai.length ? chu("tui.ai-mua").replace("{ds}", ai.map((k) => chu("khach." + k)).join(", ")) : "", THUOC[id].di && THUOC_TRAN[id] ? chu("tui.nem") : ""].filter(Boolean).join(" · ");
+      th.append(el("div", "dong", img(anhThuoc(id)), el("span", "ten", chu("thuoc." + id), phu ? el("br") : null, phu ? el("small", "", phu) : null), el("b", "", "×" + so),
         THUOC[id].ban ? nut([chu("nut.ban") + " ", xu(THUOC[id].gia)], () => { TG.banThuoc(id); ve(); capNhat(); }, "nho") : null));
     }
     if (k.bun) {

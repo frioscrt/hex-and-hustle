@@ -700,3 +700,17 @@ html, body, * { touch-action: manipulation; }
 .so-o.chua .so-anh, .so-o.chua .khung-mat img { filter: brightness(0) !important; opacity: .45; }
 .so-o.chua b { color: var(--chu2); }
 .so-hoi { display: flex; align-items: center; justify-content: center; font-size: 30px; color: var(--chu2); border: 2px dashed rgba(242,230,200,.25); }
+/* Đợt 10.2: Sổ Thuốc dạng cây phát minh */
+.so-tang { margin: 10px 0 2px; font-size: 15px; color: var(--chu2); }
+.so-goc { display: flex; flex-wrap: wrap; gap: 6px; }
+.so-goc-o { display: flex; flex-direction: column; align-items: center; width: 64px; font-size: 11px; text-align: center; }
+.so-goc-anh { width: 40px; height: 40px; object-fit: contain; }
+.so-cay { cursor: pointer; }
+.so-cay.dang-chon { border-color: #f2c94c; }
+.so-cap { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; flex-wrap: wrap; justify-content: center; }
+.so-cap-anh { width: 24px; height: 24px; object-fit: contain; }
+.so-chi-tiet { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin: 6px 0; background: rgba(0,0,0,.3); border: 2px solid #f2c94c; border-radius: 8px; }
+.so-ct-anh { width: 72px; height: 72px; object-fit: contain; flex: none; }
+.so-ct-than { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.so-ct-than p { margin: 0; }
+.gk-con-cap { font-size: 12px; }
