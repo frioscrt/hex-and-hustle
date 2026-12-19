@@ -1,17 +1,22 @@
 // Ảnh trong game: cảnh nền (hinh/canh/*.webp) và bộ hình đã cắt (hinh/<nhóm>/*.png + khung.json).
 // Mỗi hình có điểm neo (ax, ay) = giữa hai bàn chân / đáy vật; vẽ thì đặt điểm neo vào chỗ đứng.
 const anh = new Map();
+const loi = new Map(); // ảnh tải hỏng (mạng chập chờn) -> lúc hỏng: quá 5 giây thì lần gọi sau tạo ảnh mới để tải lại
 export function taiAnh(url) {
+  if (loi.has(url) && performance.now() - loi.get(url) > 5000) { loi.delete(url); anh.delete(url); }
   if (!anh.has(url)) {
     const im = new Image();
     im.decoding = "async";
+    im.addEventListener("error", () => loi.set(url, performance.now()), { once: true });
     im.src = url;
     anh.set(url, im);
   }
   return anh.get(url);
 }
 const xong = (im) => im.complete && im.naturalWidth > 0;
-const choAnh = (im) => (xong(im) ? Promise.resolve() : new Promise((ok) => { im.addEventListener("load", ok, { once: true }); im.addEventListener("error", ok, { once: true }); }));
+// ảnh đã xong (kể cả hỏng: complete = true) thì không chờ nữa. Trước đây ảnh hỏng làm mỗi lần chuyển cảnh đứng màn tối 4 giây
+// (chờ sự kiện load/error đã qua từ lâu), Clair gặp 19/12.
+const choAnh = (im) => (im.complete ? Promise.resolve() : new Promise((ok) => { im.addEventListener("load", ok, { once: true }); im.addEventListener("error", ok, { once: true }); }));
 
 export const nen = (ten) => taiAnh(`hinh/canh/${ten}.webp`);
 
