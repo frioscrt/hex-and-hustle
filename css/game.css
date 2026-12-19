@@ -500,6 +500,35 @@ html, body, * { touch-action: manipulation; }
 .lo-dem span { display: flex; align-items: center; }
 .lo-dem .icon { width: max(20px, calc(var(--k, .5) * 38px)); height: auto; }
 .lo-canh { margin: 0; padding: 3px 8px; font-size: max(12px, calc(var(--k, .5) * 22px)); color: #ffb0a0; background: rgba(60,20,20,.8); border: 2px solid var(--vien); border-radius: 6px; }
+/* Đợt 10: ghép giả kim. Thuốc trên dải nền tối hơn nguyên liệu; góc nồi đếm đã tìm + nút gợi ý của Quạ */
+.lo-nl.lo-thuoc { background: #2b1d3a; }
+.gk-dem { margin: 0; padding: 2px 8px; text-align: center; color: var(--vang); font-size: max(13px, calc(var(--k, .5) * 24px)); background: rgba(28,20,38,.7); border-radius: 6px; }
+.gk-goi-y { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.gk-qua { width: max(22px, calc(var(--k, .5) * 44px)); height: auto; }
+/* Kệ thuốc */
+.gk-ke-dem { text-align: center; color: var(--vang); font-size: 20px; margin: 0 0 2px; }
+.gk-loc { justify-content: center; gap: 6px; margin: 4px 0 8px; }
+.gk-ke { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
+.gk-o { display: flex; align-items: center; gap: 8px; padding: 4px 6px; background: rgba(0,0,0,.18); border: 2px solid var(--vien); border-radius: 6px; }
+.gk-o.bi-mat { box-shadow: inset 0 0 0 2px rgba(242,201,76,.35); }
+.gk-lo { width: 46px; height: 52px; object-fit: contain; flex: none; }
+.gk-than { flex: 1; min-width: 0; line-height: 1.15; }
+.gk-than b { font-size: 15px; }
+.gk-co { color: var(--chu2); }
+.gk-cong, .gk-goc { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; font-size: 13px; color: var(--chu2); }
+.gk-goc { color: var(--chu); }
+.gk-mon { display: inline-flex; align-items: center; }
+.gk-mon .icon { width: 22px; height: 22px; object-fit: contain; }
+.gk-mon.thieu { color: #ff9a7a; }
+.gk-mon.thieu .icon { opacity: .45; }
+.gk-nho { color: #ffb0a0; font-size: 12px; text-align: right; max-width: 70px; }
+/* Phát minh mới: tia sáng xoay sau lọ */
+.gk-pm { min-height: 150px; align-items: center; }
+.gk-pm .pm-lo { position: relative; width: auto; height: 140px; }
+.gk-tia { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255,226,122,.4) 0 12deg, transparent 12deg 30deg); animation: gk-xoay 6s linear infinite;
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+@keyframes gk-xoay { to { transform: rotate(360deg); } }
 /* khuấy: thanh nổi phía trên nồi */
 .lo-khuay { position: absolute; left: 36%; width: 28%; top: 37%; text-align: center; }
 .lo-khuay .khuay-thanh { margin: 0; height: max(22px, calc(var(--k, .5) * 42px)); }

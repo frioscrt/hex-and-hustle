@@ -4,6 +4,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 19/12 19h28 · **ĐỢT 10: GHÉP THUỐC DỊ (chế thuốc kiểu giả kim).** Clair thấy chế thuốc nhạt, muốn như game Alchemy trên Google Play (`com.ilyin.alchemy`: ghép 2 thứ ra thứ mới) nhưng là thuốc dị. **Clair chốt: thay hẳn cách chế cũ** (bỏ trộn %, giữ khuấy, nổ lò, độ bền). Đã bác: thêm Bàn Thí Nghiệm riêng song song với nồi cũ. Kế hoạch, cây ghép nháp 50 thứ (36 thuốc mới, giữ id 13 thuốc cũ), luật, 2 phiên 10.1/10.2 và prompt 3 tờ icon AQ, AR, AS ở `thiet-ke/gia-kim.md`. **Clair duyệt 19/12 19h45 ("Ổn rồi"): giữ nguyên tên, cặp ghép, câu tả, luật nháp**, **19/12 19h44 Clair gửi đủ tờ AQ, AR, AS, đạt** (lưu ở `thiet-ke/tham-khao/dot-10/`, chưa cắt; không cần xin hình nữa). **10.1 đã làm (PR nháp, ván v24), xem Bàn giao gần nhất.** Còn 10.2.
 - [ ] 18/12 · ✅ **Đã làm (PR nháp, ván v23), chờ Clair duyệt số nháp.** **VIỆC HÔM NAY + SỔ SƯU TẦM** (cách E Đợt 6 / B Đợt 8 chill). Nút **Sổ** trên thanh (hiện sau chuỗi dẫn dắt), 5 trang: Hôm nay · Thuốc · Món · Thuộc hạ · Cá. Số nháp ở `js/ngay-du-lieu.js`. **Clair chốt 18/12 23h06: chuỗi cộng dồn, bỏ ngày không mất** (`NGAY.lienNhau = false`, đúng như đã làm). Chưa làm: câu mô tả hài cho từng ô sổ (70 câu x 2 thứ tiếng, chờ Clair muốn mới viết).
 - [ ] 18/12 · **Bớt cảnh chiêu cuối (Clair chốt 18/12: "Chỉ lần đầu mỗi con").** Mỗi thuộc hạ chỉ có cắt cảnh đầy đủ (tối màn, dải chéo, câu thoại, dừng trận 1 giây) lần đầu tung trong trận; lần sau chỉ tên chiêu nhỏ nổi trên đầu con đó, trận không dừng. PR nháp, chờ Clair gộp.
 - [ ] 17/12 21h · **Mã quà Đá để quay thuộc hạ** (nhánh `claude/project-thread-o224id`, PR nháp gộp luôn PR #40 sao lưu + mã quà và đã nối với main). **Ván lên v20**: bước 19→20 thêm `maQua`, `saoLuuLuc` (PR #40 cũ dùng v19, trùng với bếp 8.2 nên đánh số lại). Thêm 1 mã Đá trong `MA` của `js/ma-qua.js` (chỉ lưu băm; mã thật Clair giữ): **Clair chốt 17/12 20h51: một mã, 18000 Đá**, không hạn, mỗi ván một lần. Gộp PR này thì đóng PR #40.
@@ -141,6 +142,14 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Bàn giao gần nhất
 
+- 19/12 · **Phiên 10.1: ghép thuốc kiểu giả kim** (nhánh `claude/project-thread-tzrvge`, xây trên PR #51). **Ván lên v24**: `nha.giaKim = { thu: { "a+b": 1 }, goiY }` (cặp đã thử, lúc gợi ý miễn phí gần nhất); thuốc đã tìm vẫn là `congThuc[id] > 0`. Bước 23→24: thuốc từng chế đúng = đã tìm; đang có Bùn thì Bùn cũng tính; mốc sổ Thuốc đổi 4/8/13 → 10/20/30/40/50 (đã nhận đủ 3 mốc cũ = đã nhận mốc 10).
+  - Cây ghép + cặp nổ + luật số ở `js/gia-kim-du-lieu.js`; chữ (tên 36 thuốc, câu tả, 20 câu Quạ khịa, giao diện) ở `js/chu-gia-kim.js`; Kệ thuốc + cắt cảnh Phát minh mới ở `js/bang-gia-kim.js`. Sổ công thức % cũ đã bỏ. Hình 36 lọ cắt từ AQ/AR/AS vào `hinh/icon/` (khai `thuoc-di-aq|ar|as` trong `cat.py`, cắt cỡ gốc rồi thu 0.62 vì thu trước thì nhãn dính hình).
+  - Lò: dải dưới có Nước, cây vườn, Bùn và mọi thuốc đang có. Bấm 2 thứ → nồi sôi 0,7 giây → kết quả, không khuấy. Bậy: khói phì, trả đồ, Quạ khịa. Nổ: như cũ + 1 Bùn. Ra 3 lọ (bí mật cũ 1), có Quý +1, Lò Đá Đen ×2, Chế Đôi như cũ. Kệ thuốc (nút Kệ hoặc tờ trên tường): lọc Tất cả/Đang có/Chế được, Chế = nguyên liệu gốc bay vào nồi rồi khuấy, đủ 6 điểm khuấy +1 lọ. Góc nồi: "Đã tìm n/50" + nút Gợi ý (miễn phí mỗi 10 phút, sau đó 15 xu; nói tên 1 thứ, thứ kia chỉ nói "đồ vườn"/"một lọ thuốc"/"chính nó").
+  - Đổi skill: Mũi Thính = 40/55/70/85/100% đánh hơi được cặp nổ (không cho bỏ vào); Bàn Tay Vàng = cặp nổ có lúc chỉ ra Bùn. Dẫn dắt: Thuốc Cảm giờ là Nấm + Nước.
+  - Số nháp chờ Clair: mốc sổ Thuốc (100 xu / 200 xu + 20 Đá + 2 hạt gai / 300 + 30 + 2 ớt / 400 + 50 + 2 sen / 800 + 100 + 3 mỗi loại), điểm khuấy đẹp 6, Mũi Thính %. Lưu ý kinh tế: chế lại tốn ít cây hơn trộn % cũ (vd Vàng Lỏng 6 thứ thay vì ~10), xem lại ở 10.2 nếu thấy giàu nhanh quá.
+  - Chưa làm (10.2): khách + đơn đặt đòi thuốc dị, 3 thuốc ném trong trận, trang Sổ dạng cây, Vạc Đồng đếm cặp chưa thử. Trước 10.2 thuốc dị mới chỉ dùng để ghép tiếp + sưu tầm (Túi chưa bán được).
+  - Kiểm: `thiet-ke/kiem/gia-kim.mjs` (24 đạt + ca cố ý sai trượt đúng); `viec-ngay` (sửa phép mốc thuốc theo mốc mới), `bep`, `cau`, `van-choi`, `hat-hiem` vẫn đạt.
+
 - 18/12 · **Việc hôm nay + Sổ sưu tầm** (nhánh `claude/project-thread-ih32n9`). **Ván lên v23**: `nha.viecNgay = { ngay, ds: [{ id, n, nhan }], doi, du }`, `nha.chuoi = { n, last, qua }`, `nha.so = { mon: { <món>: true }, moc: { thuoc, mon, th } }`; bước 22→23 thêm cả ba, món đang có trong kho (trừ cháy) coi như đã nấu.
   - Mỗi ngày (0h giờ máy) 3 việc bốc theo hạt giống ngày + lúc tạo ván, trong 11 loại (`VIEC_NGAY`): thu 10 nguyên liệu, chế đúng 3 mẻ, bán 4 khách, giao 1 đơn, thắng 2 trận, gọi 1 lượt (chỉ giao khi đang đủ 100 Đá), câu 3 lần, nấu 2 món, cho ăn 2 lần, sai 1 chuyến, đập 1 đợt sâu. Game báo qua `bao(loai, so)` ở `js/viec-ngay.js` (móc trong the-gioi, bep, cau, trieu-hoi, di-lam, sau-vuon, canh/tran). Mỗi việc 20 xu (bấm Nhận), đủ 3: +15 Đá + 2 mồi và +1 ngày chuỗi; tròn 7 ngày +100 Đá. Đổi 1 việc/ngày. Việc xong thì dải vàng báo (để dành tới lúc ra khỏi trận), nút Sổ có chấm đỏ.
   - Sổ: Thuốc 13 (chế đúng lần nào là có; bí mật hiện ??? tới khi phát minh), Món 12 (nấu không cháy), Thuộc hạ 29 (ô chưa có hiện dấu ?, vì chân dung là thẻ vuông), Cá = sổ câu cá cũ (mốc tự nhận như cũ). Mốc: Thuốc 4/8/13, Món 4/8/12, Thuộc hạ 10/20/29, bấm Nhận.
@@ -236,6 +245,7 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đã bác
 
+- 19/12 · Chế thuốc kiểu giả kim bằng Bàn Thí Nghiệm riêng, giữ nồi trộn % để chế hàng · Clair chọn thay hẳn cách chế cũ bằng ghép đôi (một hệ, đỡ rối).
 - 17/12 · Làm trận đánh xịn hơn bằng cách đổi sang đánh theo lượt 5 đấu 5 (B), hoặc thêm kéo quân đổi chỗ + phù thủy bắn tay (C) · Clair chọn A (giữ thủ thành, thêm chiêu cuối bấm tay): B phải làm lại trận, tháp, thành bạn, cân lại 6 vùng; C khó bấm chuẩn trên điện thoại.
 
 - 13/12 · Mua đất kiểu nhiều mảnh trên cùng nền Vườn, hoặc bỏ mua đất thay bằng nâng cấp luống · Clair chọn thêm cảnh Ruộng sau chòi.

@@ -32,7 +32,8 @@ export const NGAY = {
 
 // Sổ sưu tầm: mốc quà mỗi trang (nhận một lần, chạm nút Nhận). Trang Cá dùng mốc của sổ câu cá (cau-du-lieu.js, tự nhận lúc câu).
 export const MOC_SO = {
-  thuoc: [{ so: 4, xu: 50 }, { so: 8, xu: 100, da: 10 }, { so: 13, xu: 200, da: 50 }],
+  // Đợt 10.1 (nháp): mốc đã tìm 10/20/30/40/50 trong 50 thứ ghép được; hat = gói hạt hiếm
+  thuoc: [{ so: 10, xu: 100 }, { so: 20, xu: 200, da: 20, hat: { gai: 2 } }, { so: 30, xu: 300, da: 30, hat: { ot: 2 } }, { so: 40, xu: 400, da: 50, hat: { sen: 2 } }, { so: 50, xu: 800, da: 100, hat: { gai: 3, ot: 3, sen: 3 } }],
   mon: [{ so: 4, xu: 40, moi: 2 }, { so: 8, xu: 100, da: 10 }, { so: 12, xu: 200, da: 50 }],
   th: [{ so: 10, xu: 100, da: 20 }, { so: 20, xu: 200, da: 30 }, { so: 29, xu: 300, da: 50 }],
 };

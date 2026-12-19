@@ -17,7 +17,7 @@ const nut = (s, fn, cls = "") => { const b = el("button", "nut " + cls, s); b.ad
 const xu = (n) => el("span", "xu", img(anhXu()), String(n));
 const da = (n) => el("span", "xu da", img("hinh/tran-icon/da-hon.png"), String(n));
 const moi = (n) => el("span", "xu", img("hinh/viec-lam/moi-cau.png"), String(n));
-const qua = (m) => [m.xu ? xu(m.xu) : null, m.da ? da(m.da) : null, m.moi ? moi(m.moi) : null];
+const qua = (m) => [m.xu ? xu(m.xu) : null, m.da ? da(m.da) : null, m.moi ? moi(m.moi) : null, ...Object.entries(m.hat || {}).map(([id, n]) => el("span", "xu", img(`hinh/icon/${id}.png`), "×" + n))];
 
 const TRANG = ["hom-nay", "thuoc", "mon", "th", "ca"];
 let trang = "hom-nay";

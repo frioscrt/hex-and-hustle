@@ -146,40 +146,7 @@ export function moTui(capNhat) {
   ve();
 }
 
-// ---------- sổ công thức + độ bền + mua nồi đời mới ----------
-// Đợt 6.2: thả nguyên liệu, nấu, khuấy đã chuyển ra cảnh Lò (js/lo-noi.js). Bảng này chỉ còn sổ và nồi.
-export function moSoCongThuc(capNhat) {
-  let xemCT = null;
-  const ve = () => {
-    const n = nha(), noi = TG.noiDang(), khoi = [];
-    const so = el("div", "so-ct");
-    for (const id of THU_TU_THUOC) {
-      const m = TG.moTaCongThuc(id);
-      const b = el("button", "ct" + (xemCT === id ? " dang" : ""), img(anhThuoc(id)), el("span", "", chu("thuoc." + id)), m.muc === 2 ? el("i", "dau", chu("ct.thanh-thao")) : null);
-      b.addEventListener("click", () => { xemCT = xemCT === id ? null : id; ve(); });
-      so.append(b);
-    }
-    khoi.push(el("p", "goi-y", chu("goi.so")), so);
-    if (xemCT && !THUOC[xemCT].biMat) khoi.push(el("p", "the-ct", moCT(xemCT)));
-    // công thức bí mật: chưa phát minh thì "???" + lời đồn; đã phát minh thì có dấu "Tình cờ phát minh"
-    const soBM = THU_TU_BI_MAT.filter(TG.daPhatMinh).length;
-    const bm = el("div", "so-ct bi-mat");
-    for (const id of THU_TU_BI_MAT) {
-      const co = TG.daPhatMinh(id);
-      const b = el("button", "ct" + (co ? "" : " chua") + (xemCT === id ? " dang" : ""), co ? img(anhThuoc(id)) : el("i", "hoi", "?"), el("span", "", co ? chu("thuoc." + id) : "???"),
-        co ? Object.assign(img(anhThuoc("dau-phat-minh")), { className: "icon dau-pm" }) : null);
-      b.addEventListener("click", () => { xemCT = xemCT === id ? null : id; ve(); });
-      bm.append(b);
-    }
-    khoi.push(el("h3", "", chu("lo.bi-mat").replace("{n}", soBM).replace("{tong}", THU_TU_BI_MAT.length)), bm);
-    if (xemCT && THUOC[xemCT].biMat) khoi.push(el("p", "the-ct", TG.daPhatMinh(xemCT) ? [chu("ct.phat-minh") + " · ", moCT(xemCT), " " + chu("dung." + xemCT)] : chu("ct.don") + " “" + chu("don-bm." + xemCT) + "”"));
-    khoi.push(el("p", "goi-y nho", chu("lo.ben") + `: ${n.lo.ben}/${noi.ben} · ` + chu("loai-noi." + n.lo.loai)));
-    khoi.push(muaNoiKhoi(() => { ve(); capNhat?.(); }));
-    than.replaceChildren(...khoi);
-  };
-  moBang(chu("lo.so"), []);
-  ve();
-}
+// Đợt 10: sổ công thức trộn % bỏ, thay bằng Kệ thuốc (js/bang-gia-kim.js).
 // nồi vỡ: bấm nồi trong cảnh mở bảng sửa (và mua nồi đời mới)
 export function moLoVo(capNhat) {
   const ve = () => {
@@ -194,7 +161,7 @@ export function moLoVo(capNhat) {
   ve();
 }
 // mua nồi đời kế tiếp (thay nồi đang dùng)
-function muaNoiKhoi(xong) {
+export function muaNoiKhoi(xong) {
   const n = nha(), ke = TG.noiKe();
   if (!ke) return el("span");
   const noi = NOI[ke];
@@ -235,21 +202,6 @@ export function moDonDat(capNhat) {
   moBang(chu("bang.don"), []);
   ve();
 }
-
-// Tờ công thức hiện dần theo số lần chế đúng
-function moCT(id) {
-  const { muc, lan, cong } = TG.moTaCongThuc(id);
-  const ds = Object.entries(cong).sort((a, b) => b[1] - a[1]);
-  const ten = tenNL;
-  let s;
-  if (muc === 0) {
-    s = ds.map(([k, p]) => chu(p >= 45 ? "ct.nhieu" : p >= 25 ? "ct.vua" : "ct.chut") + " " + ten(k)).join(", ");
-  } else if (muc === 1) {
-    s = ds.map(([k, p]) => `${ten(k)} ${Math.max(0, p - 10)}–${p + 10}%`).join(", ");
-  } else s = ds.map(([k, p]) => `${ten(k)} ${p}%`).join(", ");
-  return `${chu("thuoc." + id)}: ${s}. (${chu("ct.lan")} ${lan})`;
-}
-const tenNL = (id) => chu(id === "nuoc" ? "nl.nuoc" : id === "bun" ? "thuoc.bun" : "cay." + id);
 
 // ---------- khách ở quầy ----------
 export function moKhach(k, xong, capNhat) {

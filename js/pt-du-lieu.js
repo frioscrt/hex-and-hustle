@@ -54,7 +54,7 @@ export const SK_CAP = {
   "xieng-gai": { giay: [3.5, 4, 4.5, 5, 6], cho: [25, 24, 23, 22, 20] }, // giây trói chân
   "hut-mau": { cong: [25, 33, 41, 50, 60], cho: [30, 29, 28, 27, 25] }, // máu rút, hồi cho phù thủy
   "tay-vang": { bot: [10, 20, 30, 40, 50] }, // % bớt tỉ lệ nổ lò (phần bớt thành Bùn Thất Bại)
-  "mui-thinh": { nguong: [25, 20, 15, 12, 10] }, // nồi báo khi lệch quá bao nhiêu %
+  "mui-thinh": { bao: [40, 55, 70, 85, 100] }, // Đợt 10: % đánh hơi được cặp sắp nổ lò (không cho bỏ vào)
   "mieng-ngot": { them: [10, 15, 20, 25, 30] }, // % khách trả thêm
   "che-doi": { ti: [15, 25, 35, 45, 60] }, // % chế đúng thì ra gấp đôi số lọ
   "phan-bon": { nhanh: [10, 20, 30, 40, 50] }, // % cây lớn nhanh hơn

@@ -1,6 +1,7 @@
 // Luật Đợt 1: vườn lớn theo phút thật, lò chế theo độ lệch, khách tới tiệm. Mọi thay đổi ván đi qua sua() của luu.js.
 import { van, sua } from "./luu.js";
-import { CAY, THUOC, THU_TU_THUOC, THU_TU_MOI_THUOC, BUN, BANG_LECH, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
+import { CAY, THUOC, THU_TU_THUOC, BUN, NOI, THU_TU_NOI, KHACH, LUAT } from "./du-lieu.js";
+import { GOC, GHEP, KET_QUA, NO, THU_TU_TIM, GIA_KIM, khoaCap, gocCheLai } from "./gia-kim-du-lieu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { phat } from "./am-thanh.js";
 import { themKN, soSk } from "./phu-thuy-cap.js";
@@ -119,77 +120,112 @@ export function banNL(id, quy = false) {
   return gia;
 }
 
-// ---------- lò ----------
+// ---------- lò: ghép thuốc kiểu giả kim (Đợt 10) ----------
+// Bỏ 2 thứ vào nồi: cặp đúng ra thuốc (lần đầu = phát minh mới), cặp bậy trả lại đồ, cặp nguy hiểm nổ lò.
+// Thuốc đã tìm ra thì chế lại 1 chạm ở Kệ thuốc: trừ thẳng nguyên liệu gốc, khuấy đẹp thêm 1 lọ.
+// congThuc[id] = số lần đã ra thuốc đó (> 0 = đã tìm ra). giaKim.thu = các cặp đã thử (Vạc Đồng đếm ở 10.2), giaKim.goiY = lúc xin gợi ý miễn phí gần nhất.
 export const noiDang = () => NOI[nha().lo.loai];
-export function moTaCongThuc(id) {
-  // số lần chế đúng → mức hiện: 0 = mô tả mờ, 1–2 = khoảng, 3+ = số đúng
-  const lan = nha().congThuc[id] || 0;
-  return { lan, muc: lan >= LUAT.thanhThao ? 2 : lan >= 1 ? 1 : 0, cong: THUOC[id].cong };
+export const daTim = (id) => (nha().congThuc[id] || 0) > 0;
+export const soDaTim = () => THU_TU_TIM.filter(daTim).length;
+export const TONG_TIM = THU_TU_TIM.length;
+// còn bao nhiêu trong kho (Nước vô hạn). quy = nguyên liệu Quý
+export function coTrongKho(id, quy = false) {
+  const k = nha().kho;
+  if (id === "nuoc") return Infinity;
+  if (id === "bun") return k.bun || 0;
+  if (CAY[id]) { const x = k.nl[id]; return x ? (quy ? x.q : x.t) : 0; }
+  return k.thuoc[id] || 0;
 }
-// Độ lệch giữa nồi (đếm ô) và công thức: tổng chênh phần trăm chia đôi. Thiếu hẳn nguyên liệu chính = lệch rất nặng.
-export function doLech(dem, cong) {
-  const tong = Object.values(dem).reduce((a, b) => a + b, 0);
-  if (!tong) return 100;
-  const ids = new Set([...Object.keys(dem), ...Object.keys(cong)]);
-  let lech = 0;
-  for (const id of ids) lech += Math.abs(((dem[id] || 0) / tong) * 100 - (cong[id] || 0));
-  lech /= 2;
-  const chinh = Object.entries(cong).sort((a, b) => b[1] - a[1])[0][0];
-  if (!dem[chinh]) lech = Math.max(lech, 75);
-  return Math.round(lech);
-}
-// Nồi đang hướng tới thuốc nào (công thức gần nhất)
-export function ganNhat(dem) {
-  let tot = null;
-  for (const id of THU_TU_MOI_THUOC) { // cả công thức bí mật (chưa phát minh vẫn chế trúng được)
-    const l = doLech(dem, THUOC[id].cong);
-    if (!tot || l < tot.lech) tot = { id, lech: l };
-  }
-  return tot;
-}
-// keo = phần trăm kéo thêm từ minigame khuấy nồi (0–10). Nồi noNua: nổ giảm một nửa, phần bớt sang hỏng.
-export function tiLe(lech, coQuy, keo = 0, noi = noiDang()) {
-  const ti = [...BANG_LECH.find((b) => lech <= b.toi).ti];
-  // kéo về phía tốt: lấy từ nổ trước, rồi tới hỏng
-  let k = (coQuy ? LUAT.quyKeo : 0) + Math.min(LUAT.khuay.toiDa, keo);
-  const a = Math.min(k, ti[2]); ti[2] -= a; k -= a;
-  const b = Math.min(k, ti[1]); ti[1] -= b;
-  ti[0] += a + b;
-  if (noi.noNua) { const n = Math.floor(ti[2] / 2); ti[2] -= n; ti[1] += n; }
-  // skill Bàn Tay Vàng: bớt tỉ lệ nổ, phần bớt thành hỏng
-  const tv = soSk("tay-vang");
-  if (tv) { const n = Math.round((ti[2] * tv.bot) / 100); ti[2] -= n; ti[1] += n; }
-  return ti;
-}
-// Nấu. chon = [{ id, quy }] từng ô đã bỏ. Trả về { kq: "dung"|"hong"|"no", thuoc, lech, ti }
-export function nau(chon, keo = 0) {
-  const n = nha();
-  if (n.lo.vo || !chon.length) return null;
-  const dem = {};
-  let coQuy = false;
-  for (const c of chon) { dem[c.id] = (dem[c.id] || 0) + 1; if (c.quy) coQuy = true; }
-  const { id, lech } = ganNhat(dem);
-  const ti = tiLe(lech, coQuy, keo);
-  const r = Math.random() * 100;
-  const kq = r < ti[0] ? "dung" : r < ti[0] + ti[1] ? "hong" : "no";
-  // chế đúng 1 mẻ ra LUAT.meRa lọ (thuốc bí mật 1 lọ); nồi đôi nhân 2. Hỏng thì vẫn 1 Bùn (nồi đôi 2).
-  let so = (noiDang().doi ? 2 : 1) * (kq === "dung" && !THUOC[id].biMat ? LUAT.meRa : 1);
-  // skill Chế Đôi: chế đúng thì có tỉ lệ ra gấp đôi
+// thuốc cần nhiều nguyên liệu gốc thì nồi đất không chịu nổi
+export const canNoiSat = (id) => nha().lo.loai === "dat" && Object.entries(gocCheLai(id)).reduce((a, [k, n]) => a + (k === "nuoc" ? 0 : n), 0) >= GIA_KIM.canNoiSat;
+export const laNguyHiem = (a, b) => NO.has(khoaCap(a, b));
+// số lọ ra một mẻ: 3 (thuốc bí mật cũ 1), có Quý +1, khuấy đẹp +1, nồi đôi ×2, skill Chế Đôi có lúc ×2
+function soRa(id, coQuy, khuayDep) {
+  let so = (THUOC[id]?.biMat ? 1 : LUAT.meRa) + (coQuy ? 1 : 0) + (khuayDep ? 1 : 0);
+  if (noiDang().doi) so *= 2;
   const cd = soSk("che-doi");
-  const doi = kq === "dung" && cd && Math.random() * 100 < cd.ti;
-  if (doi) so *= 2;
-  // công thức bí mật chế trúng lần đầu: "Tình cờ phát minh"
-  const phatMinh = kq === "dung" && !!THUOC[id].biMat && !n.congThuc[id];
+  const doi = !!cd && Math.random() * 100 < cd.ti;
+  return { so: doi ? so * 2 : so, cheDoi: doi };
+}
+function truDo(v, id, quy, n = 1) {
+  const k = v.nha.kho;
+  if (id === "nuoc") return;
+  if (id === "bun") k.bun -= n;
+  else if (CAY[id]) k.nl[id][quy ? "q" : "t"] -= n;
+  else k.thuoc[id] -= n;
+}
+function themRa(v, id, so) {
+  const k = v.nha.kho;
+  if (id === "bun") k.bun += so; else k.thuoc[id] = (k.thuoc[id] || 0) + so;
+  v.nha.congThuc[id] = (v.nha.congThuc[id] || 0) + 1;
+}
+function raDung(id, so, cheDoi, moi) {
+  phat("nau-dung");
+  if (id !== "bun") { themKN(CAP.kn.cheDung); bao("che"); }
+  return { kq: "dung", thuoc: id, so, cheDoi, moi };
+}
+// Ghép 2 thứ. a, b = { id, quy }. Trả về { kq: "dung" | "vo-nghia" | "noi-nho" | "hong" | "no", thuoc, so, moi, cheDoi }
+export function ghep(a, b) {
+  const n = nha();
+  if (n.lo.vo || !a || !b) return null;
+  const cung = a.id === b.id && !!a.quy === !!b.quy;
+  if (cung ? coTrongKho(a.id, a.quy) < 2 : coTrongKho(a.id, a.quy) < 1 || coTrongKho(b.id, b.quy) < 1) return null;
+  const khoa = khoaCap(a.id, b.id), ra = KET_QUA.get(khoa);
+  sua((v) => { (v.nha.giaKim ||= { thu: {}, goiY: 0 }).thu[khoa] = 1; });
+  const tru = (v) => { truDo(v, a.id, a.quy); truDo(v, b.id, b.quy); };
+  if (NO.has(khoa)) {
+    // skill Bàn Tay Vàng: có lúc chỉ hỏng (ra Bùn) thay vì nổ
+    const tv = soSk("tay-vang"), hong = !!tv && Math.random() * 100 < tv.bot;
+    const so = noiDang().noNua && !hong && Math.random() < 0.5 ? null : 1; // Chảo Linh Hồn: nổ giảm một nửa (nửa còn lại thành hỏng)
+    const kq = hong || so === null ? "hong" : "no";
+    sua((v) => { tru(v); v.nha.kho.bun += 1; if (kq === "no") { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; } });
+    phat(kq === "no" ? "no" : "nau-hong");
+    return { kq, thuoc: "bun", so: 1 };
+  }
+  if (!ra) { phat("khong"); return { kq: "vo-nghia" }; }
+  if (canNoiSat(ra)) { phat("khong"); return { kq: "noi-nho", thuoc: ra }; }
+  const moi = !daTim(ra);
+  const { so, cheDoi } = soRa(ra, !!(a.quy || b.quy), false);
+  sua((v) => { tru(v); themRa(v, ra, so); });
+  return raDung(ra, so, cheDoi, moi);
+}
+// Chế lại thuốc đã tìm ra: cần đủ nguyên liệu gốc (dùng thường trước, thiếu thì lấy Quý). Trả về null nếu thiếu.
+export function canCheLai(id) {
+  const ds = [];
+  for (const [k, n] of Object.entries(gocCheLai(id))) {
+    if (k === "nuoc") continue;
+    const t = coTrongKho(k, false), q = CAY[k] ? coTrongKho(k, true) : 0;
+    if (t + q < n) return null;
+    ds.push([k, Math.min(t, n), n - Math.min(t, n)]); // [id, số thường, số Quý]
+  }
+  return ds;
+}
+export const duCheLai = (id) => daTim(id) && !canNoiSat(id) && !!canCheLai(id);
+export function cheLai(id, diemKhuay = 0) {
+  const ds = canCheLai(id);
+  if (nha().lo.vo || !daTim(id) || canNoiSat(id) || !ds) return null;
+  const { so, cheDoi } = soRa(id, ds.some((x) => x[2] > 0), diemKhuay >= GIA_KIM.khuayDep);
   sua((v) => {
-    const k = v.nha.kho;
-    for (const c of chon) if (c.id === "bun") k.bun--; else if (c.id !== "nuoc") k.nl[c.id][c.quy ? "q" : "t"]--;
-    if (kq === "dung") { k.thuoc[id] = (k.thuoc[id] || 0) + so; v.nha.congThuc[id] = (v.nha.congThuc[id] || 0) + 1; }
-    else if (kq === "hong") k.bun += so;
-    else { v.nha.lo.ben--; if (v.nha.lo.ben <= 0) v.nha.lo.vo = true; }
+    for (const [k, t, q] of ds) { if (t) truDo(v, k, false, t); if (q) truDo(v, k, true, q); }
+    themRa(v, id, so);
   });
-  phat(kq === "dung" ? "nau-dung" : kq === "hong" ? "nau-hong" : "no");
-  if (kq === "dung") { themKN(CAP.kn.cheDung); bao("che"); }
-  return { kq, thuoc: id, lech, ti, so, cheDoi: !!doi, phatMinh };
+  return { ...raDung(id, so, cheDoi, false), khuayDep: diemKhuay >= GIA_KIM.khuayDep };
+}
+// Gợi ý của Quạ: một thứ chưa tìm ra mà cả hai thứ để ghép đều đã có (gốc hoặc đã tìm ra). Miễn phí mỗi 10 phút, không thì tốn xu.
+export const goiYMienPhiSau = () => Math.max(0, (nha().giaKim?.goiY || 0) + GIA_KIM.goiYPhut * PHUT - Date.now());
+const coSan = (id) => GOC.includes(id) || daTim(id);
+export function coGoiY() {
+  return GHEP.find(([a, b, ra]) => !daTim(ra) && coSan(a) && coSan(b)) || null;
+}
+export function xinGoiY() {
+  const g = coGoiY();
+  if (!g) return null;
+  const free = goiYMienPhiSau() <= 0;
+  if (!free && nha().xu < GIA_KIM.goiYGia) return { thieuXu: true };
+  sua((v) => { const gk = (v.nha.giaKim ||= { thu: {}, goiY: 0 }); if (free) gk.goiY = Date.now(); else v.nha.xu -= GIA_KIM.goiYGia; });
+  phat(free ? "bam" : "xu");
+  const [a, b] = g;
+  return { a, b, free };
 }
 export function suaLo() {
   const n = nha(), noi = noiDang();

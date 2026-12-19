@@ -1,17 +1,21 @@
 // Cảnh Lò: trong chòi. Nồi đặt trên vòng đá, lửa cháy dưới nồi, hơi bốc lên. Quạ Mỹ đậu trên sào.
 // Đợt 6.2: chế thuốc ngay trên nồi (js/lo-noi.js): dải nguyên liệu dưới màn, nút Nấu cạnh nồi, khuấy trên nồi.
-// Sổ công thức mở bằng mấy tờ công thức dán trên tường hoặc nút Sổ đầu dải. Nồi vỡ: bấm nồi để sửa.
+// Đợt 10: Kệ thuốc (thuốc đã tìm ra, chế lại 1 chạm) mở bằng mấy tờ dán trên tường hoặc nút Kệ đầu dải. Nồi vỡ: bấm nồi để sửa.
 // Nổ lò: nồi vỡ, phù thủy mặt đen, khói 3 giây.
 import { veHinh } from "../hinh.js";
 import { van } from "../luu.js";
 import { NHOM_ICON } from "../hinh-vat.js";
-import { moSoCongThuc, moLoVo, moPhatMinh } from "../bang.js";
+import { moLoVo } from "../bang.js";
+import { moKeThuoc, moPhatMinhMoi } from "../bang-gia-kim.js";
+import { GIA_KIM } from "../gia-kim-du-lieu.js";
 import { t as chu } from "../chu.js";
-import { NL, NX, NY, veNoi, veTren, veUI, vaoLo, raLo, dienKetQua, khuayMot, dangKhuay, soTrongNoi } from "../lo-noi.js";
+import { NL, NX, NY, veNoi, veTren, veUI, vaoLo, raLo, dienKetQua, khuayMot, dangKhuay, cheLai } from "../lo-noi.js";
 
 const QB = "do/qua-bu-nhin";
 const DIEM_BONG = { x: 440, y: 560, w: 200, h: 10 }; // bóng chữ kết quả nằm trên đầu phù thủy, chừa chỗ cho lọ bật lên
 const DIEM_NOI = { khoa: "vat.noi", x: 615, y: 520, w: 285, h: 260, lam: true };
+const DIEM_QUA = { khoa: "vat.qua", x: 300, y: 225, w: 120, h: 105, noi: "noi.qua" };
+let khia = 0; // câu khịa kế tiếp của Quạ (xoay vòng)
 
 export const QUA = { x: 358, y: 326, s: 0.5 };
 export function khungQua(t, cham) {
@@ -22,13 +26,20 @@ export function khungQua(t, cham) {
 function sauKhiNau(kq, c) {
   if (!kq) return;
   const ten = chu("thuoc." + kq.thuoc), v = DIEM_BONG;
-  if (kq.kq === "dung") c.bong(v, chu("bao.ra-thuoc").replace("{thuoc}", (kq.so > 1 ? kq.so + " " : "") + ten) + (kq.cheDoi ? " " + chu("bao.che-doi") : ""));
+  if (kq.kq === "vo-nghia") { // ghép bậy: trả lại đồ, Quạ khịa
+    c.bong(DIEM_QUA, chu("gk.khia." + (1 + (khia++ % GIA_KIM.soCauKhia))), "noi");
+    c.capNhat(); veUI();
+    return;
+  }
+  if (kq.kq === "noi-nho") { c.bong(DIEM_NOI, chu("gk.noi-nho")); return; }
+  if (kq.kq === "dung") c.bong(v, kq.thuoc === "bun" ? chu("gk.ra-bun").replace("{n}", kq.so)
+    : chu("bao.ra-thuoc").replace("{thuoc}", (kq.so > 1 ? kq.so + " " : "") + ten) + (kq.cheDoi ? " " + chu("bao.che-doi") : "") + (kq.khuayDep ? " " + chu("gk.khuay-dep") : ""));
   else if (kq.kq === "hong") { c.bong(v, chu("bao.hong")); c.rung(4, 200); }
   else { c.no(); c.bong(v, chu(van().nha.lo.vo ? "bao.no-vo" : "bao.no")); }
   if (kq.kq !== "no") dienKetQua(kq);
   c.capNhat();
   veUI();
-  if (kq.phatMinh) setTimeout(() => moPhatMinh(kq.thuoc), 1500); // để lọ bật lên khỏi nồi trước
+  if (kq.moi) setTimeout(() => moPhatMinhMoi(kq.thuoc), 1300); // để lọ bật lên khỏi nồi trước
 }
 
 export default {
@@ -41,7 +52,8 @@ export default {
     vaoLo({
       kieuPT: c.kieuPT,
       bongNoi: (s) => c.bong(DIEM_NOI, s),
-      moSo: () => moSoCongThuc(capNhat),
+      moSo: () => moKeThuoc(capNhat, cheLai),
+      quaNoi: (s) => c.bong(DIEM_QUA, s, "noi"),
       sauKhiNau: (kq) => sauKhiNau(kq, c),
     });
   },
@@ -84,10 +96,10 @@ export default {
   },
   lam(v, c) {
     const capNhat = () => { c.capNhat(); veUI(); };
-    if (v.so) return moSoCongThuc(capNhat);
+    if (v.so) return moKeThuoc(capNhat, cheLai);
     if (van().nha.lo.vo) return moLoVo(capNhat);
     if (dangKhuay()) return khuayMot();
-    c.bong(v, chu(soTrongNoi() ? "lo.goi-nau" : "lo.goi-tha-noi"));
+    c.bong(v, chu("lo.goi-tha-noi"));
   },
   diem: [
     { khoa: "vat.cua-vuon", x: 30, y: 120, w: 250, h: 480, toi: "vuon" },
@@ -95,6 +107,6 @@ export default {
     { khoa: "vat.ke", x: 600, y: 100, w: 590, h: 260, tui: true },
     { khoa: "lo.so", x: 390, y: 115, w: 205, h: 255, lam: true, so: true }, // mấy tờ công thức dán trên tường
     DIEM_NOI,
-    { khoa: "vat.qua", x: 300, y: 225, w: 120, h: 105, noi: "noi.qua" },
+    DIEM_QUA,
   ],
 };
