@@ -179,7 +179,7 @@ man.addEventListener("pointermove", (ev) => {
 
 // cảnh gọi lại main qua đây: hiện bóng chữ, đổi dáng phù thủy, nổ lò, cập nhật tiền
 const CTX = {
-  bong: (v, s) => hienBong(v, s),
+  bong: (v, s, kieu) => hienBong(v, s, kieu),
   kieuPT: (kieu, ms) => { tamPT = { kieu, den: performance.now() + ms }; },
   no: () => { const b = performance.now(); no.tu = b; no.den = b + 3000; },
   capNhat: () => capNhatHud(),

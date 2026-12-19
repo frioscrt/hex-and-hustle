@@ -9,7 +9,7 @@
 import { van, sua } from "./luu.js";
 import { taoNgauNhien } from "./ngau-nhien.js";
 import { VIEC_NGAY, THU_TU_VIEC_NGAY, NGAY, MOC_SO } from "./ngay-du-lieu.js";
-import { THU_TU_THUOC, THU_TU_BI_MAT } from "./du-lieu.js";
+import { THU_TU_TIM } from "./gia-kim-du-lieu.js";
 import { THU_TU_MON } from "./bep-du-lieu.js";
 import { THU_TU_QUAN } from "./tran-du-lieu.js";
 import { THU_TU_CA } from "./cau-du-lieu.js";
@@ -103,7 +103,7 @@ export function soChoNhanSo() {
 
 // ---------- Sổ sưu tầm ----------
 export const DS_SO = {
-  thuoc: [...THU_TU_THUOC, ...THU_TU_BI_MAT],
+  thuoc: THU_TU_TIM, // Đợt 10: 50 thứ ghép ra được (gồm Bùn)
   mon: THU_TU_MON,
   th: THU_TU_QUAN,
   ca: THU_TU_CA,
@@ -129,6 +129,7 @@ export function nhanMocSo(trang) {
     v.nha.xu += m.xu || 0;
     v.nha.da = (v.nha.da || 0) + (m.da || 0);
     v.nha.kho.moi = (v.nha.kho.moi || 0) + (m.moi || 0);
+    for (const [id, n] of Object.entries(m.hat || {})) v.nha.kho.hat[id] = (v.nha.kho.hat[id] || 0) + n; // hạt hiếm (mốc trang Thuốc)
   });
   return m;
 }

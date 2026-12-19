@@ -17,7 +17,7 @@ await p.reload(); await p.waitForTimeout(1500);
 const kq = await p.evaluate(async () => {
   const out = [], ok = (ten, dk) => out.push((dk ? "DAT  " : "TRUOT") + " " + ten);
   const v = window.__hh.van(), VN = await import("/js/viec-ngay.js"), D = await import("/js/ngay-du-lieu.js");
-  ok("nâng lên v23", v.phienBan === 23);
+  ok("nâng lên bản mới nhất (≥ v23)", v.phienBan >= 23);
   ok("món trong kho cũ ghi vào sổ, món cháy không", v.nha.so.mon["canh-nam"] === true && !v.nha.so.mon.chay);
   const vn = VN.homNay();
   ok("3 việc, không trùng", vn.ds.length === 3 && new Set(vn.ds.map((x) => x.id)).size === 3);
@@ -61,10 +61,11 @@ const kq = await p.evaluate(async () => {
   // sổ
   ok("sổ món đếm 1", VN.soDaCo("mon") === 1);
   ok("sổ thuộc hạ có 3 quân sẵn", VN.soDaCo("th") >= 3);
-  window.__hh.sua((x) => { for (const id of ["cam", "moc-toc", "ngu", "hoi-mau"]) x.nha.congThuc[id] = 1; x.nha.so.moc = {}; });
-  ok("đủ 4 thuốc: mốc chờ nhận", VN.mocCho("thuoc"));
+  // Đợt 10: trang Thuốc = 50 thứ ghép được, mốc 10/20/...
+  window.__hh.sua((x) => { for (const id of VN.DS_SO.thuoc.slice(0, 10)) x.nha.congThuc[id] = 1; x.nha.so.moc = {}; });
+  ok("đủ 10 thuốc: mốc chờ nhận", VN.mocCho("thuoc"));
   const xu1 = window.__hh.van().nha.xu, m = VN.nhanMocSo("thuoc");
-  ok("nhận mốc 4 thuốc: +50 xu, mốc kế là 8", m?.xu === 50 && window.__hh.van().nha.xu === xu1 + 50 && VN.mocKe("thuoc").so === 8 && !VN.mocCho("thuoc"));
+  ok("nhận mốc 10 thuốc: +100 xu, mốc kế là 20", m?.xu === 100 && window.__hh.van().nha.xu === xu1 + 100 && VN.mocKe("thuoc").so === 20 && !VN.mocCho("thuoc"));
   // bếp ghi món vào sổ, cháy thì không
   VN.ghiMon("chay"); VN.ghiMon("goi-rong");
   ok("ghiMon: Gỏi Rong vào sổ, cháy không", VN.daCoSo("mon", "goi-rong") && !window.__hh.van().nha.so.mon.chay);

@@ -121,6 +121,14 @@ BANG_TO = {
     "bi-mat": dict(nguon="dot-4/to-aa-bi-mat.png", ra="icon", thu=0.55, giu_lo=True, lo_nho=150,
                    giu_xam={"hoi-han"}, khong_bong={"hoi-han"},  # thuỷ tinh xám nứt gần màu nền: không xoá lỗ kín, đáy lọ không coi là bóng
                    o=["hon-loan", "sam-set", "vang-long", "hoi-han", "noi-loan", "noi-loan-nho", "dau-phat-minh"]),
+    # Đợt 10 (19/12): tờ AQ, AR, AS 36 lọ thuốc dị (ghép giả kim). Tên theo id trong js/gia-kim-du-lieu.js
+    # thu trước khi cắt thì chữ nhãn dính vào lá/cánh, không tách được: cắt ở cỡ gốc rồi mới thu (thu_sau)
+    "thuoc-di-aq": dict(nguon="dot-10/to-aq-thuoc-di.png", ra="icon", thu_sau=0.62, chi_than={"ca-sau"}, giu_lo=True, lo_nho=150,
+                        o=["ot-cay", "nong-tinh", "ngap-lay", "ca-sau", "mang-ca", "ngua", "chill", "hat-xi", "xu-long", "nhot", "mo-dep", "rau-lua"]),
+    "thuoc-di-ar": dict(nguon="dot-10/to-ar-thuoc-di.png", ra="icon", thu_sau=0.62, chi_than={"giap-gai"}, giu_lo=True, lo_nho=150,
+                        o=["mo-hoi", "giai-doc", "hoi", "hoa-ca", "ngu-dong", "hai-mat", "an-va", "nuoc-cong", "giap-gai", "dich-vp", "mong-du", "bat-tu"]),
+    "thuoc-di-as": dict(nguon="dot-10/to-as-thuoc-di.png", ra="icon", thu_sau=0.62, giu_lo=True, lo_nho=150,
+                        o=["li-don", "ha-hoa", "ca-map", "thien-su", "doi-no", "giau-1p", "toc-bo-di", "bay-tron", "ac-mong", "kiep-sau", "nuoc-lau", "nghi-phep"]),
     # tờ M: 3 icon skill còn thiếu, vẽ to gấp ~3 tờ L nên thu 0.35 cho cùng cỡ
     "sk-them": dict(nguon="dot-2/to-m-skill.png", ra="sk-them", thu=0.35, giu_lo=True, lo_nho=150,
                     o=["sk-che-doi", "sk-phan-bon", "sk-giam-gia"]),
@@ -431,6 +439,9 @@ def cat_to(ten, cfg):
         anh[k] = img[by0:by1, bx0:bx1]
     anh.update(the)
     for k in cfg.get("bo", ()): anh.pop(k, None)
+    if cfg.get("thu_sau"):  # cắt ở cỡ gốc (nhãn tách dễ hơn) rồi mới thu cho cùng cỡ bộ
+        f = cfg["thu_sau"]
+        anh = {k: np.array(Image.fromarray(v, "RGBA").resize((max(1, round(v.shape[1] * f)), max(1, round(v.shape[0] * f))), Image.LANCZOS)) for k, v in anh.items()}
     if cfg.get("lat"): anh = {k: (v if k in the else np.ascontiguousarray(v[:, ::-1])) for k, v in anh.items()}  # chân dung giữ chữ đọc được
     meta = {}
     for k, img in anh.items():

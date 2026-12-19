@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 23;
+export const PHIEN_BAN = 24;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau(), ...nhaCau(), ...nhaNgay() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau(), ...nhaCau(), ...nhaNgay(), ...nhaGiaKim() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -141,6 +141,12 @@ function nhaNgay() {
   return { viecNgay: { ngay: "", ds: [], doi: 0, du: false }, chuoi: { n: 0, last: "", qua: 0 }, so: { mon: {}, moc: {} } };
 }
 
+// Phần thêm ở phiên bản 24 (Đợt 10.1 ghép thuốc kiểu giả kim): các cặp đã thử (khoá "a+b"), lúc xin gợi ý miễn phí gần nhất.
+// Thuốc đã tìm ra vẫn là congThuc[id] > 0 (Bùn cũng ghi ở đây).
+function nhaGiaKim() {
+  return { giaKim: { thu: {}, goiY: 0 } };
+}
+
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
   2: (v) => { Object.assign(v.nha, nhaDot1b()); v.phienBan = 3; return v; },
@@ -219,6 +225,16 @@ const NANG_CAP = {
     Object.assign(v.nha, nhaNgay());
     for (const [id, o] of Object.entries(v.nha.kho?.mon || {})) if (id !== "chay" && (o.t || o.n)) v.nha.so.mon[id] = true;
     v.phienBan = 23; return v;
+  },
+  // Đợt 10.1: thuốc nào từng chế đúng coi như đã tìm ra (congThuc giữ nguyên); đang có Bùn thì Bùn cũng tính đã tìm.
+  // Sổ trang Thuốc đổi mốc (4/8/13 → 10/20/30/40/50): đã nhận đủ 3 mốc cũ thì coi như đã nhận mốc 10, còn lại tính lại từ đầu.
+  23: (v) => {
+    Object.assign(v.nha, nhaGiaKim());
+    v.nha.congThuc ||= {};
+    if (v.nha.kho?.bun > 0) v.nha.congThuc.bun ||= 1;
+    const moc = v.nha.so?.moc;
+    if (moc?.thuoc) moc.thuoc = moc.thuoc >= 3 ? 1 : 0;
+    v.phienBan = 24; return v;
   },
 };
 function nangCap(v) {

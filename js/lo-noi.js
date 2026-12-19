@@ -2,10 +2,13 @@
 // Dải nguyên liệu dưới màn: bấm một cái là nguyên liệu bay vòng cung rơi tõm vào nồi, nước bắn.
 // Mặt nước đổi màu theo hỗn hợp, sủi to dần theo số đã bỏ, vạch nhỏ dưới miệng nồi đếm x/10.
 // Nấu! → khuấy ngay trên nồi (bấm nồi hay nút Khuấy! khi que vào vùng vàng, có Bỏ qua) → lọ bật ra bay vào Túi.
-// Luật chế (độ lệch, tỉ lệ, Quý, bí mật, Chế Đôi) vẫn ở the-gioi.js, ở đây chỉ đổi cách bấm và cách hiện.
+// Đợt 10: ghép kiểu giả kim. Bấm 2 thứ (nguyên liệu vườn, Nước, Bùn, thuốc đã có) → rơi vào nồi → sôi → ra kết quả, không khuấy.
+// Chế lại thuốc đã tìm ra: bấm Chế ở Kệ thuốc → nguyên liệu gốc bay vào nồi → khuấy (đẹp thì +1 lọ).
+// Luật (cặp đúng/bậy/nổ, số lọ, gợi ý) ở the-gioi.js, ở đây chỉ cách bấm và cách hiện.
 import { van } from "./luu.js";
 import { t as chu, layNgonNgu as layNgonNguUI } from "./chu.js";
-import { CAY, THU_TU_CAY, NUOC, BUN, LUAT, NOI } from "./du-lieu.js";
+import { CAY, THU_TU_CAY, NUOC, BUN, LUAT, NOI, THUOC, THU_TU_MOI_THUOC } from "./du-lieu.js";
+import { GIA_KIM, gocCheLai } from "./gia-kim-du-lieu.js";
 import { anhNL, anhThuoc } from "./hinh-vat.js";
 import * as TG from "./the-gioi.js";
 import { phat } from "./am-thanh.js";
@@ -31,6 +34,9 @@ export const dangNoi = () => DANG[nha().lo.loai] || DANG.sat;
 
 // ---------- trạng thái ----------
 let chon = []; // [{ id, quy }] đã thả (kể cả đang bay)
+let cheLaiId = null; // đang chế lại thuốc này (null = đang ghép thử)
+let dangGhep = false; // 2 thứ đã vào nồi, đang sôi chờ kết quả
+let phi = null; // ghép bậy: nồi phì khói { tu }
 let roi = 0; // số đã rơi tới nồi (màu nước tính theo số này)
 let dangBay = 0;
 let khuay = null; // minigame khuấy đang chơi
@@ -46,7 +52,7 @@ function mauDich() {
   const ds = chon.slice(0, roi);
   if (!ds.length) return MAU_NUOC;
   const s = [0, 0, 0];
-  for (const c of ds) { const m = hex((c.id === "nuoc" ? NUOC : c.id === "bun" ? BUN : CAY[c.id]).mau); s[0] += m[0]; s[1] += m[1]; s[2] += m[2]; }
+  for (const c of ds) { const m = hex((c.id === "nuoc" ? NUOC : c.id === "bun" ? BUN : CAY[c.id] || THUOC[c.id]).mau); s[0] += m[0]; s[1] += m[1]; s[2] += m[2]; }
   // trộn trung bình dễ ra màu xám bùn: đẩy độ rực lên để nhìn ra màu hỗn hợp
   const tb = s.map((x) => x / ds.length), xam = (tb[0] + tb[1] + tb[2]) / 3;
   return tb.map((x) => Math.max(20, Math.min(240, xam + (x - xam) * 1.9)));
@@ -62,7 +68,8 @@ export function mieng() {
   const [mx, my, rx, ry] = d.mieng;
   return { x: NX + (mx - k.ax) * d.s, y: d.y + (my - k.ay) * d.s, rx: rx * d.s, ry: ry * d.s };
 }
-const dayLen = () => Math.min(1, roi / TG.noiDang().o);
+const soO = () => (cheLaiId ? Math.max(2, chon.length) : 2);
+const dayLen = () => Math.min(1, roi / soO());
 
 // ---------- đổi màu nước vẽ sẵn trong hình (nồi đất xanh, chảo hồn tím) ----------
 const matNa = new Map(); // tên hình -> { w, h, goc: ImageData, la: Uint8Array, can, mau }
@@ -168,7 +175,7 @@ function veMat(g, t) {
 // bong bóng: càng đầy càng sủi nhiều, bóng càng to
 function veBong(g, m, bay) {
   const f = dayLen(), dang = !!khuay;
-  const nhip = dang ? 70 : 620 - 520 * f; // ms giữa hai bóng
+  const nhip = dang || dangGhep ? 70 : 620 - 520 * f; // ms giữa hai bóng
   if (!bong.cuoi || bay - bong.cuoi > nhip) {
     bong.cuoi = bay;
     if (bong.length < 26) {
@@ -211,13 +218,13 @@ function veXoay(g, m, t) {
   g.restore();
 }
 
-// vạch nhỏ dưới miệng nồi: x/10 (x/20 với nồi lớn)
+// vạch nhỏ dưới miệng nồi: 2 chấm khi ghép, số nguyên liệu gốc khi chế lại
 function veVach(g, m) {
-  const o = TG.noiDang().o, co = chon.length;
+  const o = soO(), co = chon.length;
   const cx = m.x, cy = m.y + m.ry + (o > 10 ? 14 : 16), rx = m.rx * 0.82, ry = m.ry * 0.9;
   const r = o > 10 ? 4.5 : 6;
   for (let i = 0; i < o; i++) {
-    const a = Math.PI * (0.92 - (0.84 * i) / (o - 1)); // trái → phải theo cung dưới
+    const a = o === 2 ? Math.PI * (0.58 - 0.16 * i) : Math.PI * (0.92 - (0.84 * i) / (o - 1)); // trái → phải theo cung dưới
     const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry * 0.5;
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
     g.fillStyle = i < co ? (i < roi ? "#f2c94c" : "#a88a3a") : "rgba(28,20,38,.55)";
@@ -257,6 +264,12 @@ function banGiot(x, y, n, manh = 1) {
 // ---------- lọ thuốc bật ra / bùn phọt (vẽ trên cùng) ----------
 const bounce = (p) => { const c = 1.7; return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2; };
 export function veTren(g) {
+  if (phi) { // ghép bậy: cụm khói phì lên khỏi nồi rồi tan
+    const m = mieng() || { x: NX, y: NY - 200 };
+    const p = (performance.now() - phi.tu) / 1400;
+    if (p >= 1) phi = null;
+    else { g.globalAlpha = 0.9 * (1 - p); veHinh(g, NL, "khoi", m.x, m.y + 30 - p * 140, 0.7 + p * 0.5); g.globalAlpha = 1; }
+  }
   if (!ketQua) return;
   const m = mieng() || { x: NX, y: NY - 190 };
   const p = (performance.now() - ketQua.tu) / 1000;
@@ -285,13 +298,10 @@ export function veTren(g) {
 // ---------- giao diện HTML trong cảnh ----------
 const nut = (noiDung, fn, cls = "") => { const b = el("button", "nut " + cls, noiDung); b.addEventListener("click", fn); return b; };
 const img = (src, cls = "icon") => Object.assign(new Image(), { src, alt: "", className: cls });
-const tenNL = (id) => chu(id === "nuoc" ? "nl.nuoc" : id === "bun" ? "thuoc.bun" : "cay." + id);
+export const tenNL = (id) => chu(id === "nuoc" ? "nl.nuoc" : CAY[id] ? "cay." + id : "thuoc." + id);
+export const anhThu = (id, quy = false) => (CAY[id] || id === "nuoc" ? anhNL(id, quy) : anhThuoc(id));
 function conLai(id, quy) {
-  const n = nha();
-  if (id === "nuoc") return Infinity;
-  if (id === "bun") return n.kho.bun - chon.filter((c) => c.id === "bun").length;
-  const x = n.kho.nl[id], co = x ? (quy ? x.q : x.t) : 0;
-  return co - chon.filter((c) => c.id === id && !!c.quy === quy).length;
+  return TG.coTrongKho(id, quy) - chon.filter((c) => c.id === id && !!c.quy === !!quy).length;
 }
 // nguyên liệu bán ở Túi trong lúc đang để trong nồi: bỏ bớt cho khớp kho
 function khopKho() {
@@ -316,27 +326,28 @@ function datKhung() {
 
 export function veUI() {
   if (!ui || ui.hidden) return;
-  const n = nha(), noi = TG.noiDang(), khoi = [];
+  const n = nha(), khoi = [];
   if (khuay) { ui.replaceChildren(khuay.khoi); return; }
   if (n.lo.vo) {
     khoi.push(el("p", "lo-goi canh", chu("lo.goi-vo")));
     ui.replaceChildren(...khoi);
     return;
   }
-  // dải nguyên liệu dưới màn: giữ nguyên các nút (chỉ đổi số) để bấm liên tục không hụt
+  // dải dưới màn: Nước, cây vườn (thường + Quý), Bùn, thuốc đang có. Giữ nguyên các nút (chỉ đổi số) để bấm liên tục không hụt
   const ds = [["nuoc", false]];
   for (const id of THU_TU_CAY) { const x = n.kho.nl[id]; if (x?.t) ds.push([id, false]); if (x?.q) ds.push([id, true]); }
   if (n.kho.bun) ds.push(["bun", false]);
+  for (const id of THU_TU_MOI_THUOC) if (n.kho.thuoc[id] > 0) ds.push([id, false]);
   const khoa = ds.map(([id, q]) => id + (q ? "*" : "")).join() + layNgonNguUI();
   let ke = ui.keCu;
   if (!ke || ke.khoa !== khoa) {
     ke = el("div", "lo-ke"); ke.khoa = khoa; ke.nut = [];
-    const so = el("button", "lo-so", el("span", "", chu("nut.so")));
+    const so = el("button", "lo-so", el("span", "", chu("gk.nut-ke")));
     so.addEventListener("click", () => ctx?.moSo());
-    so.setAttribute("aria-label", chu("lo.so"));
+    so.setAttribute("aria-label", chu("gk.ke"));
     ke.append(so);
     for (const [id, quy] of ds) {
-      const b = el("button", "lo-nl" + (quy ? " quy" : ""), img(anhNL(id, quy)), el("b", "", ""));
+      const b = el("button", "lo-nl" + (quy ? " quy" : "") + (CAY[id] || id === "nuoc" ? "" : " lo-thuoc"), img(anhThu(id, quy)), el("b", "", ""));
       b.title = tenNL(id) + (quy ? " ★" : "");
       b.setAttribute("aria-label", b.title);
       b.addEventListener("click", () => tha(id, quy, b));
@@ -353,40 +364,52 @@ export function veUI() {
   khoi.push(ke);
   // gợi ý trên dải
   const coNL = ds.length > 1;
-  khoi.push(el("p", "lo-goi", !coNL && !chon.length ? chu("goi.chua-co-nl") : chon.length >= noi.o ? chu("lo.day") : chu("lo.goi-tha") + ` (${chon.length}/${noi.o})`));
-  // nút Nấu + Đổ hết cạnh nồi
+  khoi.push(el("p", "lo-goi", cheLaiId ? chu("gk.goi-che-lai").replace("{thuoc}", tenNL(cheLaiId))
+    : !coNL && !chon.length ? chu("goi.chua-co-nl") : chon.length === 1 ? chu("gk.goi-mot").replace("{a}", tenNL(chon[0].id)) : chu("gk.goi-tha")));
+  // góc nồi: đếm đã tìm + nút gợi ý của Quạ; nút đổ ra khi mới bỏ 1 thứ
   const cot = el("div", "lo-cot");
-  if (noi.hienSo && chon.length) {
-    const dem = {};
-    for (const c of chon) { const k = c.id + (c.quy ? "*" : ""); dem[k] = (dem[k] || 0) + 1; }
-    cot.append(el("div", "lo-dem", ...Object.entries(dem).map(([k, s]) => el("span", "", img(anhNL(k.replace("*", ""), k.endsWith("*"))), "×" + s))));
+  cot.append(el("p", "gk-dem", chu("gk.dem").replace("{n}", TG.soDaTim()).replace("{tong}", TG.TONG_TIM)));
+  if (!chon.length && TG.coGoiY()) {
+    const cho = TG.goiYMienPhiSau();
+    cot.append(nut([img("hinh/do/qua-bu-nhin/qua.png", "gk-qua"), " " + (cho > 0 ? chu("gk.nut-goi-y-xu").replace("{xu}", GIA_KIM.goiYGia) : chu("gk.nut-goi-y"))], () => goiY(), "lo-do gk-goi-y"));
   }
-  const mt = soSk("mui-thinh");
-  if (mt && roi) {
-    const dem = {};
-    for (const c of chon.slice(0, roi)) dem[c.id] = (dem[c.id] || 0) + 1;
-    if (TG.ganNhat(dem).lech > mt.nguong) cot.append(el("p", "lo-canh", chu("lo.mui-thinh").replace("{p}", mt.nguong)));
-  }
-  // nồi trống thì giấu hai nút cho cảnh thoáng
-  if (chon.length) cot.append(nut(chu("nut.nau"), () => batDauNau(), "chinh lo-nau"), nut(chu("nut.do-het"), () => upNoi(), "lo-do"));
-  if (cot.children.length) khoi.push(cot);
+  if (chon.length === 1 && !dangBay && !cheLaiId) cot.append(nut(chu("gk.nut-lay-ra"), () => upNoi(), "lo-do"));
+  khoi.push(cot);
   ui.replaceChildren(...khoi);
 }
 
+function goiY() {
+  const g = TG.xinGoiY();
+  if (!g) return;
+  if (g.thieuXu) { phat("khong"); ctx?.quaNoi(chu("gk.goi-y-het-xu").replace("{xu}", GIA_KIM.goiYGia)); return; }
+  // nói tên một thứ, thứ kia chỉ nói là đồ vườn hay một lọ thuốc
+  const [a, b] = Math.random() < 0.5 ? [g.a, g.b] : [g.b, g.a];
+  const loai = a === b ? "chinh-no" : CAY[b] || b === "nuoc" ? "vuon" : "thuoc";
+  ctx?.quaNoi(chu("gk.goi-y").replace("{a}", tenNL(a)).replace("{b}", chu("gk.goi-y." + loai)));
+  veUI();
+}
+
 const diemNut = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-// bấm nguyên liệu: bay vòng cung vào nồi, tới nơi thì tõm + bắn nước
+// bấm một thứ ở dải: bay vòng cung vào nồi, tới nơi thì tõm + bắn nước. Đủ 2 thứ thì nồi sôi rồi ra kết quả.
 function tha(id, quy, nutBam) {
-  if (khuay || nha().lo.vo) return;
-  if (chon.length >= TG.noiDang().o) { phat("khong"); ctx?.bongNoi(chu("lo.day")); return; }
+  if (khuay || dangGhep || cheLaiId || nha().lo.vo) return;
+  if (chon.length >= 2) return;
   if (conLai(id, quy) <= 0) { phat("khong"); return; }
-  const tu = diemNut(nutBam);
+  // skill Mũi Thính: có lúc đánh hơi được cặp sắp nổ, không cho bỏ vào
+  const mt = soSk("mui-thinh");
+  if (chon.length === 1 && mt && TG.laNguyHiem(chon[0].id, id) && Math.random() * 100 < mt.bao) {
+    phat("khong"); ctx?.bongNoi(chu("lo.mui-thinh")); return;
+  }
   chon.push({ id, quy });
+  bay(id, quy, diemNut(nutBam)).then(() => { if (chon.length === 2 && roi === 2) soiGhep(); });
+}
+function bay(id, quy, tu) {
   dangBay++;
   phat("nem");
   veUI();
   const m = mieng() || { x: NX, y: NY - 200, rx: 60, ry: 12 };
   const dx = (Math.random() * 2 - 1) * m.rx * 0.35;
-  bayToi(anhNL(id, quy), tu, diemMan(m.x + dx, m.y), { co: 54, cao: 170 }).then(() => {
+  return bayToi(anhThu(id, quy), tu, diemMan(m.x + dx, m.y), { co: 54, cao: 170 }).then(() => {
     dangBay--;
     roi = Math.min(chon.length, roi + 1);
     phat("tom");
@@ -395,9 +418,42 @@ function tha(id, quy, nutBam) {
     veUI();
   });
 }
+// 2 thứ đã vào nồi: sủi mạnh một nhịp rồi ra kết quả
+function soiGhep() {
+  dangGhep = true;
+  phat("soi");
+  veUI();
+  setTimeout(() => {
+    const [a, b] = chon;
+    const kq = TG.ghep(a, b);
+    dangGhep = false;
+    chon = []; roi = 0;
+    if (kq?.kq === "vo-nghia") phi = { tu: performance.now() };
+    veUI();
+    ctx?.sauKhiNau(kq);
+  }, 700);
+}
+// Kệ thuốc bấm Chế: nguyên liệu gốc bay vào nồi lần lượt rồi khuấy
+export function cheLai(id) {
+  if (khuay || dangGhep || dangBay || cheLaiId || nha().lo.vo) return false;
+  const ds = TG.canCheLai(id);
+  if (!ds || !TG.duCheLai(id)) return false;
+  chon = []; roi = 0; cheLaiId = id;
+  const thu = [];
+  for (const [k, t, q] of ds) { for (let i = 0; i < t; i++) thu.push([k, false]); for (let i = 0; i < q; i++) thu.push([k, true]); }
+  if (gocCheLai(id).nuoc) thu.push(["nuoc", false]);
+  const r = document.querySelector("#man").getBoundingClientRect();
+  const tu = { x: r.left + r.width / 2, y: r.bottom - 20 };
+  let xong = 0;
+  thu.forEach(([k, q], i) => setTimeout(() => {
+    chon.push({ id: k, quy: q });
+    bay(k, q, tu).then(() => { if (++xong === thu.length && cheLaiId === id) batDauNau(); });
+  }, i * 180));
+  return true;
+}
 
 function upNoi() {
-  if (!chon.length || khuay || up) return;
+  if (!chon.length || khuay || up || dangGhep || cheLaiId) return;
   up = { tu: performance.now() };
   phat("up-noi");
   const m = mieng();
@@ -412,7 +468,7 @@ function upNoi() {
 // Trúng giữa +4, trúng vùng +2, trượt 0 (không phạt). Bỏ qua = nấu bình thường.
 const VUNG = [0.3, 0.22, 0.15], TAM = [0.5, 0.35, 0.65], TOC = [1.1, 1.35, 1.6];
 function batDauNau() {
-  if (!chon.length || khuay || dangBay || up) return;
+  if (!chon.length || !cheLaiId || khuay || dangBay || up) return;
   roi = chon.length;
   const L = LUAT.khuay;
   const thanh = el("div", "khuay-thanh"), vg = el("div", "khuay-vung"), giua = el("div", "khuay-giua"), kim = el("div", "khuay-kim");
@@ -425,7 +481,7 @@ function batDauNau() {
     el("p", "lo-goi", chu("lo.goi-khuay")));
   khuay = k;
   const datVung = () => { vg.style.left = (TAM[k.luot] - VUNG[k.luot] / 2) * 100 + "%"; vg.style.width = VUNG[k.luot] * 100 + "%"; };
-  k.ghi = () => { diem.textContent = `${chu("khuay.luot")} ${Math.min(k.luot + 1, L.luot)}/${L.luot} · ${chu("khuay.keo")} +${Math.min(k.keo, L.toiDa)}%`; };
+  k.ghi = () => { diem.textContent = `${chu("khuay.luot")} ${Math.min(k.luot + 1, L.luot)}/${L.luot} · ${chu("khuay.keo")} ${Math.min(k.keo, L.toiDa)}/${GIA_KIM.khuayDep}`; };
   k.datVung = datVung;
   datVung(); k.ghi();
   veUI();
@@ -457,7 +513,7 @@ export function khuayMot() {
   k.chay = false;
   if (k.luot >= L.luot) {
     k.ghi();
-    k.diem.textContent = chu("khuay.xong").replace("{p}", Math.min(k.keo, L.toiDa));
+    k.diem.textContent = chu(k.keo >= GIA_KIM.khuayDep ? "khuay.xong" : "khuay.xong-thuong");
     setTimeout(() => ketKhuay(Math.min(k.keo, L.toiDa)), 800);
     return;
   }
@@ -467,9 +523,8 @@ function ketKhuay(keo) {
   const k = khuay;
   if (!k || k.xong) return;
   k.xong = true;
-  const da = chon;
-  const kq = TG.nau(da, keo);
-  khuay = null; chon = []; roi = 0;
+  const kq = TG.cheLai(cheLaiId, keo);
+  khuay = null; chon = []; roi = 0; cheLaiId = null;
   veUI();
   ctx?.sauKhiNau(kq);
 }
@@ -478,7 +533,7 @@ function ketKhuay(keo) {
 export function dienKetQua(kq) {
   const m = mieng() || { x: NX, y: NY - 200, rx: 60, ry: 12 };
   if (kq.kq === "dung") {
-    ketQua = { loai: "dung", id: kq.thuoc, so: kq.so, tu: performance.now() };
+    ketQua = { loai: kq.thuoc === "bun" ? "hong" : "dung", id: kq.thuoc, so: kq.so, tu: performance.now() };
     banGiot(m.x, m.y, 14, 1.2);
     setTimeout(() => tiaVang(diemMan(m.x, m.y - 230)), 380);
   } else if (kq.kq === "hong") {
@@ -501,10 +556,11 @@ export function vaoLo(c) {
   veUI();
 }
 export function raLo() {
-  if (khuay) { khuay.xong = true; khuay = null; } // bỏ dở lượt khuấy: nguyên liệu vẫn nằm trong nồi
+  if (khuay) { khuay.xong = true; khuay = null; } // bỏ dở lượt khuấy chế lại: chưa trừ gì, nồi trống lại
+  if (cheLaiId) { cheLaiId = null; chon = []; roi = 0; }
   if (ui) ui.hidden = true;
 }
 export const dangKhuay = () => !!khuay;
 export const soTrongNoi = () => chon.length;
 // để kiểm bằng máy
-export const __lo = { chon: () => chon, roi: () => roi, khuay: () => khuay };
+export const __lo = { chon: () => chon, roi: () => roi, khuay: () => khuay, cheLaiId: () => cheLaiId };
