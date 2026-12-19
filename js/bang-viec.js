@@ -9,6 +9,7 @@ import { matQuan } from "./bang-th.js";
 import { anhNL, anhXu } from "./hinh-vat.js";
 import { phat } from "./am-thanh.js";
 import * as DL from "./di-lam.js";
+import * as NVP from "./nhan-vat-phu.js";
 import { dangKhoai } from "./bep.js";
 import { VIEC, THU_TU_VIEC, THOI_GIAN, MOI_CHUYEN, SO_CHUYEN, NO, MANH_DA } from "./viec-du-lieu.js";
 
@@ -114,9 +115,10 @@ export function moBangViec(capNhat) {
       el("h3", "", chu("vl.ai-di").replace("{n}", chon.length).replace("{tong}", MOI_CHUYEN)),
       luoi, bao, duKienChu,
       diTrongDoi ? el("p", "goi-y nho", chu("vl.bao-doi")) : null,
+      NVP.dangVui() ? el("p", "goi-y nho", chu("cd.dang-vui").replace("{t}", fmtPhut(NVP.conVui()))) : null,
       el("div", "hang", nut(chu("vl.gui"), () => {
         const ly = DL.guiDi(v, chon, chonK);
-        if (ly) { bao.textContent = chu("vl.loi-" + ly); bao.hidden = false; return; }
+        if (ly) { bao.textContent = chu("vl.loi-" + ly).replace("{t}", fmtPhut(NVP.conNghi())); bao.hidden = false; return; }
         phat("chuyen");
         chonViec = null; chon = [];
         capNhat?.(); lai();

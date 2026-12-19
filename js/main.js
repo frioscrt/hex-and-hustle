@@ -13,7 +13,9 @@ import ruong from "./canh/ruong.js";
 import canTin from "./canh/can-tin.js";
 import boAo from "./canh/bo-ao.js";
 import { soChoNhan } from "./bang-viec.js";
-import { moTui, chonPhuThuy } from "./bang.js";
+import { moTui, chonPhuThuy, fmtPhut } from "./bang.js";
+import * as NVP from "./nhan-vat-phu.js";
+import { tenNL } from "./lo-noi.js";
 import { nhipTiem } from "./the-gioi.js";
 import { nhipNoiLoan, vungNoiLoan } from "./noi-loan.js";
 import { anhXu } from "./hinh-vat.js";
@@ -301,6 +303,10 @@ function capNhatHud() {
   ns.hidden = !coViecNgay();
   ns.textContent = chu("nut.so"); ns.title = chu("hud.so");
   ns.dataset.diem = ns.hidden ? "" : soChoNhanSo() || "";
+  // 9.2: quả cầu reo khi mẹ chưa gọi hôm nay; nút Cô Ngải khi đang có đơn thách (đếm giờ)
+  const nc = $("#nut-cau");
+  nc.hidden = !NVP.coMeGoi(); nc.title = chu("hud.cau"); nc.setAttribute("aria-label", chu("hud.cau"));
+  veNutNgai();
   // nút Phù thủy: cấp + chấm đỏ khi còn điểm skill chưa dùng
   const np = $("#nut-pt");
   np.textContent = chu("nut.pt").replace("{n}", capPT());
@@ -323,6 +329,17 @@ function capNhatHud() {
 }
 $("#nut-tui").addEventListener("click", () => moTui(capNhatHud));
 $("#nut-so").addEventListener("click", () => moBangSo(capNhatHud));
+$("#nut-cau").addEventListener("click", () => { if (NVP.coMeGoi() && !NVP.dangNoi()) NVP.moMe(capNhatHud); });
+$("#nut-ngai").addEventListener("click", () => { if (!NVP.dangNoi()) NVP.moNgaiDon(capNhatHud); });
+function veNutNgai() {
+  const d = NVP.donNgai(), b = $("#nut-ngai");
+  b.hidden = !d;
+  if (!d) return;
+  const con = fmtPhut(Math.max(0, d.het - Date.now()));
+  b.querySelector("span").textContent = con;
+  b.title = chu("hud.ngai").replace("{thuoc}", tenNL(d.id)).replace("{t}", con);
+  b.setAttribute("aria-label", b.title);
+}
 $("#nut-am").addEventListener("click", () => moBangAm(capNhatHud));
 $("#nut-pt").addEventListener("click", () => moBangPT(capNhatHud));
 $("#nut-th").addEventListener("click", () => moBangTH(capNhatHud));
@@ -347,6 +364,9 @@ setInterval(() => {
   }
   if (ngayCua() !== ngayTruoc) { ngayTruoc = ngayCua(); capNhatHud(); }
   nhipDanDat();
+  // 9.2: nhân vật phụ (thanh tra, Cô Ngải ở Tiệm; công đoàn ở Căng tin)
+  NVP.nhipNVP(canh?.id, capNhatHud);
+  veNutNgai();
   const { di, toi } = nhipTiem();
   const ve = soChoNhan();
   const sauToi = nhipSau();

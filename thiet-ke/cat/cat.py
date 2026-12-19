@@ -187,6 +187,15 @@ BANG_TO = {
                       "ca-bun", "ca-ro-tim", "ca-thoi-loi", "ca-chep-ech", "luon-nen",
                       "cua-ma", "koi-trang", "doi-ray", "tre-phu-thuy", "vua-ao",
                       "ung", "lon", "thu-chai", "tat", "vit-nguyen", "tui-vang"]),
+    # Đợt 9.2 (19/12): tờ AT dàn nhân vật phụ, 4 người × 3 nét mặt + 6 đồ; cột trái là thẻ tên (chữ nằm trong khung) → "the"
+    "nhan-vat-phu": dict(nguon="dot-9/to-at-nhan-vat-phu.png", ra="nhan-vat-phu", giu_lo=True, lo_nho=150, sat_chu=65,
+                         giu_xam={"me-hien", "me-cang", "me-khoc", "me-the"},  # tóc bạc gần màu nền: không đục lỗ
+                         tach=[(1030, 512, 1032, 547), (450, 1031, 452, 1064)],  # chữ "Sweating", "Demanding" dính liền quá rộng: chẻ đôi
+                         the={"ngai-the": (0, 20, 285, 260), "thue-the": (0, 285, 285, 545),
+                              "me-the": (0, 560, 285, 790), "cd-the": (0, 820, 285, 1080)},
+                         o=["ngai-dac-y", "ngai-cay", "ngai-cuoi", "thue-nghiem", "thue-dau", "thue-so",
+                            "me-hien", "me-cang", "me-khoc", "cd-het", "cd-hai-long", "cd-doi",
+                            "cau", "cau-reo", "giay-thue", "dau", "qua", "loa"]),
     "trieu-hoi": dict(nguon="dot-3/to-q-trieu-hoi.png", ra="trieu-hoi", giu_lo=True, lo_nho=150,
                       o=["vong", "vong-sang", "cot-R", "cot-SR", "cot-SSR", "lung-the", "khung-R", "khung-SR", "khung-SSR",
                          "manh-R", "manh-SR", "manh-SSR", "sao", "sao-rong", "ve"]),

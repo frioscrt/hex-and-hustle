@@ -4,6 +4,20 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 19/12 20h · ✅ **Đã làm (PR #54, ván v25, gộp luôn 9.1). Clair "ok rồi" 19/12 20h56: duyệt nguyên thoại + số nháp 9.2.** **ĐỢT 9 PHIÊN 2: DÀN NHÂN VẬT PHỤ.** **Clair chốt 19/12 20h29: không ai làm mất đồ thật.** Tờ AT (đạt) ở `thiet-ke/tham-khao/dot-9/`, cắt ra `hinh/nhan-vat-phu/` (12 nét mặt + 6 đồ + 4 thẻ tên chưa dùng). Kế hoạch gốc `thiet-ke/nhan-vat-phu.md`. Code `js/nhan-vat-phu.js` (số nháp ở đầu file: ME, THUE, NGAI, CD), chữ `js/chu-nvp.js`.
+  - Mẹ: nút quả cầu reo trên thanh, mỗi ngày một lần; hỏi han theo tiến độ thật; quà xen kẽ 2 phần món / 2 hạt hiếm, đưa ngay lúc bắt máy; chọn "Con ăn rồi"/"Chưa ạ" chỉ đổi câu.
+  - Thanh tra: ghé Tiệm sau mỗi vùng mới chiếm + 2 ngày một lần; thuế 10% xu (tối đa 200, dưới 10 thì miễn); nộp được dấu, 5 dấu = 300 Đá; từ chối không mất gì.
+  - Cô Ngải: cứ 8 lần bán cho khách thì sang Tiệm thách một lọ thuốc dị đã tìm (chưa có thì thuốc thường), 10 phút, nút đếm giờ trên thanh; bán cho cô ấy giá x2; hết giờ thì cười, không mất gì. Khịa trong trận: dải nhỏ trên sân cứ 4 trận một lần, chiếm từ vùng 3 thì giọng nể.
+  - Công đoàn: cứ 6 chuyến đi làm đã nhận thì có yêu sách ở Căng tin, xoay vòng tăng lương 80 xu / liên hoan 1 món / nghỉ 15 phút. Đồng ý: chuyến gửi trong 1 giờ sau mang về +10%. Từ chối: không mất gì.
+  - Kiểm: `thiet-ke/kiem/nhan-vat-phu.mjs` (39 đạt + 1 ca cố ý sai trượt), các phép kiểm cũ vẫn đạt. Chưa thử trên iPhone thật.
+- [ ] 18/12 · ✅ **Đã làm (PR nháp, không đổi ván), chờ Clair duyệt thoại nháp. Gộp vào nhánh 9.2 (19/12), gộp PR 9.2 là có cả 9.1.** **ĐỢT 9 PHIÊN 1: THUỘC HẠ BIẾT NÓI** (Clair chọn "Ok, làm 9.1 trước"). Không cần hình mới. Toàn bộ thoại ở `js/chu-thoai.js` (29 thuộc hạ, 2 thứ tiếng), số nháp ở `js/noi-tran.js` (`NOI`).
+  - Trong trận: bóng chữ nhỏ trên đầu lúc thả (cứ 2 lần thả nói 1 lần) và lúc ngã; mỗi lúc 1 bóng, cách nhau ≥ 6 giây, hiện 2,4 giây, trận không dừng, đang cắt cảnh chiêu cuối thì im.
+  - 14 cặp đôi cãi nhau 2 câu (một cặp mỗi trận, sau 4 giây đánh).
+  - Bảng kết quả: một thuộc hạ đã ra sân nói một câu thắng/thua.
+  - Căng tin: bấm thuộc hạ không đói thì nói câu riêng (3 câu xoay vòng); đói thì than đói như cũ.
+  - Hồ sơ nhân sự 3 mẩu (Lý lịch / Quạ nhận xét / Bí mật) trong bảng Thuộc hạ, mở ở 1, 3, 5 sao.
+  - Sổ sưu tầm: bấm thứ đã có thì hiện lời tả (13 thuốc, 12 món; thuộc hạ = câu cửa miệng + lý lịch; cá giữ lời tả 8.3).
+  - Kiểm: `thiet-ke/kiem/thoai.mjs` (19 đạt + 1 ca cố ý sai trượt). Chưa thử trên iPhone thật.
 - [ ] 19/12 19h28 · **ĐỢT 10: GHÉP THUỐC DỊ (chế thuốc kiểu giả kim).** Clair thấy chế thuốc nhạt, muốn như game Alchemy trên Google Play (`com.ilyin.alchemy`: ghép 2 thứ ra thứ mới) nhưng là thuốc dị. **Clair chốt: thay hẳn cách chế cũ** (bỏ trộn %, giữ khuấy, nổ lò, độ bền). Đã bác: thêm Bàn Thí Nghiệm riêng song song với nồi cũ. Kế hoạch, cây ghép nháp 50 thứ (36 thuốc mới, giữ id 13 thuốc cũ), luật, 2 phiên 10.1/10.2 và prompt 3 tờ icon AQ, AR, AS ở `thiet-ke/gia-kim.md`. **Clair duyệt 19/12 19h45 ("Ổn rồi"): giữ nguyên tên, cặp ghép, câu tả, luật nháp**, **19/12 19h44 Clair gửi đủ tờ AQ, AR, AS, đạt** (lưu ở `thiet-ke/tham-khao/dot-10/`, chưa cắt; không cần xin hình nữa). **10.1 đã gộp (PR #52, ván v24). 10.2 đã làm (PR nháp, ván không đổi), chờ Clair duyệt số nháp, xem Bàn giao gần nhất.**
 - [ ] 18/12 · ✅ **Đã làm (PR nháp, ván v23), chờ Clair duyệt số nháp.** **VIỆC HÔM NAY + SỔ SƯU TẦM** (cách E Đợt 6 / B Đợt 8 chill). Nút **Sổ** trên thanh (hiện sau chuỗi dẫn dắt), 5 trang: Hôm nay · Thuốc · Món · Thuộc hạ · Cá. Số nháp ở `js/ngay-du-lieu.js`. **Clair chốt 18/12 23h06: chuỗi cộng dồn, bỏ ngày không mất** (`NGAY.lienNhau = false`, đúng như đã làm). Chưa làm: câu mô tả hài cho từng ô sổ (70 câu x 2 thứ tiếng, chờ Clair muốn mới viết).
 - [ ] 18/12 · **Bớt cảnh chiêu cuối (Clair chốt 18/12: "Chỉ lần đầu mỗi con").** Mỗi thuộc hạ chỉ có cắt cảnh đầy đủ (tối màn, dải chéo, câu thoại, dừng trận 1 giây) lần đầu tung trong trận; lần sau chỉ tên chiêu nhỏ nổi trên đầu con đó, trận không dừng. PR nháp, chờ Clair gộp.

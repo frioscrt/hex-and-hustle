@@ -8,7 +8,7 @@
 import { SK_MO_SAN, CAP } from "./pt-du-lieu.js";
 import { VUNG_TRAN, QUAN_SAN } from "./tran-du-lieu.js";
 
-export const PHIEN_BAN = 24;
+export const PHIEN_BAN = 25;
 const KHOA = "hex-and-hustle:ban-luu";
 
 function banMoi() {
@@ -17,7 +17,7 @@ function banMoi() {
     phienBan: PHIEN_BAN,
     taoLuc: bay,
     capNhat: bay,
-    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau(), ...nhaCau(), ...nhaNgay(), ...nhaGiaKim() },
+    nha: { canh: "vuon", ngonNgu: null, ...nhaDot1(), ...nhaDot1b(), ...nhaDot1c(), ...nhaDot1d(), ...nhaAm(), ...nhaDot2(), ...nhaPT(), ...nhaDot3(), ...nhaDot4(), ...nhaNoiLoan(), ...nhaBan(), ...nhaDanDat(), ...nhaDiLam(), ...nhaVanChoi(), ...nhaSau(), ...nhaCau(), ...nhaNgay(), ...nhaGiaKim(), ...nhaNVP() },
     thanh: { doiHinh: [...QUAN_SAN], lucChien: 0, ...thanhThu() },
   };
 }
@@ -147,6 +147,16 @@ function nhaGiaKim() {
   return { giaKim: { thu: {}, goiY: 0 } };
 }
 
+// Phần thêm ở phiên bản 25 (Đợt 9.2 dàn nhân vật phụ):
+//  me   — ngày mẹ gọi gần nhất ("YYYY-MM-DD"), số lần đã gọi (xoay quà)
+//  thue — vung: số vùng đã chiếm lúc thanh tra tới lần cuối, ngay: ngày tới lần cuối, dau: dấu biên lai đang gom (0–4), lan: tổng lần nộp
+//  ngai — dem: số lần bán cho khách từ lần thách trước, don: { id, het } đơn thách đang mở, cuoi: vừa hết giờ, chờ cười
+//  cd   — dem: số chuyến đi làm đã nhận từ yêu sách trước, yeu: yêu sách đang chờ (null), lan: đếm để xoay loại, nghi/vui: mốc giờ
+function nhaNVP(soVung = 0) {
+  return { nvp: { me: { ngay: "", lan: 0 }, thue: { vung: soVung, ngay: "", dau: 0, lan: 0 }, ngai: { dem: 0, don: null, cuoi: false },
+    cd: { dem: 0, yeu: null, lan: 0, nghi: 0, vui: 0 } } };
+}
+
 const NANG_CAP = {
   1: (v) => { Object.assign(v.nha, nhaDot1(), { canh: v.nha.canh, ngonNgu: v.nha.ngonNgu }); v.phienBan = 2; return v; },
   2: (v) => { Object.assign(v.nha, nhaDot1b()); v.phienBan = 3; return v; },
@@ -235,6 +245,11 @@ const NANG_CAP = {
     const moc = v.nha.so?.moc;
     if (moc?.thuoc) moc.thuoc = moc.thuoc >= 3 ? 1 : 0;
     v.phienBan = 24; return v;
+  },
+  // Đợt 9.2: vùng đã chiếm từ trước không bắt thanh tra tới từng vùng; ngày tới lần cuối để trống nên ghé tiệm là gặp một lần
+  24: (v) => {
+    Object.assign(v.nha, nhaNVP(Object.values(v.nha.chiem || {}).filter((x) => x?.xong).length));
+    v.phienBan = 25; return v;
   },
 };
 function nangCap(v) {

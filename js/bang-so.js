@@ -25,6 +25,7 @@ const qua = (m) => [m.xu ? xu(m.xu) : null, m.da ? da(m.da) : null, m.moi ? moi(
 
 const TRANG = ["hom-nay", "thuoc", "mon", "th", "ca"];
 let trang = "hom-nay";
+let xemSo = null; // Đợt 9: thứ đang xem lời tả { tr, id }
 
 export function moBangSo(capNhat) {
   const ve = () => {
@@ -78,15 +79,20 @@ function theHomNay(xong) {
 }
 
 // ---------- sưu tầm ----------
-function oSo(tr, id) {
+// lời tả một dòng (nháp ở chu-thoai.js); thuộc hạ thì câu cửa miệng + mẩu hồ sơ đầu
+const loiTa = (tr, id) => (tr === "th" ? ["“" + chu("thn." + id) + "”", chu("tn.hs." + id)?.[0]] : [chu(`so-mo.${tr}.${id}`)]).filter((x) => typeof x === "string" && !x.startsWith("so-mo."));
+const tenSo = (tr, id) => chu(tr === "thuoc" ? "thuoc." + id : tr === "mon" ? "mon." + id : "quan." + id);
+function oSo(tr, id, lai) {
   const co = VN.daCoSo(tr, id);
   let anh;
   if (tr === "th") anh = co ? matQuan(id, "so-mat") : el("span", "khung-mat so-mat so-hoi", "?"); // chân dung là thẻ vuông: bóng đen chỉ ra ô đen, nên hiện dấu hỏi
   else anh = img(tr === "thuoc" ? anhThuoc(id) : anhMon(id), "so-anh");
   const ten = tr === "thuoc" ? "thuoc." + id : tr === "mon" ? "mon." + id : "quan." + id;
-  return el("div", "so-o" + (co ? "" : " chua") + (tr === "th" ? " bac-" + QUAN[id].bac : ""),
+  const o = el("div", "so-o" + (co ? " co" : " chua") + (tr === "th" ? " bac-" + QUAN[id].bac : "") + (xemSo?.tr === tr && xemSo.id === id ? " dang" : ""),
     anh, el("b", "", co ? chu(ten) : "???"),
     tr === "th" ? el("small", "", QUAN[id].bac === "san" ? chu("so.san") : QUAN[id].bac) : null);
+  if (co) o.addEventListener("click", () => { xemSo = xemSo?.tr === tr && xemSo.id === id ? null : { tr, id }; phat("bam"); lai(); });
+  return o;
 }
 function theSuuTam(tr, xong) {
   const ds = VN.DS_SO[tr], n = VN.soDaCo(tr), m = VN.mocKe(tr);
@@ -100,7 +106,11 @@ function theSuuTam(tr, xong) {
   return [
     el("p", "goi-y", chu("so.dem").replace("{n}", n).replace("{tong}", ds.length)),
     mocs, nhan,
-    ...(tr === "thuoc" ? cayThuoc(xong) : [el("div", "so-luoi", ...ds.map((id) => oSo(tr, id)))]),
+    ...(tr === "thuoc" ? cayThuoc(xong) : [
+      xemSo?.tr === tr && VN.daCoSo(tr, xemSo.id) ? el("div", "so-xem",
+        tr === "th" ? matQuan(xemSo.id) : img(anhMon(xemSo.id), "so-anh"),
+        el("div", "", el("b", "", tenSo(tr, xemSo.id)), ...loiTa(tr, xemSo.id).map((x) => el("p", "", x)))) : el("p", "goi-y nho", chu("so.bam")),
+      el("div", "so-luoi", ...ds.map((id) => oSo(tr, id, xong)))]),
     el("p", "goi-y nho", chu("so.goi." + tr)),
   ];
 }
@@ -129,7 +139,9 @@ function cayThuoc(xong) {
   return khoi;
 }
 function chiTietThuoc(id, xong) {
-  const ta = chu("gk.ta." + id), dung = chu("dung." + id), [a, b] = LAM_TU[id];
+  // thuốc mới có lời tả gk.ta (Đợt 10); 13 thuốc cũ dùng lời tả Sổ của 9.1
+  let ta = chu("gk.ta." + id); if (ta.startsWith("gk.ta.")) ta = chu("so-mo.thuoc." + id).startsWith("so-mo.") ? ta : chu("so-mo.thuoc." + id);
+  const dung = chu("dung." + id), [a, b] = LAM_TU[id];
   const ai = THUOC[id] ? aiMua(id) : [];
   // thứ đã tìm mà ghép từ thuốc này
   const tiep = THU_TU_TIM.filter((x) => LAM_TU[x].includes(id) && VN.daCoSo("thuoc", x));
