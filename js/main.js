@@ -176,6 +176,7 @@ for (const ten of ["pointerup", "pointercancel"]) addEventListener(ten, () => { 
 man.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse" || !canh) return;
   const [x, y] = diemTai(ev);
+  canh.re?.(x, y);
   man.style.cursor = vatTai(x, y) ? "pointer" : "default";
 });
 

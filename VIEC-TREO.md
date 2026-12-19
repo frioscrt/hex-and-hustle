@@ -4,6 +4,12 @@ Việc đã bàn mà chưa làm, và phần bàn giao giữa các phiên. Clair 
 
 ## Đang treo
 
+- [ ] 19/12 21h48 · **TẦM ĐÁNH + XẾP ĐỘI NHANH + GIAO DIỆN MỚI.** Clair thấy chiêu/cách bắn của thuộc hạ khó hiểu, xếp đội rườm rà, giao diện chưa đẹp. **Clair chốt: chiêu B, đội B, làm lại mọi bảng bật lên + hai thanh nút.** Không đổi ván.
+  - ✅ (PR nháp) Chiêu B: mỗi thẻ thuộc hạ có sơ đồ ô nhỏ (cam = ô đánh tới, xanh = ô hồi tới, vàng = chỗ đứng) + một dòng ngắn ("Bắn thẳng cả hàng"…). Trang chi tiết có sơ đồ to. Trong trận: lúc xếp quân, quân đã đặt hiện tầm mờ, vừa đặt thì sáng rõ ~2,5 giây; cầm thẻ thì bóng chữ nói tầm; máy tính có chuột thì trỏ ô là xem trước. Luật tầm ở `js/tam-danh.js` (lấy theo `tran-may.js`, sửa luật thì sửa cả hai).
+  - ✅ (PR nháp) Đội B: bấm thẻ là vào/rút đội luôn, nút ⓘ góc thẻ mở chi tiết (chấm đỏ khi đủ mảnh lên sao). 5 ô đội dính trên đầu khi cuộn, bấm ô (dấu −) để rút. Thẻ gọn hơn, có giá điểm gọi ở góc. Trang chi tiết: nút vào/rút đội đưa lên cạnh tên.
+  - Kiểm: `thiet-ke/kiem/tam-doi.mjs` (19 đạt + 1 ca cố ý sai trượt). Phép kiểm cũ vẫn đạt (`thoai.mjs` đổi sang bấm ⓘ). Chưa thử trên iPhone thật.
+  - ⏳ Giao diện: chờ Clair gửi **tờ AU** (khung bảng, nút, tab, thanh nút hai bên, khung thẻ R/SR/SSR), prompt ở `thiet-ke/prompt-khung-bang.md`. Có tờ thì phiên sau cắt ra `hinh/khung/`, thay khung bảng + nút bằng cắt 9 mảnh.
+
 - [ ] 19/12 20h · ✅ **Đã làm (PR #54, ván v25, gộp luôn 9.1). Clair "ok rồi" 19/12 20h56: duyệt nguyên thoại + số nháp 9.2.** **ĐỢT 9 PHIÊN 2: DÀN NHÂN VẬT PHỤ.** **Clair chốt 19/12 20h29: không ai làm mất đồ thật.** Tờ AT (đạt) ở `thiet-ke/tham-khao/dot-9/`, cắt ra `hinh/nhan-vat-phu/` (12 nét mặt + 6 đồ + 4 thẻ tên chưa dùng). Kế hoạch gốc `thiet-ke/nhan-vat-phu.md`. Code `js/nhan-vat-phu.js` (số nháp ở đầu file: ME, THUE, NGAI, CD), chữ `js/chu-nvp.js`.
   - Mẹ: nút quả cầu reo trên thanh, mỗi ngày một lần; hỏi han theo tiến độ thật; quà xen kẽ 2 phần món / 2 hạt hiếm, đưa ngay lúc bắt máy; chọn "Con ăn rồi"/"Chưa ạ" chỉ đổi câu.
   - Thanh tra: ghé Tiệm sau mỗi vùng mới chiếm + 2 ngày một lần; thuế 10% xu (tối đa 200, dưới 10 thì miễn); nộp được dấu, 5 dấu = 300 Đá; từ chối không mất gì.

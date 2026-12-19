@@ -25,6 +25,7 @@ import { taiPhuThuy } from "../phu-thuy.js";
 import { moKetQua, moChonThuoc } from "../bang-tran.js";
 import { ptTran, quanToiDa, skTran } from "../phu-thuy-cap.js";
 import { bao } from "../viec-ngay.js";
+import { oTrenSan, tamDanh, laHoi, dongTam } from "../tam-danh.js";
 
 export const LUOI = { x: 250, y: 222, cot: 9, hang: 5, ow: 133, oh: 120 };
 const { x: LX, y: LY, ow: OW, oh: OH, cot: C, hang: R } = LUOI;
@@ -156,7 +157,7 @@ function nap(vung = cur?.vung || "vung-1", i = tranKe(vung)) {
   if (vung === "ban") taiPhuThuy(thanhDanh().hinh);
   const sao = Object.fromEntries(doi.map((l) => [l, saoTH(l)]));
   cur = { vung, i, doi, vang: vangDoi(), s: TM.taoTran(tran, hatMoi(), tuiMang(), { pt: ptTran(), quanToiDa: quanToiDa(), sk: skTran(), hs, sao }) };
-  chon = null; chonX = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; daCatCanh = new Set(); tenNho = []; chTruoc = {}; baoCH = null;
+  chon = null; chonX = null; vuaDat = null; reO = null; ptPhep = ptDau = ptNem = -9; toc = tocNho; catCanh = null; daCatCanh = new Set(); tenNho = []; chTruoc = {}; baoCH = null;
   NT.moiTran();
   khiaTran(); // 9.2: Cô Ngải chen câu khịa (cứ 4 trận một lần)
 }
@@ -179,8 +180,31 @@ function veO(g, t) {
     g.fillStyle = mau; g.fillRect(x + 3, y + 3, OW - 6, OH - 6);
     g.strokeStyle = "rgba(28,20,38,0.28)"; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, OW - 6, OH - 6);
   }
+  // tầm đánh (19/12): lúc xếp quân thì quân đã đặt hiện tầm mờ; vừa đặt thì tầm sáng rõ ~2,5 giây; cầm thẻ + trỏ chuột thì xem trước
+  if (s.pha === "xep") for (const q of s.quan) if (!q.chet && !(vuaDat && vuaDat.hang === q.hang && vuaDat.cot === q.cot)) veTam(g, q.loai, q.hang, q.cot, 0.6);
+  if (vuaDat) {
+    const p = (t - vuaDat.luc) / 2500;
+    if (p >= 1 || !s.quan.some((q) => !q.chet && q.loai === vuaDat.loai && q.hang === vuaDat.hang && q.cot === vuaDat.cot)) vuaDat = null;
+    else veTam(g, vuaDat.loai, vuaDat.hang, vuaDat.cot, s.pha === "xep" ? 1 : 1 - p * p);
+  }
+  if (coChon && reO && reO[1] < 3 && !TM.quanTai(s, reO[0], reO[1])) veTam(g, chon, reO[0], reO[1], 0.85);
   g.strokeStyle = "rgba(242,201,76,0.8)"; g.lineWidth = 4; g.setLineDash([14, 12]);
   g.beginPath(); g.moveTo(xO(3), LY); g.lineTo(xO(3), LY + R * OH); g.stroke(); g.setLineDash([]);
+}
+
+let vuaDat = null; // quân vừa đặt: { loai, hang, cot, luc } để tô tầm đánh
+let reO = null; // ô chuột đang trỏ (máy tính có chuột): [hàng, cột]
+function veTam(g, loai, hang, cot, a) {
+  const tm = tamDanh(loai);
+  if (!tm || a <= 0) return;
+  const mau = laHoi(tm) ? "106,208,122" : "224,118,58";
+  g.save();
+  for (const [h, c] of oTrenSan(loai, hang, cot, R, C)) {
+    const x = xO(c), y = LY + h * OH;
+    g.fillStyle = `rgba(${mau},${0.30 * a})`; g.fillRect(x + 3, y + 3, OW - 6, OH - 6);
+    g.strokeStyle = `rgba(${mau},${0.85 * a})`; g.lineWidth = 4; g.strokeRect(x + 7, y + 7, OW - 14, OH - 14);
+  }
+  g.restore();
 }
 
 function thanhMau(g, x, y, w, p, mau = "#e0503a") {
@@ -1199,6 +1223,11 @@ export default {
     if (!catCanh) NT.ve(g, performance.now(), dauQuan);
     veCatCanh(g, performance.now());
   },
+  // chuột trỏ vào ô (chỉ máy tính): để xem trước tầm đánh của thẻ đang cầm
+  re(x, y) {
+    const cot = Math.floor((x - LX) / OW), hang = Math.floor((y - LY) / OH);
+    reO = cot >= 0 && cot < C && hang >= 0 && hang < R ? [hang, cot] : null;
+  },
   lam(v, c) {
     const s = cur.s;
     if (catCanh) return; // đang cắt cảnh chiêu cuối
@@ -1226,7 +1255,7 @@ export default {
     if (v.the) {
       if (s.pha !== "xep" && s.pha !== "danh") return;
       if (chon === v.the) { chon = null; return; }
-      if (TM.coTheDat(s, v.the)) { chon = v.the; chonX = null; return; }
+      if (TM.coTheDat(s, v.the)) { chon = v.the; chonX = null; return void c.bong(v, chu("quan." + v.the) + " · " + dongTam(v.the)); }
       const ly = s.diem < TM.giaQuan(s, v.the) ? "tran.thieu-diem" : TM.soQuanSong(s) >= s.quanToiDa ? "tran.du-quan" : "tran.cho-the";
       return c.bong(v, chu(ly).replace("{n}", s.quanToiDa));
     }
@@ -1249,7 +1278,7 @@ export default {
       const qo = !chon && s.pha === "danh" && TM.quanTai(s, hang, cot);
       if (qo && TM.coTheCC(s, qo)) return void tungCC(qo);
       if (chon) {
-        if (TM.datQuan(s, chon, hang, cot)) { if (!TM.coTheDat(s, chon) || s.pha === "danh") chon = null; }
+        if (TM.datQuan(s, chon, hang, cot)) { vuaDat = { loai: chon, hang, cot, luc: performance.now() }; if (!TM.coTheDat(s, chon) || s.pha === "danh") chon = null; }
         else if (TM.quanTai(s, hang, cot) && s.pha === "xep" && !TM.goQuan(s, hang, cot)) c.bong(v, chu("tran.go-buon-ran"));
       } else if (s.pha === "xep") {
         if (!TM.goQuan(s, hang, cot)) c.bong(v, chu(TM.quanTai(s, hang, cot) ? "tran.go-buon-ran" : "tran.goi-y"));
